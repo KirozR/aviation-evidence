@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Claim extends Model
+{
+    protected $fillable = [
+        'internal_id',
+        'booking_ref',
+        'assigned_to',
+        'status',
+        'refusal_reason',
+        'assessor_notes',
+        'jurisdiction',
+        'claim_type',
+        'compensation_amount',
+        'currency',
+        'eoc_status',
+        'eoc_recommendation',
+        'assessed_at',
+        'assessed_by',
+    ];
+
+    protected $casts = [
+        'assessed_at' => 'datetime',
+        'compensation_amount' => 'integer',
+    ];
+
+    public function legs(): HasMany
+    {
+        return $this->hasMany(ClaimLeg::class)->orderBy('leg_order');
+    }
+
+    public function assignedAgent(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_to');
+    }
+
+    public function assessor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assessed_by');
+    }
+
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(Notification::class);
+    }
+
+    public function scopeForAgent($query, $userId)
+    {
+        return $query->where(function ($q) use ($userId) {
+            $q->where('assigned_to', $userId)
+              ->orWhereNull('assigned_to');
+        });
+    }
+
+    public function scopeByStatus($query, $status)
+    {
+        return $query->where('status', $status);
+    }
+
+    public function isEscalated(): bool
+    {
+        return $this->status === 'escalated_to_lawyer';
+    }
+
+    public function hasEoc(): bool
+    {
+        return $this->eoc_status === 'eoc_confirmed';
+    }
+}

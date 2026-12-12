@@ -1,0 +1,121 @@
+<?php
+
+namespace App\Services\Claims;
+
+use App\Models\Claim;
+use App\Models\ClaimLeg;
+use App\Models\EocEvent;
+use App\Models\Airport;
+use App\Models\Country;
+use App\Services\EoC\EoCEngine;
+use App\Services\Search\ImpactSummaryService;
+use Illuminate\Support\Facades\DB;
+
+class ClaimAssessmentService
+{
+    private EoCEngine $eocEngine;
+
+    public function __construct(EoCEngine $eocEngine)
+    {
+        $this->eocEngine = $eocEngine;
+    }
+
+    /**
+     * Assess a single claim: evaluate each leg against EOC events.
+     */
+    public function assess(Claim $claim): array
+    {
+        $legs = $claim->legs()->get();
+        $legData = [];
+        $helpersPerLeg = [];
+
+        foreach ($legs as $leg) {
+            $legData[] = [
+                'dep_airport' => $leg->dep_airport,
+                'arr_airport' => $leg->arr_airport,
+                'dep_date'    => $leg->dep_date->format('Y-m-d'),
+                'dep_time'    => $leg->dep_time,
+                'arr_time'    => $leg->arr_time,
+            ];
+
+            // Look up EOC events for this leg's airports + date
+            $depEvent = $this->findEocEvent($leg->dep_airport, $leg->dep_date->format('Y-m-d'));
+            $arrEvent = $this->findEocEvent($leg->arr_airport, $leg->dep_date->format('Y-m-d'));
+
+            $helpersPerLeg[] = [
+                'ab4' => $depEvent?->description ?? '',
+                'ab6' => $arrEvent?->description ?? '',
+                'ac4' => $depEvent ? 'reject' : '',
+                'ac6' => $arrEvent ? 'reject' : '',
+            ];
+
+            // Store per-leg EOC event link
+            if ($depEvent) {
+                $leg->update(['eoc_event_id' => $depEvent->id]);
+            } elseif ($arrEvent) {
+                $leg->update(['eoc_event_id' => $arrEvent->id]);
+            }
+        }
+
+        $result = $this->eocEngine->evaluateBooking($legData, $helpersPerLeg);
+
+        // Update each leg with EOC results
+        foreach ($legs as $i => $leg) {
+            $legResult = $result['leg_results'][$i] ?? [];
+            $leg->update([
+                'eoc_status'  => $legResult['status'] ?? null,
+                'eoc_message' => $legResult['message'] ?? null,
+            ]);
+        }
+
+        // Update claim with booking-level result
+        $claim->update([
+            'eoc_status'         => $result['booking_status'],
+            'eoc_recommendation' => $result['recommendation'],
+            'assessed_at'        => now(),
+            'assessed_by'        => auth()->id(),
+        ]);
+
+        return $result;
+    }
+
+    /**
+     * Find an EOC event for a given airport IATA code and date.
+     */
+    private function findEocEvent(string $iataCode, string $date): ?EocEvent
+    {
+        $airport = Airport::where('iata_code', $iataCode)->first();
+        if (!$airport) {
+            return null;
+        }
+
+        return EocEvent::where('airport_id', $airport->id)
+            ->where('start_date', '<=', $date)
+            ->where(function ($q) use ($date) {
+                $q->whereNull('end_date')
+                  ->orWhere('end_date', '>=', $date);
+            })
+            ->first();
+    }
+
+    /**
+     * Override EOC recommendation manually (audit-logged).
+     */
+    public function override(Claim $claim, string $newRecommendation, string $reason): void
+    {
+        $old = $claim->eoc_recommendation;
+
+        $claim->update([
+            'eoc_recommendation' => $newRecommendation,
+            'assessor_notes'     => ($claim->assessor_notes ?? '') . "\n[Override] {$old} → {$newRecommendation}: {$reason}",
+            'assessed_at'        => now(),
+            'assessed_by'        => auth()->id(),
+        ]);
+
+        \App\Models\AuditLog::record('override_recommendation', 'Claim', $claim->id, [
+            'old'    => $old,
+            'new'    => $newRecommendation,
+            'reason' => $reason,
+        ]);
+    }
+}

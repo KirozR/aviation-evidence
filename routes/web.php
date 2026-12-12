@@ -1,0 +1,64 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\SearchController;
+use App\Http\Controllers\ClaimController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AuditController;
+use App\Http\Controllers\DataController;
+use App\Http\Middleware\EnsureAdmin;
+use App\Http\Middleware\EnsureAgent;
+
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/', function () {
+    return view('pages.home');
+})->name('home');
+
+// Authentication
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Shared routes (both roles)
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', function () {
+        return view('pages.dashboard');
+    })->name('dashboard');
+
+    // Search (both roles can search)
+    Route::get('/search/airport', [SearchController::class, 'airport'])->name('search.airport');
+    Route::get('/search/airline', [SearchController::class, 'airline'])->name('search.airline');
+
+    // Claims import must come before the resource so `claims/import`
+    // is not captured by `claims/{claim}`.
+    Route::get('claims/import', [ClaimController::class, 'importForm'])->name('claims.import');
+    Route::post('claims/import', [ClaimController::class, 'import'])->name('claims.import.store');
+
+    // Claims (both roles, scoped by policy)
+    Route::resource('claims', ClaimController::class);
+    Route::post('claims/{claim}/assess', [ClaimController::class, 'assess'])->name('claims.assess');
+    Route::post('claims/{claim}/override', [ClaimController::class, 'override'])->name('claims.override');
+    Route::get('claims/{claim}/report', [ClaimController::class, 'downloadReport'])->name('claims.report');
+
+    // Data Coverage
+    Route::get('data/coverage', [DataController::class, 'coverage'])->name('data.coverage');
+});
+
+// Admin only
+Route::middleware(['auth', EnsureAdmin::class])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/users', [AdminController::class, 'users'])->name('users');
+    Route::post('/users', [AdminController::class, 'createUser'])->name('users.create');
+    Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
+    Route::get('/audit-log', [AuditController::class, 'index'])->name('audit');
+});
+
+// Agent only
+Route::middleware(['auth', EnsureAgent::class])->prefix('agent')->name('agent.')->group(function () {
+    Route::get('/queue', [ClaimController::class, 'agentQueue'])->name('queue');
+});
