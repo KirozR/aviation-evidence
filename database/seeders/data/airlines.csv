@@ -1,0 +1,987 @@
+name,iata_code,country_code
+Bobb Air Freight,01,DE
+Blue Air,0B,RO
+Darwin Airline,0D,CH
+Global Airlines,0G,AR
+All America MX,0M,MX
+All America BOPY,0P,PY
+Copenhagen Express,0X,DK
+All America CO,0Y,CO
+TUIfly (X3),11,DE
+12 North,12,IN
+Eastern Atlantic Virtual Airlines,13,US
+Abacus International,1B,SG
+OneChina,1C,CN
+TransRussiaAirlines,1E,RU
+CB Airways UK ( Interliging Flights ),1F,GB
+NetJets,1I,US
+BudgetAir,1K,DE
+All America CL,1R,CL
+1Time Airline,1T,ZA
+Island Express Air,1X,CA
+All America BR,1Y,BR
+Air Salone,20,SL
+Euro Jet,24,DE
+Deutsche Bahn,2A,DE
+Aerocondor,2B,PT
+Aero VIP (2D),2D,PT
+Frontier Flying Service,2F,US
+Star Peru (2I),2I,PE
+Air Burkina,2J,BF
+Aerolineas Galapagos (Aerogal),2K,EC
+Helvetic Airways,2L,CH
+Moldavian Airlines,2M,MD
+NextJet,2N,SE
+Air Salone,2O,SL
+Air Philippines,2P,PH
+Air Cargo Carriers,2Q,US
+All America AR,2R,AR
+Air Carnival,2S,IN
+Haiti Ambassador Airlines,2T,HT
+Air Guinee Express,2U,GN
+Welcome Air,2W,AT
+Regionalia Uruguay,2X,UY
+JobAir,3B,CZ
+Air Choice One,3E,US
+Fly Colombia ( Interliging Flights ),3F,CO
+Atlant-Soyuz Airlines,3G,RU
+Air Comet Chile,3I,CL
+Jetstar Asia Airways,3K,SG
+Intersky,3L,AT
+Silver Airways (3M),3M,US
+Air Arabia Maroc,3O,MA
+Tiara Air,3P,AW
+Yunnan Airlines,3Q,CN
+Moskovia Airlines,3R,RU
+Air Antilles Express,3S,GP
+Turan Air,3T,AZ
+Sichuan Airlines,3U,CN
+Malawian Airlines,3W,MW
+88,47,CY
+Air Kiribati,4A,KI
+Boutique Air (Priv),4B,US
+Aires,4C,
+Air Sinai,4D,EG
+Gazpromavia,4G,RU
+United Airways,4H,BD
+Askari Aviation,4K,PK
+Euroline,4L,GE
+LAN Argentina,4M,AR
+Air North Charter - Canada,4N,CA
+Interjet (ABC Aerolineas),4O,MX
+Business Aviation,4P,
+Safi Airlines,4Q,AF
+Hamburg International,4R,DE
+Vuola Italia,4S,IT
+Belair Airlines,4T,CH
+Germanwings,4U,DE
+Red Jet Mexico,4X,MX
+Airlink (SAA),4Z,ZA
+Bassaka airlines,5B,KH
+CAL Cargo Air Lines,5C,IL
+Aerolitoral,5D,MX
+SGA Airlines,5E,TH
+Skyservice Airlines,5G,CA
+Fly540,5H,KE
+Cebu Pacific,5J,PH
+Hi Fly (5K),5K,PT
+Aerosur,5L,BO
+Sibaviatrans,5M,RU
+Aeroflot-Nord,5N,RU
+Pal airlines,5P,CL
+BQB Lineas Aereas,5Q,UY
+Canadian North,5T,CA
+Astraeus,5W,GB
+Atlas Air,5Y,US
+VivaColombia,5Z,CO
+Royal European Airlines,69,GB
+Consorcio Aviaxsa,6A,MX
+TUIfly Nordic,6B,SE
+Vuela Cuba,6C,CU
+Pelita,6D,ID
+IndiGo Airlines,6E,IN
+MAT Airways,6F,
+Air Wales,6G,GB
+Israir,6H,IL
+Fly 6ix,6I,SL
+Skynet Asia Airways,6J,JP
+Asian Spirit,6K,PH
+Gryphon Airlines,6P,US
+Alrosa Mirny Air Enterprise,6R,RU
+Air Mandalay,6T,
+Air Cargo Germany,6U,DE
+Via Conectia Airlines,6V,UY
+Saratov Aviation Division,6W,RU
+SmartLynx Airlines,6Y,LV
+Southjet,76,US
+Southjet connect,77,US
+Southjet cargo,78,US
+Krasnojarsky Airlines,7B,RU
+Jeju Air,7C,
+Aeroline GmbH,7E,DE
+First Air,7F,CA
+Star Flyer,7G,JP
+Era Alaska,7H,US
+Insel Air (7I/INC) (Priv),7I,
+Tajik Air,7J,TJ
+Kogalymavia Air Company,7K,RU
+Sun D'Or,7L,IL
+Mongolian International Air Lines,7M,MN
+All Colombia,7O,CO
+Metro Batavia,7P,ID
+Pan Am World Airways Dominicana,7Q,DO
+Svyaz Rossiya,7R,RU
+Air Glaciers,7T,CH
+Wayraper,7W,PE
+Med Airways,7Y,LB
+Halcyonair,7Z,CV
+All Australia,88,AU
+Atlas Blue,8A,MA
+BusinessAir,8B,TH
+Astair,8D,
+Bering Air,8E,US
+STP Airways,8F,
+Heli France,8H,FR
+Myway Airlines,8I,IT
+Jet4You,8J,MA
+Voestar,8K,BR
+Cargo Plus Aviation,8L,AE
+Maxair,8M,SE
+Barents AirLink,8N,SE
+West Coast Air,8O,CA
+Pacific Coastal Airline,8P,CA
+Onur Air,8Q,TR
+TRIP Linhas A,8R,BR
+Air Tindi,8T,
+Afriqiyah Airways,8U,LY
+Astral Aviation,8V,KE
+Wizz Air Hungary,8Z,BG
+Ciao Air,99,IT
+All Africa,9A,ZA
+China SSS,9C,CN
+Pinnacle Airlines,9E,US
+MDLR Airlines,9H,IN
+International Europe,9I,ES
+Regionalia Chile,9J,CL
+Cape Air,9K,US
+Colgan Air,9L,US
+Regional Air Iceland,9N,IS
+PB Air,9Q,TH
+SATENA,9R,CO
+Spring Airlines,9S,CN
+Transwest Air,9T,CA
+Air Moldova,9U,MD
+Volotea Costa Rica,9V,CR
+Jet Airways,9W,IN
+Regionalia Venezuela,9X,VE
+Air Kazakhstan,9Y,KZ
+Atifly,A1,US
+All America,A2,US
+Aegean Airlines,A3,GR
+Southern Winds Airlines,A4,AR
+Airlinair,A5,FR
+Air Alps Aviation (A6),A6,AT
+Air Plus Comet,A7,ES
+Georgian Airways,A9,GE
+American Airlines,AA,US
+Air Berlin,AB,DE
+Air Canada,AC,CA
+Azul,AD,BR
+Mandarin Airlines,AE,TW
+Air France,AF,FR
+All America US,AG,US
+Air Algerie,AH,DZ
+Air India Limited,AI,IN
+Aero Contractors,AJ,NG
+AirAsia,AK,MY
+Skywalk Airlines,AL,US
+AeroMéxico,AM,MX
+Ansett Australia,AN,AU
+Avianova (Russia),AO,RU
+Air One,AP,IT
+Aloha Airlines,AQ,US
+Aerolineas Argentinas,AR,AR
+Alaska Airlines,AS,
+Royal Air Maroc,AT,MA
+Austral Lineas Aereas,AU,AR
+Avianca - Aerovias Nacionales de Colombia,AV,
+Asian Wings Airways,AW,
+Trans States Airlines,AX,US
+Finnair,AY,FI
+Alitalia,AZ,IT
+Aws express,B0,US
+Baltic Air lines,B1,LV
+Belavia Belarusian Airlines,B2,BY
+Bellview Airlines,B3,NG
+Flyglobespan,B4,GB
+Flightline,B5,GB
+JetBlue Airways,B6,US
+Uni Air,B7,TW
+Eritrean Airlines,B8,ER
+Air Bangladesh,B9,BD
+British Airways,BA,GB
+Seaborne Airlines,BB,US
+Skymark Airlines,BC,JP
+bmi,BD,GB
+Flybe,BE,GB
+Aero-Service,BF,CG
+Biman Bangladesh Airlines,BG,BD
+Hawkair,BH,CA
+Royal Brunei Airlines,BI,BN
+Nouvel Air Tunisie,BJ,TN
+Potomac Air,BK,US
+Jetstar Pacific,BL,VN
+Air Sicilia,BM,IT
+Horizon Airlines,BN,AU
+Air Botswana,BP,BW
+Buquebus Líneas Aéreas,BQ,UY
+EVA Air,BR,TW
+British International Helicopters,BS,GB
+Air Baltic,BT,LV
+Baikotovitchestrian Airlines,BU,AS
+Blue Panorama Airlines,BV,IT
+Caribbean Airlines,BW,TT
+Air Busan,BX,
+Thomsonfly,BY,GB
+Black Stallion Airways,BZ,US
+Centralwings,C0,PL
+CanXpress,C1,CA
+CanXplorer,C2,CA
+Contact Air,C3,DE
+LionXpress,C4,CM
+CommutAir,C5,US
+Sky Wing Pacific,C7,KR
+Cirrus Airlines,C9,DE
+Air China,CA,CN
+CCML Airlines,CB,CO
+Air Atlanta Icelandic,CC,IS
+Air India Regional,CD,IN
+Nationwide Airlines,CE,ZA
+City Airline,CF,SE
+Airlines PNG,CG,PG
+Bemidji Airlines,CH,US
+China Airlines,CI,TW
+BA CityFlyer,CJ,GB
+Lufthansa CityLine,CL,DE
+Copa Airlines,CM,PA
+Canadian National Airways,CN,CA
+Continental Airlines,CO,US
+Canadian Airlines,CP,CA
+SOCHI AIR,CQ,RU
+Continental Micronesia,CS,US
+Alitalia Cityliner,CT,IT
+Cubana de Aviación,CU,CU
+Air Chathams,CV,NZ
+Air Marshall Islands,CW,MH
+Cathay Pacific,CX,
+Cyprus Airways,CY,CY
+China Southern Airlines,CZ,CN
+Domenican Airlines,D1,DO
+Severstal Air Company,D2,RU
+Daallo Airlines,D3,DJ
+Interair South Africa,D6,ZA
+AirAsia X,D7,MY
+Djibouti Airlines,D8,DJ
+Aeroflot-Don,D9,RU
+Dana Air,DA,NG
+Brit Air,DB,FR
+Golden Air,DC,SE
+Nok Air,DD,TH
+Condor Flugdienst,DE,DE
+Michael Airlines,DF,PR
+South East Asian Airlines,DG,PH
+Dennis Sky,DH,IL
+dba,DI,DE
+Eastland Air,DK,AU
+Delta Air Lines,DL,US
+Maersk,DM,DK
+Senegal Airlines,DN,SN
+Dominicana de Aviaci,DO,DO
+First Choice Airways,DP,GB
+Coastal Air,DQ,US
+Air Mediterranee,DR,FR
+EasyJet (DS),DS,CH
+TAAG Angola Airlines,DT,AO
+Norwegian Long Haul AS,DU,NO
+Scat Air,DV,KZ
+DAT Danish Air Transport,DX,DK
+Norwegian Air Shuttle,DY,NO
+Starline.kz,DZ,KZ
+Usa Sky Cargo,E1,US
+Eagle Atlantic Airlines,E2,GH
+Domodedovo Airlines,E3,RU
+Elysian Airlines,E4,CM
+Air Arabia Egypt,E5,EG
+City Airways,E8,TH
+Compagnie Africaine d\\'Aviation,E9,
+European Air Express,EA,DE
+Avialeasing Aviation Company,EC,UZ
+Airblue,ED,PK
+Nordica,EE,EE
+Far Eastern Air Transport,EF,TW
+Japan Asia Airways,EG,JP
+Aer Lingus,EI,IE
+New England Airlines,EJ,US
+Emirates,EK,AE
+Air Nippon,EL,JP
+Aero Benin,EM,BJ
+Air Dolomiti,EN,IT
+Express One International,EO,US
+Iran Aseman Airlines,EP,IR
+TAME,EQ,EC
+Fly Europa,ER,ES
+EuropeSky,ES,DE
+Ethiopian Airlines,ET,ET
+Empresa Ecuatoriana De Aviacion,EU,EC
+Atlantic Southeast Airlines,EV,US
+Eurowings,EW,DE
+Europe Jet,EX,FR
+Etihad Airways,EY,AE
+Evergreen International Airlines,EZ,US
+Fly Brasil,F1,BR
+Fly One,F5,MD
+Flybaboo,F7,CH
+Air2there,F8,NZ
+Frontier Airlines,F9,US
+Epic Holiday,FA,US
+Bulgaria Air,FB,BG
+Finncomm Airlines,FC,FI
+Thai AirAsia,FD,TH
+Fly France,FF,FR
+Ariana Afghan Airlines,FG,AF
+FlyHigh Airlines Ireland (FH),FH,IE
+Icelandair,FI,IS
+Air Pacific,FJ,FJ
+Africa West,FK,TG
+AirTran Airways,FL,US
+Shanghai Airlines,FM,CN
+Regional Airlines,FN,MA
+Airlines Of Tasmania,FO,AU
+Freedom Air,FP,US
+Thomas Cook Airlines,FQ,BE
+Ryanair,FR,IE
+Servicios de Transportes A,FS,AR
+Siem Reap Airways,FT,KH
+Felix Airways,FU,YE
+Rossiya-Russian Airlines,FV,RU
+Ibex Airlines,FW,JP
+FOX Linhas Aereas,FX,BR
+Firefly,FY,MY
+Fly Dubai,FZ,AE
+Ghana International Airlines,G0,GH
+Indya Airline Group,G1,IN
+Sky Express,G3,GR
+Allegiant Air,G4,US
+Huaxia,G5,CN
+Air Volga,G6,RU
+GoJet Airlines,G7,US
+Go Air,G8,IN
+Air Arabia,G9,AE
+Garuda Indonesia,GA,ID
+BRAZIL AIR,GB,BR
+TransAsia Airways,GE,TW
+Gulf Air Bahrain,GF,BH
+Air Guyane,GG,GF
+Globus,GH,RU
+Itek Air,GI,KG
+Eurofly Service,GJ,IT
+Genesis,GK,PK
+Air Greenland,GL,DK
+German International Air Lines,GM,DE
+GNB Linhas Aereas,GN,BR
+Kuzu Airlines Cargo,GO,TR
+Gadair European Airlines,GP,ES
+Aurigny Air Services,GR,GB
+Air Foyle,GS,GB
+GB Airways,GT,GB
+Aero Flight,GV,DE
+Kuban Airlines,GW,RU
+GermanXL,GX,DE
+Gabon Airlines,GY,GA
+Air Rarotonga,GZ,CK
+Hankook Air US,H1,US
+Sky Airline,H2,CL
+Harbour Air (Priv),H3,CA
+I-Fly,H5,RU
+Hageland Aviation Services,H6,US
+Eagle Air,H7,UG
+Dalavia,H8,RU
+PEGASUS AIRLINES-,H9,TR
+Hawaiian Airlines,HA,US
+Himalayan Airlines,HC,NP
+Hokkaido International Airlines,HD,JP
+Luftfahrtgesellschaft Walter,HE,DE
+Hapagfly,HF,DE
+Niki,HG,AT
+Air Hamburg (AHO),HH,DE
+Papillon Grand Canyon Helicopters,HI,US
+Yangon Airways,HK,
+Air Seychelles,HM,SC
+Hankook Airline,HN,KR
+Juneyao Airlines,HO,CN
+America West Airlines,HP,US
+China United Airlines,HR,CN
+Hellenic Imperial Airways,HT,GR
+Hainan Airlines,HU,CN
+Transavia Holland,HV,NL
+Hello,HW,CH
+Hong Kong Airlines,HX,
+Uzbekistan Airways,HY,UZ
+Sat Airlines,HZ,KZ
+Iberia Express,I2,ES
+ATA Airlines (Iran),I3,IR
+International AirLink,I4,JM
+Indonesia Sky,I5,ID
+MexicanaLink,I6,MX
+Paramount Airways,I7,IN
+IzAvia,I8,RU
+Air Italy,I9,IT
+Iraqi Airways,IA,IQ
+Iberia Airlines,IB,ES
+Indian Airlines,IC,IN
+Interlink Airlines,ID,ZA
+Solomon Airlines,IE,SB
+Islas Airways,IF,ES
+Meridiana,IG,IT
+LSM International,II,RU
+Spring Airlines Japan,IJ,JP
+Imair Airlines,IK,AZ
+MAT Macedonian Airlines,IN,
+Indonesian Airlines,IO,ID
+Island Spirit,IP,IS
+Augsburg Airways,IQ,DE
+Iran Air,IR,IR
+Island Airlines,IS,US
+Kingfisher Airlines,IT,IN
+Wind Jet,IV,IT
+Wings Air,IW,ID
+Air India Express,IX,IN
+Yemenia,IY,YE
+Arkia Israel Airlines,IZ,IL
+OneJet,J1,US
+Azerbaijan Airlines,J2,AZ
+Northwestern Air,J3,CA
+ALAK,J4,RU
+Alaska Seaplane Service,J5,US
+Denim Air,J7,NO
+Berjaya Air,J8,MY
+Jazeera Airways,J9,KW
+Air Bosna,JA,BA
+Helijet,JB,CA
+JAL Express,JC,JP
+Japan Air System,JD,JP
+Mango,JE,ZA
+Jetairfly,JF,BE
+Jetgo Australia,JG,AU
+Fuji Dream Airlines,JH,JP
+Midway Airlines,JI,US
+TAM Brazilian Airlines,JJ,BR
+Spanair,JK,ES
+Japan Airlines,JL,JP
+Air Jamaica,JM,JM
+Excel Airways,JN,GB
+JALways,JO,JP
+Adria Airways,JP,SI
+Jetstar Airways,JQ,AU
+Joy Air,JR,CN
+Air Koryo,JS,
+Lion Mentari Airlines,JT,ID
+Air Serbia,JU,RS
+Bearskin Lake Air Service,JV,CA
+Arrow Air,JW,US
+Jusur airways,JX,EG
+Aereonautica militare,JY,IT
+Skyways Express,JZ,SE
+Kostromskie avialinii,K1,RU
+Eurolot,K2,PL
+SeaPort Airlines,K5,US
+Cambodia Angkor Air (K6),K6,KH
+KoralBlue Airlines,K7,EG
+Zambia Skyways,K8,ZM
+Dragonair,KA,
+Druk Air,KB,BT
+Air Astana,KC,KZ
+KD Avia,KD,RU
+Korean Air,KE,
+Blue1,KF,FI
+Royal Airways,KG,US
+Kharkiv Airlines,KH,UA
+Adam Air,KI,ID
+British Mediterranean Airways,KJ,GB
+Atlasjet,KK,TR
+KLM Royal Dutch Airlines,KL,NL
+Air Malta,KM,MT
+China United,KN,CN
+Alaska Central Express,KO,US
+Dense Airways,KP,US
+Kenya Airways,KQ,KE
+Comores Airlines,KR,KM
+Peninsula Airways,KS,US
+VickJet,KT,FR
+Kuwait Airways,KU,KW
+Kavminvodyavia,KV,RU
+Carnival Air Lines,KW,US
+Cayman Airways,KX,KY
+KSY,KY,GR
+Dense Connection,KZ,US
+All Argentina,L1,AR
+LTU Austria,L3,AT
+Luchsh Airlines,L4,RU
+Lufttransport,L5,NO
+Mauritania Airlines International,L6,MR
+Lugansk Airlines,L7,UA
+Line Blue,L8,DE
+All Asia,L9,CN
+LAN Airlines,LA,CL
+Air Costa,LB,IN
+Varig Log,LC,BR
+Liberty Airways,LE,US
+FlyNordic,LF,SE
+Luxair,LG,LU
+Lufthansa,LH,DE
+Leeward Islands Air Transport,LI,AG
+Jin Air,LJ,KR
+Air Luxor,LK,PT
+Linhas A,LM,MZ
+Libyan Arab Airlines,LN,LY
+LOT Polish Airlines,LO,PL
+LAN Peru,LP,PE
+LCM AIRLINES,LQ,RU
+LACSA,LR,CR
+Jet2.com,LS,GB
+Air Lituanica,LT,LT
+LAN Express,LU,CL
+Albanian Airlines,LV,AL
+Pacific Wings,LW,US
+Swiss International Air Lines,LX,CH
+El Al Israel Airlines,LY,IL
+Balkan Bulgarian Airlines,LZ,
+Maryland Air,M1,US
+MHS Aviation GmbH,M2,DE
+ABSA - Aerolinhas Brasileiras,M3,BR
+Marysya Airlines,M4,RU
+Kenmore Air,M5,US
+MasAir,M7,MX
+TransNusa Air,M8,ID
+Motor Sich,M9,UA
+Malév,MA,HU
+MNG Airlines,MB,TR
+Air Madagascar,MD,MG
+Middle East Airlines,ME,LB
+Xiamen Airlines,MF,CN
+Malaysia Airlines,MH,MY
+SilkAir,MI,SG
+L,MJ,AR
+Air Mauritius,MK,MU
+Maldivo Airlines,ML,MV
+Peach Aviation,MM,JP
+Comair,MN,ZA
+Abu Dhabi Amiri Flight,MO,AE
+Martinair,MP,NL
+American Eagle Airlines,MQ,US
+Homer Air,MR,DE
+Egyptair,MS,EG
+Thomas Cook Airlines,MT,GB
+China Eastern Airlines,MU,CN
+Maya Island Air,MW,BZ
+Mexicana de Aviaci,MX,MX
+Midwest Airlines (Egypt),MY,EG
+Merpati Nusantara Airlines,MZ,ID
+Norte Lineas Aereas,N0,AR
+N1,N1,PE
+Regionalia México,N4,MX
+Skagway Air Service,N5,US
+All Spain,N7,ES
+National Air Cargo,N8,US
+All Europe,N9,GB
+Al-Naser Airlines,NA,IQ
+Sterling Airlines,NB,DK
+National Jet Systems,NC,AU
+SkyEurope,NE,SK
+Air Vanuatu,NF,VU
+Lauda Air,NG,AT
+All Nippon Airways,NH,JP
+Portugalia,NI,PT
+Nordic Global Airlines,NJ,FI
+Spirit Airlines,NK,US
+Shaheen Air International,NL,PK
+Air Madrid,NM,ES
+VIM Airlines,NN,RU
+Nile Air,NP,EG
+Air Japan,NQ,JP
+Jettor Airlines,NR,HK
+Caucasus Airlines,NS,GE
+Binter Canarias,NT,ES
+Japan Transocean Air,NU,JP
+Northwest Airlines,NW,US
+Air Macau,NX,
+Air Iceland,NY,IS
+Air New Zealand,NZ,NZ
+Orbit Airlines Azerbaijan,O1,AZ
+Oceanic Airlines,O2,GN
+Oceanair,O6,BR
+Ozjet Airlines,O7,AU
+Oasis Hong Kong Airlines,O8,HK
+Olympic Airlines,OA,GR
+Astrakhan Airlines,OB,RU
+Catovair,OC,MU
+Malindo Air,OD,MY
+Air Finland,OF,FI
+AirOnix,OG,UA
+Comair,OH,US
+Orchid Airlines,OI,AU
+Overland Airways,OJ,NG
+Czech Airlines,OK,CZ
+Ostfriesische Lufttransport,OL,DE
+MIAT Mongolian Airlines,OM,MN
+Nauru Air Corporation,ON,NR
+SkyWest,OO,US
+Air Pegasus,OP,IN
+Chongqing Airlines,OQ,CN
+Arkefly,OR,NL
+Austrian Airlines,OS,AT
+Aeropelican Air Services,OT,AU
+Croatia Airlines,OU,HR
+Estonian Air,OV,EE
+Orient Thai Airlines,OX,TH
+Omni Air International,OY,US
+Asiana Airlines,OZ,
+Proflight Commuter Services,P0,ZM
+Patriot Airways,P4,US
+AeroRep,P5,CO
+Regional Paraguaya,P7,PY
+Air Mekong,P8,VN
+Peruvian Airlines,P9,PE
+Parmiss Airlines (IPV),PA,IR
+Pegasus Airlines,PC,TR
+Porter Airlines,PD,CA
+Air Europe,PE,IT
+Primera Air,PF,IS
+Bangkok Airways,PG,TH
+Polynesian Airlines,PH,WS
+Piedmont Airlines (1948-1989),PI,US
+Air Saint Pierre,PJ,FR
+Pakistan International Airlines,PK,PK
+Aeroper,PL,PE
+Tropic Air,PM,BZ
+West Air China,PN,CN
+FlyPortugal,PO,PT
+Air Indus,PP,PK
+LSM Airlines,PQ,RU
+Philippine Airlines,PR,PH
+Ukraine International Airlines,PS,UA
+Red Jet Andes,PT,PE
+PLUNA,PU,UY
+PAN Air,PV,ES
+Precision Air,PW,TZ
+Air Niugini,PX,PG
+Surinam Airways,PY,SR
+TAM Mercosur,PZ,PY
+Maldivian,Q2,MV
+SOCHI AIR CHATER,Q3,RU
+SOCHI AIR EXPRESS,Q4,RU
+40-Mile Air,Q5,US
+Aero Condor Peru,Q6,PE
+SkyBahamas Airlines,Q7,BS
+Pacific East Asia Cargo Airlines,Q8,PH
+Arik Niger,Q9,NE
+Click (Mexicana),QA,MX
+Georgian National Airlines,QB,GE
+Camair-co,QC,CM
+Dobrolet,QD,RU
+Qantas,QF,AU
+Citilink Indonesia,QG,ID
+Air Florida,QH,US
+Cimber Air,QI,DK
+Jet Airways,QJ,US
+Air Canada Jazz,QK,CA
+Aero Lanka,QL,LK
+Air Malawi,QM,MW
+Origin Pacific Airways,QO,NZ
+Air Kenya (Priv),QP,KE
+Alliance Airlines,QQ,AU
+Qatar Airways,QR,QA
+Travel Service,QS,CZ
+TAMPA,QT,CO
+East African,QU,UG
+Lao Airlines,QV,
+Blue Wings,QW,DE
+Horizon Air,QX,US
+Red Jet Canada,QY,CA
+Indonesia AirAsia,QZ,ID
+Orenburg Airlines,R2,RU
+Aircompany Yakutia,R3,RU
+Rossiya,R4,RU
+Malta Air Charter,R5,MT
+RACSA,R6,GT
+Aserca Airlines,R7,VE
+AirRussia,R8,RU
+Nepal Airlines,RA,NP
+Syrian Arab Airlines,RB,
+Atlantic Airways,RC,FO
+Ryan International Airlines,RD,US
+Aer Arann,RE,IE
+Florida West International Airways,RF,US
+VRG Linhas Aereas,RG,BR
+Republic Express Airlines,RH,ID
+Mandala Airlines,RI,ID
+Royal Jordanian,RJ,JO
+Air Afrique,RK,
+Royal Falcon,RL,JO
+Rainbow Air US,RM,US
+Rainbow Air (RAI),RN,US
+Tarom,RO,RO
+Chautauqua Airlines,RP,US
+Kam Air,RQ,AF
+REXAIR VIRTUEL,RR,FR
+Sky Regional,RS,CA
+Real Tonga,RT,TO
+Rainbow Air Euro,RU,GB
+Caspian Airlines,RV,IR
+Republic Airlines,RW,US
+Rainbow Air Polynesia,RX,US
+Rainbow Air Canada,RY,CA
+Euro Exec Express,RZ,SE
+Spike Airlines,S0,US
+Serbian Airlines,S1,RS
+Air Sahara,S2,IN
+Santa Barbara Airlines,S3,VE
+SATA International,S4,PT
+Shuttle America,S5,US
+Salmon Air,S6,US
+S7 Airlines,S7,RU
+Snowbird Airlines,S8,FI
+Starbow Airlines,S9,GH
+South African Airways,SA,ZA
+Air Caledonie International,SB,FR
+Shandong Airlines,SC,CN
+Sudan Airways,SD,SD
+XL Airways France,SE,FR
+Spicejet,SG,IN
+Sharp Airlines,SH,AU
+Skynet Airlines,SI,IE
+Sriwijaya Air,SJ,ID
+Scandinavian Airlines System,SK,SE
+Thai Lion Air,SL,TH
+Spirit of Manila Airlines,SM,PH
+Brussels Airlines,SN,BE
+Salsa d\\'Haiti,SO,HT
+SATA Air Acores,SP,PT
+Singapore Airlines,SQ,SG
+Swissair,SR,CH
+Corsairfly,SS,FR
+Germania,ST,DE
+Aeroflot Russian Airlines,SU,RU
+Saudi Arabian Airlines,SV,SA
+Air Namibia,SW,NA
+SkyWork Airlines,SX,CH
+Sun Country Airlines,SY,US
+Salzburg arrows,SZ,AT
+TACA Peru,T0,PE
+Thai Air Cargo,T2,TH
+Eastern Airways,T3,GB
+Hellas Jet,T4,GR
+Turkmenistan Airlines,T5,TM
+Trans Pas Air,T6,US
+Twin Jet,T7,FR
+Grupo TACA,TA,CR
+TrasBrasil,TB,BR
+Air Tanzania,TC,TZ
+Atlantis European Airways,TD,AM
+FlyLal,TE,LT
+Malmö Aviation,TF,SE
+Thai Airways International,TG,TH
+TransBrasil Airlines,TH,BR
+TransHolding,TI,BR
+T.J. Air,TJ,US
+Turkish Airlines,TK,TR
+Airnorth,TL,AU
+Air Mozambique,TM,MZ
+Air Tahiti Nui,TN,FR
+Transavia France,TO,FR
+TAP Portugal,TP,PT
+Texas Wings,TQ,US
+Tiger Airways,TR,SG
+Air Transat,TS,CA
+Tiger Airways Australia,TT,AU
+Tunisair,TU,TN
+Virgin Express,TV,BE
+Tway Airlines,TW,KR
+Air Caraïbes,TX,FR
+Iberworld,TY,ES
+Scoot,TZ,SG
+Aviabus,U1,RU
+easyJet,U2,GB
+Avies,U3,EE
+PMTair,U4,KH
+USA3000 Airlines,U5,US
+Ural Airlines,U6,RU
+Northern Dene Airways,U7,CA
+Armavia,U8,AM
+Tatarstan Airlines,U9,RU
+United Airlines,UA,US
+Myanma Airways,UB,MM
+Hex'Air,UD,FR
+Nasair,UE,ER
+UM Airlines,UF,UA
+Tuninter,UG,TN
+US Helicopter Corporation,UH,US
+Eurocypria Airlines,UI,CY
+AlMasria Universal Airlines,UJ,EG
+Air Vistara,UK,IN
+SriLankan Airlines,UL,LK
+Air Zimbabwe,UM,ZW
+Transaero Airlines,UN,RU
+Hong Kong Express Airways,UO,
+Bahamasair,UP,BS
+Skyjet Airlines,UQ,UG
+UTair-Express,UR,RU
+US Airways,US,US
+UTair Aviation,UT,RU
+Air Austral,UU,FR
+UVT Aero,UW,RU
+Air Europa,UX,ES
+El-Buraq Air Transport,UZ,LY
+Conviasa,V0,VE
+VIA Líneas Aéreas,V1,AR
+Vision Airlines (V2),V2,US
+Carpatair,V3,RO
+Danube Wings (V5),V5,SK
+VIP Ecuador,V6,EC
+VOLOTEA Airways,V7,ES
+ATRAN Cargo Airlines,V8,
+Star1 Airlines,V9,LT
+Virgin Australia,VA,AU
+Strategic Airlines,VC,AU
+Air Libert,VD,FR
+Volare Airlines,VE,IT
+Valuair,VF,SG
+VLM Airlines,VG,BE
+Virgin Pacific,VH,FJ
+Volga-Dnepr Airlines,VI,RU
+Royal Air Cambodge,VJ,KH
+Virgin Nigeria Airways,VK,NG
+Air VIA,VL,BG
+Vietnam Airlines,VN,VN
+Tyrolean Airways,VO,AT
+VASP,VP,BR
+Viking Hellas,VQ,GR
+TACV,VR,PT
+Virgin Atlantic Airways,VS,GB
+Air Tahiti,VT,PF
+Air Ivoire,VU,
+Aerosvit Airlines,VV,UA
+Aeromar,VW,MX
+Virgin America,VX,US
+Vueling Airlines,VY,ES
+MyTravel Airways,VZ,GB
+World Experience Airline,W1,CA
+Maastricht Airlines,W2,NL
+World Scale Airlines,W3,US
+AeroWorld,W4,RU
+Mahan Air,W5,IR
+Wizz Air,W6,HU
+Austral Brasil,W7,BR
+Air Bagan,W9,MM
+KLM Cityhopper,WA,NL
+Rwandair Express,WB,RW
+Islena De Inversiones,WC,HN
+Amsterdam Airlines,WD,NL
+Thai Smile Airways,WE,TH
+Widerøe,WF,NO
+Sunwing,WG,CA
+China Northwest Airlines (WH),WH,CN
+WebJet Linhas A,WJ,BR
+Edelweiss Air,WK,CH
+Windward Islands Airways,WM,
+Southwest Airlines,WN,US
+World Airways,WO,US
+Island Air (WP),WP,US
+PanAm World Airways,WQ,US
+WestJet Encore,WR,CA
+WestJet,WS,CA
+Wizz Air Ukraine,WU,UA
+Swe Fly,WV,SE
+bmibaby,WW,GB
+CityJet,WX,IE
+Oman Air,WY,OM
+Red Wings,WZ,RU
+TUIfly,X3,DE
+Fly Romania,X5,RO
+XAIR USA,XA,US
+NEXT Brasil,XB,BR
+ExpressJet,XE,US
+Vladivostok Air,XF,RU
+Calima Aviacion,XG,ES
+Mesaba Airlines,XJ,US
+Corse-Mediterranee,XK,FR
+Aerolane,XL,EC
+Alitalia Express,XM,IT
+Xpressair,XN,ID
+LTE International Airways,XO,ES
+XPTO,XP,PT
+SunExpress,XQ,TR
+Skywest Australia,XR,AU
+Air Exel,XT,NL
+BVI Airways,XV,VG
+Sky Express,XW,RU
+Greenfly,XX,ES
+Nas Air,XY,SA
+Congo Express,XZ,
+Yellowstone Club Private Shuttle,Y1,US
+Volaris,Y4,MX
+Asia Wings,Y5,KZ
+NordStar Airlines,Y7,RU
+Marusya Airways,Y8,RU
+Kish Air,Y9,IR
+Ciel Canadien,YC,CA
+Gomelavia,YD,BY
+Yellowtail,YE,US
+Yangon Airways Ltd.,YH,
+Cyprus Turkish Airlines,YK,TR
+Yamal Airlines,YL,RU
+Montenegro Airlines,YM,ME
+TransHolding System,YO,BR
+Polet Airlines (Priv),YQ,RU
+SENIC AIRLINES,YR,US
+Régional,YS,FR
+Yeti Airways,YT,NP
+Mesa Airlines,YV,US
+Air Nostrum,YW,ES
+Midwest Airlines,YX,US
+Virginwings,YY,DE
+LSM AIRLINES,YZ,RU
+All Argentina Express,Z0,AR
+Zest Air,Z2,PH
+Avient Aviation,Z3,ZW
+Zoom Airlines,Z4,CA
+INAVIA Internacional,Z5,AR
+ZABAIKAL AIRLINES,Z6,RU
+REDjet,Z7,BB
+Amaszonas,Z8,BO
+Flightlink Tanzania,Z9,TZ
+Access Air,ZA,US
+Monarch Airlines,ZB,GB
+Korongo Airlines,ZC,
+Eastar Jet,ZE,KR
+Athens Airways,ZF,GR
+Viva Macau,ZG,
+Shenzhen Airlines,ZH,CN
+Aigle Azur,ZI,FR
+Zambezi Airlines (ZMA),ZJ,ZM
+Great Lakes Airlines,ZK,US
+Regional Express,ZL,AU
+Apache Air,ZM,US
+Zenith International Airline,ZN,TH
+Zabaykalskii Airlines,ZP,RU
+Locair,ZQ,US
+Sama Airlines,ZS,SA
+Tomp Airlines,ZT,CL
+V Air,ZV,TW
+Air Wisconsin,ZW,US
+Japan Regio,ZX,JP
+Ada Air,ZY,AL
+Zz,ZZ,BE
+Аэросервис,АЯ,RU
+KMV,МИ,RU
+Polar Airlines,ЯП,RU

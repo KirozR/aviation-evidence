@@ -1,0 +1,79 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Airline;
+use App\Models\Airport;
+use App\Models\Claim;
+use App\Models\ClaimLeg;
+use App\Models\Country;
+use App\Models\EocEvent;
+use App\Services\Claims\ClaimAssessmentService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class ClaimAssessmentTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function makeClaim(string $flightNumber, string $depDate): Claim
+    {
+        $country = Country::create(['name' => 'Spain', 'code' => 'ES']);
+        Airport::create(['iata_code' => 'BCN', 'name' => 'Barcelona', 'country_id' => $country->id]);
+        Airport::create(['iata_code' => 'MAD', 'name' => 'Madrid', 'country_id' => $country->id]);
+        Airline::create(['name' => 'Vueling', 'iata_code' => 'VY', 'country_id' => $country->id]);
+
+        $claim = Claim::create([
+            'internal_id' => 'CLM-ASSESS-1',
+            'booking_ref' => 'BK-ASSESS',
+            'jurisdiction' => 'EC261',
+            'claim_type' => 'delay',
+            'status' => 'open',
+        ]);
+        ClaimLeg::create([
+            'claim_id' => $claim->id,
+            'leg_order' => 1,
+            'flight_number' => $flightNumber,
+            'airline_name' => 'Vueling',
+            'dep_airport' => 'BCN',
+            'arr_airport' => 'MAD',
+            'dep_date' => $depDate,
+            'delay_minutes' => 240,
+        ]);
+
+        return $claim;
+    }
+
+    public function test_airline_scope_event_marks_leg_as_eoc_and_recommends_closure(): void
+    {
+        $claim = $this->makeClaim('VY1234', '2026-06-15');
+        $airline = Airline::where('iata_code', 'VY')->first();
+        $event = EocEvent::create([
+            'event_type' => 'airline_strike',
+            'description' => 'Vueling cabin crew strike (test event)',
+            'start_date' => '2026-06-15',
+            'end_date' => '2026-06-16',
+            'airline_id' => $airline->id,
+            'scope' => 'airline',
+            'grade' => 'reputable_reporting',
+            'is_verified' => true,
+        ]);
+
+        $result = app(ClaimAssessmentService::class)->assess($claim);
+
+        $this->assertEquals('eoc_confirmed', $result['booking_status']);
+        $this->assertEquals('Recommend Closure', $result['recommendation']);
+        $this->assertEquals($event->id, $claim->legs()->first()->fresh()->eoc_event_id);
+        $this->assertEquals('eoc_confirmed', $claim->fresh()->eoc_status);
+    }
+
+    public function test_no_matching_event_recommends_pursue(): void
+    {
+        $claim = $this->makeClaim('VY1234', '2026-06-15');
+
+        $result = app(ClaimAssessmentService::class)->assess($claim);
+
+        $this->assertEquals('no_eoc', $result['booking_status']);
+        $this->assertEquals('Pursue', $result['recommendation']);
+    }
+}

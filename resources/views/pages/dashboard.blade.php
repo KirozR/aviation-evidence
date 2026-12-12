@@ -32,6 +32,10 @@
                 <h3 class="font-semibold text-lg mb-2">Claims</h3>
                 <p class="text-gray-600 text-sm">Import, assess, and track EC261/UK261 claims.</p>
             </a>
+            <a href="{{ route('search.cases') }}" class="bg-white rounded-lg shadow p-6 hover:shadow-md transition">
+                <h3 class="font-semibold text-lg mb-2">Court Decisions</h3>
+                <p class="text-gray-600 text-sm">Landmark EC261/UK261 judgments and the principles for extraordinary circumstances.</p>
+            </a>
         </div>
         @if(auth()->user()->isAdmin())
         <div class="mt-8">

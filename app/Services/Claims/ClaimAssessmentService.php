@@ -2,6 +2,7 @@
 
 namespace App\Services\Claims;
 
+use App\Models\Airline;
 use App\Models\Claim;
 use App\Models\ClaimLeg;
 use App\Models\EocEvent;
@@ -38,9 +39,13 @@ class ClaimAssessmentService
                 'arr_time'    => $leg->arr_time,
             ];
 
-            // Look up EOC events for this leg's airports + date
-            $depEvent = $this->findEocEvent($leg->dep_airport, $leg->dep_date->format('Y-m-d'));
-            $arrEvent = $this->findEocEvent($leg->arr_airport, $leg->dep_date->format('Y-m-d'));
+            // Look up EOC events for this leg's airports + airline + date
+            $airlineCode = null;
+            if (preg_match('/^([A-Za-z]{2})/', trim((string) $leg->flight_number), $matches)) {
+                $airlineCode = strtoupper($matches[1]);
+            }
+            $depEvent = $this->findEocEvent($leg->dep_airport, $leg->dep_date->format('Y-m-d'), $airlineCode);
+            $arrEvent = $this->findEocEvent($leg->arr_airport, $leg->dep_date->format('Y-m-d'), $airlineCode);
 
             $helpersPerLeg[] = [
                 'ab4' => $depEvent?->description ?? '',
@@ -80,21 +85,44 @@ class ClaimAssessmentService
     }
 
     /**
-     * Find an EOC event for a given airport IATA code and date.
+     * Find an EOC event affecting a leg on a given date. Matches, in
+     * priority order: the airport itself, the operating airline, airports
+     * listed in the event's affected_airports, the airport's country, and
+     * global events. Court decisions are stored separately and never match.
      */
-    private function findEocEvent(string $iataCode, string $date): ?EocEvent
+    private function findEocEvent(string $iataCode, string $date, ?string $airlineCode = null): ?EocEvent
     {
-        $airport = Airport::where('iata_code', $iataCode)->first();
-        if (!$airport) {
+        $airport = Airport::where('iata_code', strtoupper($iataCode))->first();
+        $airline = $airlineCode ? Airline::where('iata_code', $airlineCode)->first() : null;
+
+        if (!$airport && !$airline) {
             return null;
         }
 
-        return EocEvent::where('airport_id', $airport->id)
-            ->where('start_date', '<=', $date)
+        $airportId = (int) ($airport?->id ?? 0);
+        $airlineId = (int) ($airline?->id ?? 0);
+
+        return EocEvent::where('event_type', '!=', 'court_decision')
+            ->whereRaw('DATE(start_date) <= ?', [$date])
             ->where(function ($q) use ($date) {
                 $q->whereNull('end_date')
-                  ->orWhere('end_date', '>=', $date);
+                  ->orWhereRaw('DATE(end_date) >= ?', [$date]);
             })
+            ->where(function ($q) use ($airport, $airline, $iataCode) {
+                if ($airport) {
+                    $q->orWhere('airport_id', $airport->id);
+                    if ($airport->country_id) {
+                        $q->orWhere('country_id', $airport->country_id);
+                    }
+                }
+                if ($airline) {
+                    $q->orWhere('airline_id', $airline->id);
+                }
+                $q->orWhere('scope', 'global')
+                    ->orWhere('affected_airports', 'like', '%"'.strtoupper($iataCode).'"%');
+            })
+            ->orderByRaw("CASE WHEN airport_id = {$airportId} AND {$airportId} > 0 THEN 0 WHEN airline_id = {$airlineId} AND {$airlineId} > 0 THEN 1 ELSE 2 END")
+            ->orderByDesc('start_date')
             ->first();
     }
 
