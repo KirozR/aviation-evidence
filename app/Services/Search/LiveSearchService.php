@@ -118,7 +118,19 @@ class LiveSearchService
                 });
         }
 
-        return $query->limit(10)->get();
+        // Plain arrays only: cached payloads must survive serialization
+        // across requests (Eloquent collections do not reliably).
+        return $query->limit(10)->get()->map(fn ($e) => [
+            'event_type' => $e->event_type,
+            'description' => $e->description,
+            'start_date' => $e->start_date?->format('Y-m-d'),
+            'end_date' => $e->end_date?->format('Y-m-d'),
+            'start_label' => $e->start_date?->format('d M Y'),
+            'end_label' => $e->end_date?->format('d M Y'),
+            'scope' => $e->scope,
+            'source_url' => $e->source_url,
+            'source_name' => $e->source_name,
+        ])->all();
     }
 
     private function keywords(): string
@@ -374,7 +386,7 @@ class LiveSearchService
 
         // Relevant court decisions (keyword overlap with found sources).
         $terms = array_values(array_filter(['strike', 'technical', 'delay', 'cancellation', 'court', 'judgment', 'judgement'], fn ($t) => stripos($combined, $t) !== false));
-        $courtMatches = collect();
+        $courtMatches = [];
         if ($terms !== []) {
             $courtMatches = CourtDecision::query()
                 ->where(function ($q) use ($terms) {
@@ -386,10 +398,15 @@ class LiveSearchService
                 })
                 ->orderByDesc('decision_date')
                 ->limit(4)
-                ->get();
+                ->get()
+                ->map(fn ($d) => [
+                    'case_name' => $d->case_name,
+                    'citation' => $d->citation,
+                ])
+                ->all();
         }
 
-        if ($localEvents->isNotEmpty()) {
+        if (! empty($localEvents)) {
             $recommendation = 'A matching EoC event is already recorded in the local database (see below). A human assessor should decide the claim outcome; the system only recommends.';
         } elseif ($results !== []) {
             $recommendation = 'Live reports were found but no matching local EoC record exists. Verify the event from the sources below, then record it in the database (or assess manually) before relying on it.';

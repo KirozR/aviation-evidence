@@ -38,7 +38,7 @@
                     @foreach($result['perEngine'] as $engine => $count)
                         · {{ $engine }}: {{ $count }}
                     @endforeach
-                    · {{ $result['localEvents']->count() }} matching record(s) in our EoC database.
+                    · {{ count($result['localEvents']) }} matching record(s) in our EoC database.
                 </li>
                 <li>
                     <span class="font-semibold">Event / news dates:</span>
@@ -68,11 +68,11 @@
                         No country-wide wording found in the sources — the event appears airport-specific in what was found.
                     @endif
                 </li>
-                @if($a['courtMatches']->isNotEmpty())
+                @if($a['courtMatches'])
                     <li>
                         <span class="font-semibold">Relevant court decisions:</span>
                         @foreach($a['courtMatches'] as $decision)
-                            <a href="{{ route('search.cases', ['q' => $decision->citation ?? $decision->case_name]) }}" class="text-blue-600 hover:underline">{{ $decision->case_name }}</a>@if($decision->citation) ({{ $decision->citation }}) @endif @if(!$loop->last)· @endif
+                            <a href="{{ route('search.cases', ['q' => $decision['citation'] ?? $decision['case_name']]) }}" class="text-blue-600 hover:underline">{{ $decision['case_name'] }}</a>@if($decision['citation']) ({{ $decision['citation'] }}) @endif @if(!$loop->last)· @endif
                         @endforeach
                     </li>
                 @endif
@@ -87,10 +87,10 @@
             <h3 class="font-bold text-lg mb-3">In our EoC database</h3>
             @forelse($result['localEvents'] as $event)
                 <article class="bg-white p-4 rounded shadow mb-2">
-                    <p class="font-semibold">{{ $event->start_date->format('d M Y') }}@if($event->end_date && $event->end_date->ne($event->start_date)) – {{ $event->end_date->format('d M Y') }} @endif · {{ $event->event_type }} · {{ $event->scope }}</p>
-                    <p class="text-sm text-gray-700 mt-1">{{ $event->description }}</p>
-                    @if($event->source_url)
-                        <p class="text-xs mt-1"><a href="{{ $event->source_url }}" target="_blank" rel="noopener" class="text-blue-600 hover:underline">Source: {{ $event->source_name ?? $event->source_url }}</a></p>
+                    <p class="font-semibold">{{ $event['start_label'] }}@if($event['end_label'] && $event['end_label'] !== $event['start_label']) – {{ $event['end_label'] }} @endif · {{ $event['event_type'] }} · {{ $event['scope'] }}</p>
+                    <p class="text-sm text-gray-700 mt-1">{{ $event['description'] }}</p>
+                    @if($event['source_url'])
+                        <p class="text-xs mt-1"><a href="{{ $event['source_url'] }}" target="_blank" rel="noopener" class="text-blue-600 hover:underline">Source: {{ $event['source_name'] ?? $event['source_url'] }}</a></p>
                     @endif
                 </article>
             @empty

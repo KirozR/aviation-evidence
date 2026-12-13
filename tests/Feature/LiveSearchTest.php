@@ -84,6 +84,14 @@ class LiveSearchTest extends TestCase
         $response->assertSee('nationwide');
         $response->assertSee('Test Strike Judgment');
         $response->assertSee('Sources that could not be searched');
+
+        // Second request is served from the cache: the cached payload must
+        // render identically (plain arrays only, no Eloquent objects).
+        $this->actingAs($user)
+            ->get('/search/live?airport=LHR&date=2026-05-14')
+            ->assertOk()
+            ->assertSee('Analytical Report')
+            ->assertSee('FRA');
     }
 
     public function test_live_search_form_shows_without_airport(): void
