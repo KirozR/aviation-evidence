@@ -52,7 +52,7 @@
                         {{ \Carbon\Carbon::parse($a['earliestDate'])->format('d/m/Y') }} to {{ \Carbon\Carbon::parse($a['latestDate'])->format('d/m/Y') }}
                         @if($result['date']) (you searched {{ \Carbon\Carbon::parse($result['date'])->format('d/m/Y') }}) @endif
                     @elseif($result['date'])
-                        You searched {{ $result['date'] }}; the sources found carry no usable publication date.
+                        You searched {{ \Carbon\Carbon::parse($result['date'])->format('d/m/Y') }}; the sources found carry no usable publication date.
                     @else
                         No dated items in the sources found — check the result dates below.
                     @endif
@@ -86,7 +86,7 @@
                     <span class="font-semibold">Suggested next step:</span> {{ $a['recommendation'] }}
                 </li>
             </ul>
-            <p class="text-xs text-gray-500 mt-3">Searched at {{ $result['searchedAt'] }} UTC. This analysis is a deterministic summary of the linked sources — a human assessor decides; it is not legal advice.</p>
+            <p class="text-xs text-gray-500 mt-3">Searched at {{ \Carbon\Carbon::parse($result['searchedAt'])->format('d/m/Y H:i') }} UTC. This analysis is a deterministic summary of the linked sources — a human assessor decides; it is not legal advice.</p>
         </section>
 
         <section class="mb-6">
