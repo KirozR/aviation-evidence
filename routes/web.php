@@ -8,7 +8,10 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuditController;
 use App\Http\Controllers\CourtDecisionController;
 use App\Http\Controllers\LiveSearchController;
+use App\Http\Controllers\ClaimAttachmentController;
+use App\Http\Controllers\EocImportController;
 use App\Http\Controllers\DataController;
+use App\Models\EocEvent;
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureAgent;
 
@@ -30,7 +33,10 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 // Shared routes (both roles)
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', function () {
-        return view('pages.dashboard');
+        return view('pages.dashboard', [
+            'latestEocEvents' => EocEvent::with(['airport', 'airline', 'country'])->orderByDesc('start_date')->limit(5)->get(),
+            'eocTotal' => EocEvent::count(),
+        ]);
     })->name('dashboard');
 
     // Search (both roles can search)
@@ -38,6 +44,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/search/airline', [SearchController::class, 'airline'])->name('search.airline');
     Route::get('/search/cases', [CourtDecisionController::class, 'index'])->name('search.cases');
     Route::get('/search/live', [LiveSearchController::class, 'index'])->name('search.live');
+    Route::post('/search/live/save', [LiveSearchController::class, 'saveEoc'])->name('search.live.save');
 
     // Claims import must come before the resource so `claims/import`
     // is not captured by `claims/{claim}`.
@@ -50,6 +57,11 @@ Route::middleware('auth')->group(function () {
     Route::post('claims/{claim}/override', [ClaimController::class, 'override'])->name('claims.override');
     Route::get('claims/{claim}/report', [ClaimController::class, 'downloadReport'])->name('claims.report');
 
+    // Claim evidence attachments (PDFs and screenshots)
+    Route::post('claims/{claim}/attachments', [ClaimAttachmentController::class, 'store'])->name('claims.attachments.store');
+    Route::get('claims/{claim}/attachments/{attachment}/download', [ClaimAttachmentController::class, 'download'])->name('claims.attachments.download');
+    Route::delete('claims/{claim}/attachments/{attachment}', [ClaimAttachmentController::class, 'destroy'])->name('claims.attachments.destroy');
+
     // Data Coverage
     Route::get('data/coverage', [DataController::class, 'coverage'])->name('data.coverage');
 });
@@ -60,6 +72,8 @@ Route::middleware(['auth', EnsureAdmin::class])->prefix('admin')->name('admin.')
     Route::post('/users', [AdminController::class, 'createUser'])->name('users.create');
     Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
     Route::get('/audit-log', [AuditController::class, 'index'])->name('audit');
+    Route::get('/eoc/import', [EocImportController::class, 'form'])->name('eoc.import');
+    Route::post('/eoc/import', [EocImportController::class, 'import'])->name('eoc.import.store');
 });
 
 // Agent only

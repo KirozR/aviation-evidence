@@ -26,6 +26,12 @@
         <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">Search Live</button>
     </form>
 
+    @if(session('success'))
+        <div class="bg-green-50 border border-green-200 rounded-md p-4 mb-6">
+            <p class="text-green-800 text-sm">{{ session('success') }}</p>
+        </div>
+    @endif
+
     @if(!empty($formError))
         <div class="bg-red-50 border border-red-200 rounded-md p-4 mb-6">
             <p class="text-red-700 text-sm">{{ $formError }}</p>
@@ -124,6 +130,17 @@
                     @if($item['snippet'])
                         <p class="text-sm text-gray-700 mt-1">{{ $item['snippet'] }}</p>
                     @endif
+                    <form method="POST" action="{{ route('search.live.save') }}" class="mt-2">
+                        @csrf
+                        <input type="hidden" name="airport_code" value="{{ $result['airportCode'] }}">
+                        <input type="hidden" name="title" value="{{ $item['title'] }}">
+                        <input type="hidden" name="url" value="{{ $item['url'] }}">
+                        <input type="hidden" name="source" value="{{ $item['source'] }}">
+                        <input type="hidden" name="tier_label" value="{{ $item['tierLabel'] ?? '' }}">
+                        <input type="hidden" name="date" value="{{ $item['date'] ?? $result['date'] }}">
+                        <input type="hidden" name="snippet" value="{{ $item['snippet'] }}">
+                        <button type="submit" class="text-xs bg-emerald-600 text-white px-2 py-1 rounded hover:bg-emerald-700">Confirm &amp; Add to EoC Database</button>
+                    </form>
                 </article>
             @empty
                 <p class="text-gray-500 text-sm">No live results returned by the free engines for this search.</p>

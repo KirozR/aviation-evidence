@@ -58,7 +58,7 @@
             </div>
             <div>
                 <span class="text-gray-500">Assessed At</span>
-                <p class="font-medium">{{ $claim->assessed_at?->format('Y-m-d H:i') ?? 'Not yet' }}</p>
+                <p class="font-medium">{{ $claim->assessed_at?->format('d/m/Y H:i') ?? 'Not yet' }}</p>
             </div>
         </div>
         @if($claim->assessor_notes)
@@ -85,7 +85,7 @@
                     </div>
                     <div>
                         <span class="text-gray-500">Date</span>
-                        <p class="font-medium">{{ $leg->dep_date->format('Y-m-d') }}</p>
+                        <p class="font-medium">{{ $leg->dep_date->format('d/m/Y') }}</p>
                     </div>
                     <div>
                         <span class="text-gray-500">Dep Time</span>
@@ -116,6 +116,71 @@
                 @endif
             </div>
         @endforeach
+    </div>
+
+    <!-- Evidence attachments -->
+    <div class="bg-white rounded-lg shadow p-6 mb-6">
+        <h3 class="font-semibold text-lg mb-2">Evidence Attachments ({{ $claim->attachments->count() }})</h3>
+        <p class="text-sm text-gray-500 mb-4">Upload PDFs and screenshots (flight-status screens, airline emails, boarding passes&hellip;). The assessor can download them when reviewing this claim. Max 10MB per file.</p>
+
+        @if($errors->any())
+            <div class="bg-red-50 border border-red-200 rounded-md p-4 mb-4">
+                <ul class="text-red-700 text-sm">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <form method="POST" action="{{ route('claims.attachments.store', $claim) }}" enctype="multipart/form-data" class="flex flex-wrap gap-3 items-end mb-4">
+            @csrf
+            <div>
+                <label class="block text-sm text-gray-500 mb-1">Files (PDF / PNG / JPG / WEBP)</label>
+                <input type="file" name="attachments[]" multiple required accept=".pdf,.png,.jpg,.jpeg,.webp" class="px-3 py-2 border border-gray-300 rounded-md text-sm">
+            </div>
+            <div>
+                <label class="block text-sm text-gray-500 mb-1">Title (optional)</label>
+                <input type="text" name="title" class="px-3 py-2 border border-gray-300 rounded-md text-sm" placeholder="e.g. Airline email screenshot">
+            </div>
+            <div>
+                <label class="block text-sm text-gray-500 mb-1">Category</label>
+                <select name="category" class="px-3 py-2 border border-gray-300 rounded-md text-sm">
+                    <option value="evidence">Evidence</option>
+                    <option value="screenshot">Screenshot</option>
+                    <option value="document">Document</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            <button type="submit" class="bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 text-sm font-medium">Upload Evidence</button>
+        </form>
+
+        <ul>
+            @forelse($claim->attachments as $attachment)
+                <li class="flex items-start justify-between gap-3 border border-gray-200 rounded-lg p-3 mb-2">
+                    <div>
+                        <a href="{{ route('claims.attachments.download', [$claim, $attachment]) }}" class="text-blue-600 hover:underline font-medium">{{ $attachment->file_name }}</a>
+                        <span class="ml-2 px-2 py-0.5 rounded text-xs bg-gray-100 text-gray-600">{{ $attachment->category }}</span>
+                        @if($attachment->title)
+                            <p class="text-sm text-gray-700 mt-1">{{ $attachment->title }}</p>
+                        @endif
+                        <p class="text-xs text-gray-500 mt-1">
+                            {{ number_format($attachment->file_size / 1024, 1) }} KB · uploaded {{ $attachment->created_at->format('d/m/Y H:i') }} by {{ $attachment->uploader?->name ?? '—' }}
+                            @if($attachment->sha256) · SHA-256 {{ substr($attachment->sha256, 0, 12) }}&hellip; @endif
+                        </p>
+                    </div>
+                    @can('update', $claim)
+                        <form method="POST" action="{{ route('claims.attachments.destroy', [$claim, $attachment]) }}" onsubmit="return confirm('Delete this attachment?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="text-sm text-red-600 hover:text-red-800">Delete</button>
+                        </form>
+                    @endcan
+                </li>
+            @empty
+                <li class="text-sm text-gray-500">No attachments yet.</li>
+            @endforelse
+        </ul>
     </div>
 
     <!-- EoC Summary -->

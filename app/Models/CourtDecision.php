@@ -18,6 +18,7 @@ class CourtDecision extends Model
         'summary',
         'source_url',
         'source_name',
+        'document_url',
         'is_verified',
     ];
 

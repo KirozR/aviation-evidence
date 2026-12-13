@@ -36,6 +36,9 @@
                         <a href="{{ $decision->source_url }}" target="_blank" rel="noopener" class="text-blue-600 text-sm hover:underline">
                             Source: {{ $decision->source_name ?? $decision->source_url }}
                         </a>
+                        @if($decision->document_url)
+                            · <a href="{{ $decision->document_url }}" target="_blank" rel="noopener" class="text-blue-600 text-sm hover:underline">Judgment document (PDF)</a>
+                        @endif
                     </p>
                 @endif
             </article>

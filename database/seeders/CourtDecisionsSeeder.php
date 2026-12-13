@@ -27,6 +27,7 @@ class CourtDecisionsSeeder extends Seeder
                 'summary' => 'Joined preliminary references from Germany and Austria on the concepts of delay and cancellation under Regulation (EC) No 261/2004.',
                 'source_url' => 'https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62007CJ0402',
                 'source_name' => 'EUR-Lex (CJEU)',
+                'document_url' => 'https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:62007CJ0402',
             ],
             [
                 'case_name' => 'The Civil Aviation Authority v Ryanair DAC',
@@ -40,13 +41,26 @@ class CourtDecisionsSeeder extends Seeder
                 'source_url' => 'https://www.judiciary.uk/judgments/the-civil-aviation-authority-v-ryanair/',
                 'source_name' => 'Courts and Tribunals Judiciary',
             ],
+            [
+                'case_name' => 'Corina van der Lans v Koninklijke Luchtvaart Maatschappij NV (KLM)',
+                'citation' => 'Case C-257/14',
+                'court' => 'Court of Justice of the European Union (Ninth Chamber)',
+                'jurisdiction' => 'EC261',
+                'decision_date' => '2015-09-17',
+                'country' => 'NL',
+                'principle' => 'An unexpected technical problem — even one not attributable to poor maintenance and not detected during routine maintenance checks — is not an extraordinary circumstance under Article 5(3): such breakdowns are inherent in the normal exercise of a carrier\'s activity, and preventing or repairing them (including replacing a prematurely defective component) is not beyond the carrier\'s actual control (paras 41-44, 49).',
+                'summary' => 'Preliminary reference from Rechtbank Amsterdam. The Court also held that Regulation 261/2004 can apply to a passenger departing from a third-country airport to a Member State airport unless equivalent benefits in the third country are evidenced (paras 26-28).',
+                'source_url' => 'https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62014CJ0257',
+                'source_name' => 'EUR-Lex (CJEU)',
+                'document_url' => 'https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:62014CJ0257',
+            ],
         ];
 
         foreach ($cases as $case) {
             $countryCode = $case['country'];
             $country = $countryCode ? Country::where('code', $countryCode)->first() : null;
 
-            CourtDecision::firstOrCreate(
+            CourtDecision::updateOrCreate(
                 ['case_name' => $case['case_name']],
                 [
                     'citation' => $case['citation'],
@@ -58,6 +72,7 @@ class CourtDecisionsSeeder extends Seeder
                     'summary' => $case['summary'],
                     'source_url' => $case['source_url'],
                     'source_name' => $case['source_name'],
+                    'document_url' => $case['document_url'] ?? null,
                     'is_verified' => true,
                 ]
             );

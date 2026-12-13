@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login — Aviation Evidence</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>try{var t=localStorage.getItem('aviation-theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}</script>
+    <style>
+        html.dark body{background-color:#0f172a !important}
+        html.dark .bg-white{background-color:#1e293b !important}
+        html.dark h1{color:#e2e8f0}
+        html.dark label,html.dark span{color:#cbd5e1 !important}
+        html.dark input{background-color:#0f172a;color:#e2e8f0;border-color:#334155}
+    </style>
 </head>
 <body class="bg-gray-100 min-h-screen flex items-center justify-center">
     <div class="max-w-md w-full bg-white rounded-lg shadow-md p-8">

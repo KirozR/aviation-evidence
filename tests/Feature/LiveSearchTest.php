@@ -154,4 +154,37 @@ class LiveSearchTest extends TestCase
             ->assertSee('Live Event Search')
             ->assertSee('DD/MM/YYYY');
     }
+
+    public function test_live_result_can_be_saved_to_eoc_database(): void
+    {
+        $country = Country::create(['name' => 'United Kingdom', 'code' => 'GB']);
+        $airport = Airport::create(['iata_code' => 'LHR', 'name' => 'London Heathrow Airport', 'country_id' => $country->id]);
+        $user = $this->makeUser('saver@example.com');
+
+        $payload = [
+            'airport_code' => 'LHR',
+            'title' => 'Ground stops issued at Heathrow Airport for stormy weather',
+            'url' => 'https://www.reuters.com/save-test-1',
+            'source' => 'Reuters',
+            'tier_label' => 'Reputable',
+            'date' => '2026-07-28',
+            'snippet' => 'Flights halted at Heathrow Airport amid severe storms',
+        ];
+
+        $this->actingAs($user)
+            ->post('/search/live/save', $payload)
+            ->assertRedirect(route('search.live', ['airport' => 'LHR', 'date' => '28/07/2026']));
+
+        $this->assertDatabaseHas('eoc_events', [
+            'source_url' => 'https://www.reuters.com/save-test-1',
+            'airport_id' => $airport->id,
+            'event_type' => 'airport_closure',
+            'grade' => 'reputable_reporting',
+            'is_verified' => true,
+        ]);
+
+        // Saving the same source again does not duplicate the event.
+        $this->actingAs($user)->post('/search/live/save', $payload);
+        $this->assertDatabaseCount('eoc_events', 1);
+    }
 }

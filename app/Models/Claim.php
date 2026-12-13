@@ -35,6 +35,11 @@ class Claim extends Model
         return $this->hasMany(ClaimLeg::class)->orderBy('leg_order');
     }
 
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(ClaimAttachment::class)->orderByDesc('created_at');
+    }
+
     public function assignedAgent(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_to');

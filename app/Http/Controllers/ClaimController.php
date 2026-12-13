@@ -50,7 +50,7 @@ class ClaimController extends Controller
     public function show(Claim $claim)
     {
         $this->authorize('view', $claim);
-        $claim->load(['legs.eocEvent', 'assignedAgent', 'assessor']);
+        $claim->load(['legs.eocEvent', 'assignedAgent', 'assessor', 'attachments.uploader']);
 
         return view('pages.claims.show', compact('claim'));
     }
