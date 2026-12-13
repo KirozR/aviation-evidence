@@ -92,8 +92,8 @@
                                    class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm">
                         </div>
                         <div>
-                            <label class="block text-xs text-gray-500 mb-1">Dep Date @if($i === 0)*@endif</label>
-                            <input type="date" name="legs[{{ $i }}][dep_date]" value="{{ old("legs.$i.dep_date") }}"
+                            <label class="block text-xs text-gray-500 mb-1">Dep Date (DD/MM/YYYY) @if($i === 0)*@endif</label>
+                            <input type="text" inputmode="numeric" autocomplete="off" placeholder="DD/MM/YYYY" name="legs[{{ $i }}][dep_date]" value="{{ ($depDateValue = old("legs.$i.dep_date")) ? \Carbon\Carbon::parse($depDateValue)->format('d/m/Y') : '' }}"
                                    class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm">
                         </div>
                         <div>

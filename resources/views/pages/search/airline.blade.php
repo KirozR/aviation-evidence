@@ -19,7 +19,7 @@
                 <ul class="divide-y">
                     @foreach($results as $e)
                         <li class="py-2">
-                            <span class="font-semibold">{{ $e->description }}</span> ({{ $e->start_date->format('Y-m-d') }} to {{ $e->end_date ? $e->end_date->format('Y-m-d') : 'Ongoing' }})
+                            <span class="font-semibold">{{ $e->description }}</span> ({{ $e->start_date->format('d/m/Y') }} to {{ $e->end_date ? $e->end_date->format('d/m/Y') : 'ongoing' }})
                         </li>
                     @endforeach
                 </ul>

@@ -263,7 +263,12 @@ class LiveSearchService
         }
 
         $response = Http::timeout(15)->get('https://api.gdeltproject.org/api/v2/doc/doc', $params);
-        $articles = $response->json('articles');
+
+        try {
+            $articles = $response->json('articles');
+        } catch (\Throwable) {
+            $articles = null;
+        }
 
         if (! is_array($articles)) {
             // GDELT returns a plain-text rate-limit notice instead of JSON.

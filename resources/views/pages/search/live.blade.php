@@ -16,14 +16,20 @@
                    class="w-28 px-3 py-2 border rounded uppercase" style="text-transform:uppercase">
         </div>
         <div>
-            <label class="block text-xs font-medium text-gray-500 mb-1">Date (optional)</label>
-            <input type="date" name="date" value="{{ $dateInput }}" class="px-3 py-2 border rounded">
+            <label class="block text-xs font-medium text-gray-500 mb-1">Date (optional, DD/MM/YYYY)</label>
+            <input type="text" inputmode="numeric" autocomplete="off" name="date" value="{{ $dateDisplay ?? $dateInput }}" placeholder="DD/MM/YYYY" class="px-3 py-2 border rounded w-36">
         </div>
         <label class="flex items-center gap-2 text-sm text-gray-600 pb-2">
             <input type="checkbox" name="refresh" value="1"> Refresh (bypass cache)
         </label>
         <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">Search Live</button>
     </form>
+
+    @if(!empty($formError))
+        <div class="bg-red-50 border border-red-200 rounded-md p-4 mb-6">
+            <p class="text-red-700 text-sm">{{ $formError }}</p>
+        </div>
+    @endif
 
     @if($result)
         @php $a = $result['analysis']; @endphp
@@ -43,8 +49,8 @@
                 <li>
                     <span class="font-semibold">Event / news dates:</span>
                     @if($a['earliestDate'])
-                        {{ $a['earliestDate'] }} to {{ $a['latestDate'] }}
-                        @if($result['date']) (you searched {{ $result['date'] }}) @endif
+                        {{ \Carbon\Carbon::parse($a['earliestDate'])->format('d/m/Y') }} to {{ \Carbon\Carbon::parse($a['latestDate'])->format('d/m/Y') }}
+                        @if($result['date']) (you searched {{ \Carbon\Carbon::parse($result['date'])->format('d/m/Y') }}) @endif
                     @elseif($result['date'])
                         You searched {{ $result['date'] }}; the sources found carry no usable publication date.
                     @else
@@ -106,7 +112,7 @@
                         <a href="{{ $item['url'] }}" target="_blank" rel="noopener" class="text-blue-700 hover:underline">{{ $item['title'] }}</a>
                     </p>
                     <p class="text-xs text-gray-500 mt-1">
-                        {{ $item['engine'] }} · {{ $item['source'] }}@if($item['date']) · {{ $item['date'] }} @endif
+                        {{ $item['engine'] }} · {{ $item['source'] }}@if($item['date']) · {{ \Carbon\Carbon::parse($item['date'])->format('d/m/Y') }} @endif
                     </p>
                     @if($item['snippet'])
                         <p class="text-sm text-gray-700 mt-1">{{ $item['snippet'] }}</p>
