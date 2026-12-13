@@ -4,8 +4,9 @@
 <div class="max-w-4xl mx-auto">
     <h2 class="text-2xl font-bold mb-2">Live Event Search</h2>
     <p class="text-sm text-gray-600 mb-6">
-        Search live news and web sources (free engines: Google News, Bing, Wikipedia, GDELT, DuckDuckGo)
-        plus our local EoC database and court decisions. Enter an airport code — the date is optional.
+        Search live news and web sources (Google News and Wikipedia — only official, reputable
+        and local-news sources about this airport or its country's airspace are kept) plus our
+        local EoC database and court decisions. Enter an airport code — the date is optional.
         Live searches can take a few seconds and are cached for 30 minutes.
     </p>
 

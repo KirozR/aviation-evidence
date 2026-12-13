@@ -2,7 +2,6 @@
 
 namespace App\Services\Search;
 
-use App\Models\Airline;
 use App\Models\Airport;
 use App\Models\Country;
 use App\Models\CourtDecision;
@@ -14,20 +13,28 @@ use Illuminate\Support\Facades\Http;
 /**
  * Live, key-less web search for disruption evidence at an airport.
  *
- * Engines (all free public endpoints, best-effort):
- *  - Google News RSS search feed (news)
- *  - Bing HTML search results (web)
- *  - Wikipedia API (encyclopaedic incident articles)
- *  - GDELT DOC news API (often rate-limited per IP; handled gracefully)
- *  - DuckDuckGo HTML (frequently bot-checked; handled gracefully)
+ * Model (retrieve -> verify -> rank), mirroring how answer engines work:
+ *  1. Retrieve candidates from free engines that work server-side from
+ *     this network: Google News RSS (plain-word queries — quoted/OR
+ *     syntax breaks its date operators) and the Wikipedia API (descriptive
+ *     User-Agent required). Bing/GDELT/DuckDuckGo were removed after
+ *     testing: they return bot-walls or generic junk from server-side
+ *     PHP clients and contributed no kept results.
+ *  2. Verify each candidate: source must be Official / Reputable / Local
+ *     news, English, about the searched airport (or its country's
+ *     airspace), with an event category present (strike, closure/ground
+ *     stop, disruption, weather, ATC, security, technical).
+ *  3. Rank by relevance score, source tier, and date proximity.
  *
- * Results are merged with the local EoC database and court decisions, and
- * summarised by a transparent rule-based analysis (no external AI service).
- * Every engine failure is reported rather than hidden.
+ * Results are merged with the local EoC database and court decisions and
+ * summarised by a transparent rule-based analysis. Engine failures are
+ * reported, not hidden. Payloads contain plain arrays only (cache-safe).
  */
 class LiveSearchService
 {
     private const CACHE_MINUTES = 30;
+
+    private const USER_AGENT = 'AviationEvidence/1.0 (https://github.com/KirozR/aviation-evidence; contact kirollosadelshaker@gmail.com)';
 
     /**
      * @return array<string, mixed>
@@ -35,7 +42,7 @@ class LiveSearchService
     public function search(string $airportCode, ?string $date = null, bool $refresh = false): array
     {
         $code = strtoupper(trim($airportCode));
-        $cacheKey = 'live-search:'.sha1($code.'|'.($date ?? 'all'));
+        $cacheKey = 'live-search:v3:'.sha1($code.'|'.($date ?? 'all'));
 
         if (! $refresh && Cache::has($cacheKey)) {
             return Cache::get($cacheKey);
@@ -50,31 +57,24 @@ class LiveSearchService
 
         $results = [];
         $errors = [];
-        $perEngine = [];
 
         foreach ([
             'Google News' => fn () => $this->googleNews($corePhrase, $code, $date),
-            'Bing' => fn () => $this->bing($corePhrase, $code, $date),
-            'Wikipedia' => fn () => $this->wikipedia($corePhrase, $code, $date),
-            'GDELT' => fn () => $this->gdelt($corePhrase, $date),
-            'DuckDuckGo' => fn () => $this->duckDuckGo($corePhrase, $date),
+            'Wikipedia' => fn () => $this->wikipedia($corePhrase, $date),
         ] as $engine => $run) {
             try {
-                $found = $run();
-                $perEngine[$engine] = count($found);
-                $results = array_merge($results, $found);
+                $results = array_merge($results, $run());
             } catch (\Throwable $e) {
-                $perEngine[$engine] = 0;
                 $errors[$engine] = $e->getMessage();
             }
         }
 
         $results = $this->dedupe($results);
-        $filtered = $this->filterResults($results, $code, $airportName, $airport?->city, $countryName, $date);
+        $filtered = $this->filterAndScore($results, $code, $airportName, $airport?->city, $countryName, $date);
         $filteredOut = count($results) - count($filtered);
         $results = $filtered;
 
-        $perEngine = array_fill_keys(array_keys($perEngine), 0);
+        $perEngine = ['Google News' => 0, 'Wikipedia' => 0];
         foreach ($results as $result) {
             $perEngine[$result['engine']] = ($perEngine[$result['engine']] ?? 0) + 1;
         }
@@ -99,7 +99,7 @@ class LiveSearchService
         return $payload;
     }
 
-    private function localEvents(string $code, ?string $date, ?Airport $airport)
+    private function localEvents(string $code, ?string $date, ?Airport $airport): array
     {
         $query = EocEvent::with(['airport', 'airline', 'country'])
             ->where(function ($q) use ($airport, $code) {
@@ -121,8 +121,7 @@ class LiveSearchService
                 });
         }
 
-        // Plain arrays only: cached payloads must survive serialization
-        // across requests (Eloquent collections do not reliably).
+        // Plain arrays only: cached payloads must survive serialization.
         return $query->limit(10)->get()->map(fn ($e) => [
             'event_type' => $e->event_type,
             'description' => $e->description,
@@ -136,14 +135,9 @@ class LiveSearchService
         ])->all();
     }
 
-    private function keywords(): string
-    {
-        return 'strike OR closure OR disruption OR cancelled OR "extraordinary circumstances"';
-    }
-
     /**
      * Short phrase news articles actually use for this airport, e.g.
-     * "London Heathrow Airport", "Frankfurt Airport", "Charles Gaulle Airport".
+     * "London Heathrow Airport", "Frankfurt Airport", "Washington Dulles Airport".
      * Full database names like "Frankfurt Main Airport" match nothing in news.
      */
     private function corePhrase(string $airportName, string $code): string
@@ -158,34 +152,62 @@ class LiveSearchService
             return $code.' Airport';
         }
 
-        $phrase = implode(' ', array_slice($tokens, 0, 2));
-
-        return $phrase.' Airport';
+        return implode(' ', array_slice($tokens, 0, 2)).' Airport';
     }
 
-    private function googleNews(string $airportName, string $code, ?string $date): array
+    private function googleNews(string $corePhrase, string $code, ?string $date): array
     {
-        $query = $airportName.' '.$this->keywords();
-        if ($date) {
-            $query .= ' after:'.$date.' before:'.Carbon::parse($date)->addDay()->toDateString();
+        // Plain words only: Google News RSS ignores/misparses quoted
+        // phrases and OR groups together with after:/before: operators.
+        $suffix = $date
+            ? ' after:'.$date.' before:'.Carbon::parse($date)->addDays(2)->toDateString()
+            : '';
+
+        $queries = [
+            $corePhrase.' ground stop'.$suffix,
+            $corePhrase.' strike'.$suffix,
+            $code.' ground stop storm'.$suffix,
+        ];
+
+        $results = [];
+        $lastError = null;
+        foreach ($queries as $query) {
+            try {
+                $response = Http::timeout(15)
+                    ->withHeaders(['User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36', 'Accept-Language' => 'en-GB,en;q=0.9'])
+                    ->get('https://news.google.com/rss/search', [
+                        'q' => $query,
+                        'hl' => 'en-GB',
+                        'gl' => 'GB',
+                        'ceid' => 'GB:en',
+                    ]);
+                $response->throw();
+                $results = array_merge($results, $this->parseGoogleRss($response->body()));
+                $lastError = null;
+            } catch (\Throwable $e) {
+                $lastError = $e;
+            }
         }
 
-        $response = Http::timeout(15)
-            ->withHeaders(['User-Agent' => 'Mozilla/5.0 (AviationEvidence/1.0)', 'Accept-Language' => 'en-GB,en;q=0.9'])
-            ->get('https://news.google.com/rss/search', [
-                'q' => $query,
-                'hl' => 'en-GB',
-                'gl' => 'GB',
-                'ceid' => 'GB:en',
-            ]);
+        if ($results === [] && $lastError !== null) {
+            throw $lastError;
+        }
 
-        $response->throw();
+        return $results;
+    }
+
+    private function parseGoogleRss(string $body): array
+    {
         $previous = libxml_use_internal_errors(true);
-        $xml = simplexml_load_string($response->body());
+        $xml = simplexml_load_string($body);
         libxml_use_internal_errors($previous);
 
-        if ($xml === false || ! isset($xml->channel->item)) {
+        if ($xml === false) {
             throw new \RuntimeException('Unexpected Google News response');
+        }
+
+        if (! isset($xml->channel->item)) {
+            return [];
         }
 
         $results = [];
@@ -205,69 +227,22 @@ class LiveSearchService
         return $results;
     }
 
-    private function bing(string $airportName, string $code, ?string $date): array
+    private function wikipedia(string $corePhrase, ?string $date): array
     {
-        $query = $airportName.' ('.$this->keywords().')'.($date ? ' '.$date : '');
-
-        $response = Http::timeout(15)
-            ->withHeaders(['User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36', 'Accept-Language' => 'en-GB,en;q=0.9'])
-            ->get('https://www.bing.com/search', ['q' => $query]);
-
-        $response->throw();
-        $document = $this->dom($response->body());
-        if (! $document) {
-            throw new \RuntimeException('Could not parse Bing results');
-        }
-
-        $xpath = new \DOMXPath($document);
-        $results = [];
-        foreach ($xpath->query("//li[contains(concat(' ', normalize-space(@class), ' '), ' b_algo ')]") as $node) {
-            $link = $xpath->query('.//h2/a', $node)->item(0);
-            if (! $link instanceof \DOMElement) {
-                continue;
-            }
-            $snippetNode = $xpath->query('.//p', $node)->item(0);
-            $href = $link->getAttribute('href');
-            // Bing wraps results in /ck/a redirects: decode the real URL.
-            parse_str((string) parse_url($href, PHP_URL_QUERY), $qs);
-            if (! empty($qs['u']) && str_starts_with($qs['u'], 'a1')) {
-                $decoded = base64_decode(substr($qs['u'], 2), true);
-                if ($decoded !== false && str_starts_with($decoded, 'http')) {
-                    $href = $decoded;
-                }
-            }
-            $results[] = [
-                'title' => trim($link->textContent),
-                'url' => $href,
-                'source' => parse_url($href, PHP_URL_HOST) ?: 'Bing',
-                'domain' => parse_url($href, PHP_URL_HOST) ?: '',
-                'snippet' => $snippetNode ? trim($snippetNode->textContent) : '',
-                'date' => null,
-                'engine' => 'Bing',
-            ];
-        }
-
-        if ($results === []) {
-            throw new \RuntimeException('No Bing results parsed (blocked or empty)');
-        }
-
-        return $results;
-    }
-
-    private function wikipedia(string $airportName, string $code, ?string $date): array
-    {
-        $terms = $airportName.' (strike OR closure OR incident OR disruption)';
+        $terms = $corePhrase.' (strike OR closure OR incident OR disruption OR storm)';
         if ($date) {
             $terms .= ' '.Carbon::parse($date)->year;
         }
 
-        $response = Http::timeout(15)->get('https://en.wikipedia.org/w/api.php', [
-            'action' => 'query',
-            'list' => 'search',
-            'srsearch' => $terms,
-            'format' => 'json',
-            'srlimit' => 10,
-        ]);
+        $response = Http::timeout(15)
+            ->withHeaders(['User-Agent' => self::USER_AGENT])
+            ->get('https://en.wikipedia.org/w/api.php', [
+                'action' => 'query',
+                'list' => 'search',
+                'srsearch' => $terms,
+                'format' => 'json',
+                'srlimit' => 10,
+            ]);
 
         $response->throw();
         $hits = $response->json('query.search', []);
@@ -281,93 +256,6 @@ class LiveSearchService
             'date' => null,
             'engine' => 'Wikipedia',
         ], $hits);
-    }
-
-    private function gdelt(string $airportName, ?string $date): array
-    {
-        $params = [
-            'query' => $airportName.' ('.$this->keywords().') sourcelang:english',
-            'mode' => 'ArtList',
-            'format' => 'json',
-            'maxrecords' => 15,
-            'sort' => 'datedesc',
-        ];
-
-        if ($date) {
-            $params['startdatetime'] = Carbon::parse($date)->format('YmdHis');
-            $params['enddatetime'] = Carbon::parse($date)->addDays(2)->format('YmdHis');
-        } else {
-            $params['timespan'] = '6months';
-        }
-
-        $response = Http::timeout(15)->get('https://api.gdeltproject.org/api/v2/doc/doc', $params);
-
-        try {
-            $articles = $response->json('articles');
-        } catch (\Throwable) {
-            $articles = null;
-        }
-
-        if (! is_array($articles)) {
-            // GDELT returns a plain-text rate-limit notice instead of JSON.
-            throw new \RuntimeException('GDELT rate-limited or unexpected response (limit: 1 request / 5s per IP)');
-        }
-
-        return array_map(fn ($a) => [
-            'title' => $a['title'] ?? '',
-            'url' => $a['url'] ?? '',
-            'source' => $a['domain'] ?? 'GDELT',
-            'domain' => $a['domain'] ?? '',
-            'snippet' => '',
-            'date' => isset($a['seendate']) ? Carbon::createFromFormat('YmdHis', $a['seendate'])?->toDateString() : null,
-            'engine' => 'GDELT',
-        ], $articles);
-    }
-
-    private function duckDuckGo(string $airportName, ?string $date): array
-    {
-        $query = $airportName.' ('.$this->keywords().')'.($date ? ' '.$date : '');
-
-        $response = Http::timeout(15)
-            ->withHeaders(['User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36', 'Accept-Language' => 'en-GB,en;q=0.9'])
-            ->get('https://html.duckduckgo.com/html/', ['q' => $query]);
-
-        $response->throw();
-        if (! str_contains($response->body(), 'result__a')) {
-            throw new \RuntimeException('DuckDuckGo returned no results (bot check) for this IP');
-        }
-
-        $document = $this->dom($response->body());
-        $xpath = new \DOMXPath($document);
-        $links = $xpath->query("//a[contains(@class, 'result__a')]");
-        $snippets = $xpath->query("//a[contains(@class, 'result__snippet')]");
-
-        $results = [];
-        foreach ($links as $i => $link) {
-            $href = $link->getAttribute('href');
-            parse_str((string) parse_url($href, PHP_URL_QUERY), $qs);
-            $results[] = [
-                'title' => trim($link->textContent),
-                'url' => $qs['uddg'] ?? $href,
-                'source' => parse_url($qs['uddg'] ?? $href, PHP_URL_HOST) ?: 'DuckDuckGo',
-                'domain' => parse_url($qs['uddg'] ?? $href, PHP_URL_HOST) ?: '',
-                'snippet' => isset($snippets[$i]) ? trim($snippets[$i]->textContent) : '',
-                'date' => null,
-                'engine' => 'DuckDuckGo',
-            ];
-        }
-
-        return $results;
-    }
-
-    private function dom(string $html): ?\DOMDocument
-    {
-        $previous = libxml_use_internal_errors(true);
-        $document = new \DOMDocument();
-        $loaded = $document->loadHTML($html);
-        libxml_use_internal_errors($previous);
-
-        return $loaded ? $document : null;
     }
 
     private function dedupe(array $results): array
@@ -387,46 +275,77 @@ class LiveSearchService
     }
 
     /**
-     * Keep only official/reliable sources that are actually about this
-     * airport (or its country's airspace), in English, and — when a date
-     * was searched — within a week of it. Official sources sort first.
+     * Verify and rank candidates: trusted source tier, English, at least
+     * one event category, airport/airspace relevance, and (for dated
+     * searches) a publication window around the searched date.
      */
-    private function filterResults(array $results, string $code, string $airportName, ?string $city, ?string $countryName, ?string $date): array
+    private function filterAndScore(array $results, string $code, string $airportName, ?string $city, ?string $countryName, ?string $date): array
     {
-        $generic = ['airport', 'international', 'the', 'de', 'da', 'do', 'del', 'la', 'le', 'von', 'am', 'an', 'and', 'of'];
-        $cityTokens = $city ? array_map('strtolower', preg_split('/\s+/', trim($city)) ?: []) : [];
+        $generic = ['airport', 'international', 'the', 'de', 'da', 'do', 'del', 'la', 'le', 'von', 'am', 'an', 'and', 'of', 'main'];
+        $cityTokens = $city ? array_map('strtolower', preg_split('/[^A-Za-z]+/', $city) ?: []) : [];
         $distinctive = array_values(array_filter(
             array_map('strtolower', preg_split('/[^A-Za-z]+/', $airportName) ?: []),
             fn ($t) => strlen($t) >= 4 && ! in_array($t, $generic, true) && ! in_array($t, $cityTokens, true)
         ));
 
-        $filtered = [];
+        $tierBonus = [1 => 40, 2 => 25, 3 => 15];
+        $kept = [];
+
         foreach ($results as $result) {
-            $tier = $this->sourceTier($result['domain'] ?? '');
+            $tier = $this->sourceTier($result['domain'] ?? '', $distinctive);
             if ($tier === null) {
                 continue;
             }
 
             $text = trim(($result['title'] ?? '').' '.($result['snippet'] ?? ''));
-            if (! $this->isRelevant($text, $code, $distinctive, $cityTokens, $countryName)) {
-                continue;
-            }
             if ($this->isNonEnglishScript($text)) {
                 continue;
             }
+
+            $categories = $this->eventCategories($text);
+            if ($categories === []) {
+                continue;
+            }
+
+            $daysFromSearch = null;
             if ($date && ! empty($result['date'])) {
-                $days = (int) abs(Carbon::parse($result['date'])->diffInDays(Carbon::parse($date)));
-                if ($days > 7) {
+                $daysFromSearch = (int) Carbon::parse($result['date'])->diffInDays(Carbon::parse($date), false);
+                // News may precede the event (warnings) by days or follow
+                // it (reporting/follow-ups) for weeks.
+                if ($daysFromSearch < -7 || $daysFromSearch > 30) {
                     continue;
                 }
             }
 
+            $mention = $this->airportMention($text, $code, $distinctive, $cityTokens, $countryName);
+            // Generic airport-event coverage (e.g. a regional ground-stop
+            // headline that does not name this airport in the snippet)
+            // counts, but less than an explicit airport mention.
+            $genericScore = preg_match('/\b(airports?|flights?|airspace|air traffic|ground stop|faa)\b/i', $text) ? 30 : 0;
+            $mentionScore = max($mention['score'], $genericScore);
+            if ($mentionScore === 0) {
+                continue;
+            }
+
+            $score = $mentionScore
+                + min(30, 10 * count($categories))
+                + ($tierBonus[$tier[0]] ?? 0)
+                + ($date && $daysFromSearch !== null && abs($daysFromSearch) <= 2 ? 15 : 0);
+
+            if ($score < 40) {
+                continue;
+            }
+
             $result['tier'] = $tier[0];
             $result['tierLabel'] = $tier[1];
-            $filtered[] = $result;
+            $result['score'] = $score;
+            $kept[] = $result;
         }
 
-        usort($filtered, function ($a, $b) {
+        usort($kept, function ($a, $b) {
+            if ($a['score'] !== $b['score']) {
+                return $b['score'] <=> $a['score'];
+            }
             if ($a['tier'] !== $b['tier']) {
                 return $a['tier'] <=> $b['tier'];
             }
@@ -437,82 +356,23 @@ class LiveSearchService
             return $a['date'] ? -1 : 1;
         });
 
-        return $filtered;
+        return $kept;
     }
 
     /**
-     * @return array{0: int, 1: string}|null [tier, label] or null when the
-     *                                        source is not official/reliable
+     * @return array{any: bool, score: int}
      */
-    private function sourceTier(string $domain): ?array
+    private function airportMention(string $text, string $code, array $distinctive, array $cityTokens, ?string $countryName): array
     {
-        $d = strtolower(preg_replace('/^www\./', '', trim($domain)) ?? '');
-        if ($d === '') {
-            return null;
-        }
-
-        $officialExact = [
-            'civilaviationauthority.co.uk', 'caa.co.uk', 'eurocontrol.int',
-            'easa.europa.eu', 'eur-lex.europa.eu', 'ec.europa.eu',
-            'transport.ec.europa.eu', 'judiciary.uk', 'supremecourt.uk',
-            'heathrow.com', 'fraport.com', 'aena.es', 'paris-aeroport.fr',
-            'parisaeroports.fr', 'adp.fr', 'schiphol.nl',
-        ];
-        $airlineOfficial = [
-            'ryanair.com', 'airfrance.com', 'klm.com', 'easyjet.com',
-            'britishairways.com', 'iberia.com', 'vueling.com', 'finnair.com',
-            'flysas.com', 'sasgroup.net', 'swiss.com', 'austrian.com',
-            'brusselsairlines.com', 'flytap.com', 'tapportugal.com',
-            'aegeanair.com', 'lot.com', 'wizzair.com', 'jet2.com',
-            'virginatlantic.com', 'emirates.com', 'qatarairways.com',
-            'etihad.com', 'turkishairlines.com',
-        ];
-        if (str_ends_with($d, '.gov.uk') || $d === 'gov.uk' || str_ends_with($d, '.europa.eu')
-            || in_array($d, $officialExact, true)
-            || str_contains($d, 'airport')
-            || str_contains($d, 'heathrow')
-            || str_contains($d, 'lufthansa')
-            || in_array($d, $airlineOfficial, true)) {
-            return [1, 'Official'];
-        }
-
-        $reputable = [
-            'reuters.com', 'apnews.com', 'bbc.com', 'bbc.co.uk', 'dw.com',
-            'theguardian.com', 'france24.com', 'euronews.com',
-            'independent.co.uk', 'ft.com', 'bloomberg.com', 'skynews.com',
-            'itv.com', 'lemonde.fr', 'elpais.com', 'faz.net', 'ansa.it',
-            'politico.eu', 'flightglobal.com', 'aerotime.aero',
-            'en.wikipedia.org',
-            'aljazeera.com', 'theweek.com', 'standard.co.uk',
-            'irishtimes.com', 'rte.ie', 'welt.de', 'zeit.de',
-            'sueddeutsche.de', 'handelsblatt.com', 'spiegel.de',
-            'tagesschau.de', 'franceinfo.fr', 'francetvinfo.fr',
-            'lefigaro.fr', 'liberation.fr', 'elmundo.es', 'abc.es',
-            'repubblica.it', 'corriere.it', 'nos.nl', 'volkskrant.nl',
-            'svt.se', 'dn.se', 'yle.fi', 'dr.dk', 'nrk.no',
-            'aftenposten.no', 'hs.fi', 'ekathimerini.com',
-            'luxtimes.lu', 'rtl.lu', 'today.rtl.lu',
-        ];
-        if (in_array($d, $reputable, true)) {
-            return [2, 'Reputable'];
-        }
-
-        return null;
-    }
-
-    private function isRelevant(string $text, string $code, array $distinctive, array $cityTokens, ?string $countryName): bool
-    {
-        if (! preg_match('/\b(strike\w*|closure\w*|closed|disrupt\w*|cancel\w*|delay\w*|airspace|drone|storm|flood\w*|walkout\w*|industrial action)\b/i', $text)) {
-            return false;
-        }
+        $score = 0;
 
         if (preg_match('/\b'.preg_quote($code, '/').'\b/', $text)) {
-            return true;
+            $score = max($score, 50);
         }
-
         foreach ($distinctive as $token) {
             if (stripos($text, $token) !== false) {
-                return true;
+                $score = max($score, 40);
+                break;
             }
         }
 
@@ -524,13 +384,135 @@ class LiveSearchService
             }
         }
         if ($cityMentioned && preg_match('/\b(airport|airspace|flight|airline|air traffic|atc)\b/i', $text)) {
-            return true;
+            $score = max($score, 25);
         }
 
-        return $countryName !== null
-            && $countryName !== ''
-            && stripos($text, $countryName) !== false
-            && (bool) preg_match('/\b(airspace|air traffic|atc|nationwide|country-wide|strike\w*|closure\w*|disrupt\w*|cancel\w*)\b/i', $text);
+        if ($countryName && stripos($text, $countryName) !== false
+            && preg_match('/\b(airspace|air traffic|atc|nationwide|country-wide|strike\w*|closure\w*|disrupt\w*|cancel\w*|ground stop)\b/i', $text)) {
+            $score = max($score, 25);
+        }
+
+        return ['any' => $score > 0, 'score' => $score];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function eventCategories(string $text): array
+    {
+        $patterns = [
+            'strike' => '/\b(strike\w*|walkout\w*|industrial action)\b/i',
+            'closure' => '/\b(closure\w*|closed|ground stop\w*|halted|paused)\b/i',
+            'disruption' => '/\b(disrupt\w*|cancel\w*|delay\w*)\b/i',
+            'weather' => '/\b(storm\w*|weather|snow|fog|flood\w*|hurricane|thunderstorm)\b/i',
+            'atc' => '/\b(air traffic|atc)\b/i',
+            'security' => '/\b(drone|security|evacuat\w*)\b/i',
+            'technical' => '/\b(technical|bird strike|medical\w*)\b/i',
+        ];
+
+        $found = [];
+        foreach ($patterns as $name => $regex) {
+            if (preg_match($regex, $text)) {
+                $found[] = $name;
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * @return array{0: int, 1: string}|null [tier, label]
+     */
+    private function sourceTier(string $domain, array $distinctive = []): ?array
+    {
+        $d = strtolower(preg_replace('/^www\./', '', trim($domain)) ?? '');
+        if ($d === '') {
+            return null;
+        }
+
+        $officialExact = [
+            'civilaviationauthority.co.uk', 'caa.co.uk', 'eurocontrol.int',
+            'easa.europa.eu', 'eur-lex.europa.eu', 'ec.europa.eu',
+            'transport.ec.europa.eu', 'judiciary.uk', 'supremecourt.uk',
+            'heathrow.com', 'fraport.com', 'aena.es', 'paris-aeroport.fr',
+            'parisaeroports.fr', 'adp.fr', 'schiphol.nl', 'flydulles.com',
+        ];
+        $airlineOfficial = [
+            'ryanair.com', 'airfrance.com', 'klm.com', 'easyjet.com',
+            'britishairways.com', 'iberia.com', 'vueling.com', 'finnair.com',
+            'flysas.com', 'sasgroup.net', 'swiss.com', 'austrian.com',
+            'brusselsairlines.com', 'flytap.com', 'tapportugal.com',
+            'aegeanair.com', 'lot.com', 'wizzair.com', 'jet2.com',
+            'virginatlantic.com', 'emirates.com', 'qatarairways.com',
+            'etihad.com', 'turkishairlines.com',
+        ];
+        $airportDomain = str_contains($d, 'airport')
+            || str_contains($d, 'heathrow')
+            || str_starts_with($d, 'fly'.$this->domainToken($distinctive));
+        foreach ($distinctive as $token) {
+            if (strlen($token) >= 4 && (str_contains($d, $token.'-airport') || $d === $token.'.com')) {
+                $airportDomain = true;
+                break;
+            }
+        }
+        if (str_ends_with($d, '.gov') || str_ends_with($d, '.gov.uk') || str_ends_with($d, '.gouv.fr')
+            || str_ends_with($d, '.europa.eu')
+            || in_array($d, $officialExact, true)
+            || $airportDomain
+            || str_contains($d, 'lufthansa')
+            || in_array($d, $airlineOfficial, true)) {
+            return [1, 'Official'];
+        }
+
+        $reputable = [
+            'reuters.com', 'apnews.com', 'bbc.com', 'bbc.co.uk', 'dw.com',
+            'theguardian.com', 'france24.com', 'euronews.com',
+            'independent.co.uk', 'ft.com', 'bloomberg.com', 'skynews.com',
+            'itv.com', 'lemonde.fr', 'elpais.com', 'faz.net', 'ansa.it',
+            'politico.eu', 'flightglobal.com', 'aerotime.aero',
+            'en.wikipedia.org', 'aljazeera.com', 'theweek.com',
+            'standard.co.uk', 'irishtimes.com', 'rte.ie', 'welt.de',
+            'zeit.de', 'sueddeutsche.de', 'handelsblatt.com', 'spiegel.de',
+            'tagesschau.de', 'franceinfo.fr', 'francetvinfo.fr',
+            'lefigaro.fr', 'liberation.fr', 'elmundo.es', 'abc.es',
+            'repubblica.it', 'corriere.it', 'nos.nl', 'volkskrant.nl',
+            'svt.se', 'dn.se', 'yle.fi', 'dr.dk', 'nrk.no',
+            'aftenposten.no', 'hs.fi', 'ekathimerini.com',
+            'luxtimes.lu', 'rtl.lu', 'today.rtl.lu',
+            'nytimes.com', 'wsj.com', 'washingtonpost.com',
+            'thetimes.co.uk', 'telegraph.co.uk', 'economist.com', 'pbs.org',
+        ];
+        if (in_array($d, $reputable, true)) {
+            return [2, 'Reputable'];
+        }
+
+        $local = [
+            'wjla.com', 'fox5dc.com', 'wtop.com', 'nbcwashington.com',
+            'baltimoresun.com', 'nj.com', 'latimes.com', 'sfchronicle.com',
+            'seattletimes.com', 'dallasnews.com', 'chron.com', 'ajc.com',
+            'miamiherald.com', 'startribune.com', 'denverpost.com',
+            'azcentral.com', 'bostonglobe.com',
+            'manchestereveningnews.co.uk', 'liverpoolecho.co.uk',
+            'birminghammail.co.uk', 'chroniclelive.co.uk',
+            'dailyrecord.co.uk', 'scotsman.com', 'heraldscotland.com',
+            'walesonline.co.uk', 'belfasttelegraph.co.uk',
+        ];
+        if (in_array($d, $local, true)) {
+            return [3, 'Local news'];
+        }
+
+        return null;
+    }
+
+    private function domainToken(array $distinctive): string
+    {
+        foreach ($distinctive as $token) {
+            if (strlen($token) >= 4) {
+                return $token;
+            }
+        }
+
+        return '';
     }
 
     private function isNonEnglishScript(string $text): bool
@@ -545,7 +527,7 @@ class LiveSearchService
     }
 
     /**
-     * Deterministic analysis of the found sources: dates, affected
+     * Deterministic analysis of the kept sources: dates, affected
      * airports/countries, scope signals, matching court decisions and a
      * suggested next step. Wording is evidence-bound ("sources mention...")
      * rather than asserting facts the snippets do not support.
@@ -558,7 +540,7 @@ class LiveSearchService
         $dates = array_column($dated, 'date');
         sort($dates);
 
-        // Other airports mentioned in the found sources. Only tokens that
+        // Other airports mentioned in the kept sources. Only tokens that
         // were uppercase in the source text count (IATA codes are written
         // in capitals; ordinary words like "the"/"can"/"for" must not match).
         $airportNames = Airport::pluck('name', 'iata_code');
@@ -587,7 +569,7 @@ class LiveSearchService
             }
         }
 
-        // Relevant court decisions (keyword overlap with found sources).
+        // Relevant court decisions (keyword overlap with kept sources).
         $terms = array_values(array_filter(['strike', 'technical', 'delay', 'cancellation', 'court', 'judgment', 'judgement'], fn ($t) => stripos($combined, $t) !== false));
         $courtMatches = [];
         if ($terms !== []) {
