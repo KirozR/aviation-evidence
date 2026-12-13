@@ -23,21 +23,21 @@ class LiveSearchTest extends TestCase
             <title>Heathrow Airport strike disruption hits travel</title>
             <link>https://example.com/news-1</link>
             <pubDate>Thu, 14 May 2026 09:00:00 GMT</pubDate>
-            <source>Example News</source>
+            <source url="https://www.reuters.com">Reuters</source>
             <description>Flights at LHR disrupted amid strike action nationwide across UK airports</description>
           </item>
         </channel></rss>
         XML;
 
-        $bingHtml = '<html><body><ol><li class="b_algo"><h2><a href="https://example.com/bing-1">Heathrow Airport LHR strike latest</a></h2><p>Disruption also reported at FRA Frankfurt Airport</p></li></ol></body></html>';
+        $bingHtml = '<html><body><ol><li class="b_algo"><h2><a href="https://www.bbc.com/news/bing-1">Heathrow Airport LHR strike latest</a></h2><p>Disruption also reported at FRA Frankfurt Airport</p></li></ol></body></html>';
 
         Http::fake([
             'api.gdeltproject.org/*' => Http::response([
                 'articles' => [[
                     'title' => 'Lufthansa strike hits Frankfurt FRA airport closures',
-                    'url' => 'https://example.com/gdelt-1',
+                    'url' => 'https://www.reuters.com/gdelt-1',
                     'seendate' => '20260514T090000Z',
-                    'domain' => 'example.com',
+                    'domain' => 'www.reuters.com',
                 ]],
             ], 200),
             'news.google.com/*' => Http::response($googleRss, 200),
@@ -93,6 +93,8 @@ class LiveSearchTest extends TestCase
         $response->assertSee('nationwide');
         $response->assertSee('Test Strike Judgment');
         $response->assertSee('Sources that could not be searched');
+        $response->assertSee('Filtered out');
+        $response->assertSee('Reputable');
         // Dates are displayed in European format.
         $response->assertSee('14/05/2026');
 

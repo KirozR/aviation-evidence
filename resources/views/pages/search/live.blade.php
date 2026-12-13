@@ -46,6 +46,12 @@
                     @endforeach
                     · {{ count($result['localEvents']) }} matching record(s) in our EoC database.
                 </li>
+                @if($result['filteredOutCount'] ?? 0)
+                    <li>
+                        <span class="font-semibold">Filtered out:</span>
+                        {{ $result['filteredOutCount'] }} unrelated, non-English or unverified-source result(s) were removed — only official/reliable sources about this airport (or its country's airspace) are shown.
+                    </li>
+                @endif
                 <li>
                     <span class="font-semibold">Event / news dates:</span>
                     @if($a['earliestDate'])
@@ -112,7 +118,7 @@
                         <a href="{{ $item['url'] }}" target="_blank" rel="noopener" class="text-blue-700 hover:underline">{{ $item['title'] }}</a>
                     </p>
                     <p class="text-xs text-gray-500 mt-1">
-                        {{ $item['engine'] }} · {{ $item['source'] }}@if($item['date']) · {{ \Carbon\Carbon::parse($item['date'])->format('d/m/Y') }} @endif
+                        {{ $item['engine'] }} · {{ $item['source'] }}@if(!empty($item['tierLabel'])) · <span class="font-semibold">{{ $item['tierLabel'] }}</span> @endif @if($item['date']) · {{ \Carbon\Carbon::parse($item['date'])->format('d/m/Y') }} @endif
                     </p>
                     @if($item['snippet'])
                         <p class="text-sm text-gray-700 mt-1">{{ $item['snippet'] }}</p>
