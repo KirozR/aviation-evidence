@@ -36,6 +36,10 @@
                 <h3 class="font-semibold text-lg mb-2">Court Decisions</h3>
                 <p class="text-gray-600 text-sm">Landmark EC261/UK261 judgments and the principles for extraordinary circumstances.</p>
             </a>
+            <a href="{{ route('search.live') }}" class="bg-white rounded-lg shadow p-6 hover:shadow-md transition border-l-4 border-blue-500">
+                <h3 class="font-semibold text-lg mb-2">Live Event Search</h3>
+                <p class="text-gray-600 text-sm">Search live news and web sources for any airport, with an analytical report of affected airports and scope.</p>
+            </a>
         </div>
         @if(auth()->user()->isAdmin())
         <div class="mt-8">

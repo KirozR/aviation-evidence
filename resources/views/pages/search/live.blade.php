@@ -1,0 +1,132 @@
+@extends('layouts.app')
+
+@section('content')
+<div class="max-w-4xl mx-auto">
+    <h2 class="text-2xl font-bold mb-2">Live Event Search</h2>
+    <p class="text-sm text-gray-600 mb-6">
+        Search live news and web sources (free engines: Google News, Bing, Wikipedia, GDELT, DuckDuckGo)
+        plus our local EoC database and court decisions. Enter an airport code — the date is optional.
+        Live searches can take a few seconds and are cached for 30 minutes.
+    </p>
+
+    <form method="GET" action="{{ route('search.live') }}" class="bg-white p-6 rounded shadow mb-6 flex flex-wrap gap-4 items-end">
+        <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1">Airport (IATA) *</label>
+            <input type="text" name="airport" value="{{ $airportInput }}" required maxlength="3" placeholder="e.g. LHR"
+                   class="w-28 px-3 py-2 border rounded uppercase" style="text-transform:uppercase">
+        </div>
+        <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1">Date (optional)</label>
+            <input type="date" name="date" value="{{ $dateInput }}" class="px-3 py-2 border rounded">
+        </div>
+        <label class="flex items-center gap-2 text-sm text-gray-600 pb-2">
+            <input type="checkbox" name="refresh" value="1"> Refresh (bypass cache)
+        </label>
+        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">Search Live</button>
+    </form>
+
+    @if($result)
+        @php $a = $result['analysis']; @endphp
+
+        <section class="bg-white p-6 rounded shadow mb-6">
+            <h3 class="font-bold text-lg mb-3">Analytical Report — {{ $result['airportCode'] }}@if($result['airportName'] !== $result['airportCode']) ({{ $result['airportName'] }}) @endif @if($result['countryName']) · {{ $result['countryName'] }} @endif</h3>
+
+            <ul class="space-y-2 text-sm text-gray-800">
+                <li>
+                    <span class="font-semibold">What was found:</span>
+                    {{ $result['totalFound'] }} live result(s) via {{ collect($result['perEngine'])->filter()->count() }} engine(s)
+                    @foreach($result['perEngine'] as $engine => $count)
+                        · {{ $engine }}: {{ $count }}
+                    @endforeach
+                    · {{ $result['localEvents']->count() }} matching record(s) in our EoC database.
+                </li>
+                <li>
+                    <span class="font-semibold">Event / news dates:</span>
+                    @if($a['earliestDate'])
+                        {{ $a['earliestDate'] }} to {{ $a['latestDate'] }}
+                        @if($result['date']) (you searched {{ $result['date'] }}) @endif
+                    @elseif($result['date'])
+                        You searched {{ $result['date'] }}; the sources found carry no usable publication date.
+                    @else
+                        No dated items in the sources found — check the result dates below.
+                    @endif
+                </li>
+                <li>
+                    <span class="font-semibold">Other airports mentioned:</span>
+                    @forelse($a['otherAirports'] as $iata => $name)
+                        {{ $iata }} ({{ $name }})@if(!$loop->last), @endif
+                    @empty
+                        Only {{ $result['airportCode'] }} is mentioned in the sources found.
+                    @endforelse
+                </li>
+                <li>
+                    <span class="font-semibold">Country mentions:</span>
+                    {{ $a['countryMentions'] ? implode(', ', $a['countryMentions']) : 'none beyond the airport itself' }}.
+                    @if($a['scopeSignals'])
+                        Scope wording in sources: “{{ implode('”, “', $a['scopeSignals']) }}” — this points beyond a single airport; verify in the sources.
+                    @else
+                        No country-wide wording found in the sources — the event appears airport-specific in what was found.
+                    @endif
+                </li>
+                @if($a['courtMatches']->isNotEmpty())
+                    <li>
+                        <span class="font-semibold">Relevant court decisions:</span>
+                        @foreach($a['courtMatches'] as $decision)
+                            <a href="{{ route('search.cases', ['q' => $decision->citation ?? $decision->case_name]) }}" class="text-blue-600 hover:underline">{{ $decision->case_name }}</a>@if($decision->citation) ({{ $decision->citation }}) @endif @if(!$loop->last)· @endif
+                        @endforeach
+                    </li>
+                @endif
+                <li>
+                    <span class="font-semibold">Suggested next step:</span> {{ $a['recommendation'] }}
+                </li>
+            </ul>
+            <p class="text-xs text-gray-500 mt-3">Searched at {{ $result['searchedAt'] }} UTC. This analysis is a deterministic summary of the linked sources — a human assessor decides; it is not legal advice.</p>
+        </section>
+
+        <section class="mb-6">
+            <h3 class="font-bold text-lg mb-3">In our EoC database</h3>
+            @forelse($result['localEvents'] as $event)
+                <article class="bg-white p-4 rounded shadow mb-2">
+                    <p class="font-semibold">{{ $event->start_date->format('d M Y') }}@if($event->end_date && $event->end_date->ne($event->start_date)) – {{ $event->end_date->format('d M Y') }} @endif · {{ $event->event_type }} · {{ $event->scope }}</p>
+                    <p class="text-sm text-gray-700 mt-1">{{ $event->description }}</p>
+                    @if($event->source_url)
+                        <p class="text-xs mt-1"><a href="{{ $event->source_url }}" target="_blank" rel="noopener" class="text-blue-600 hover:underline">Source: {{ $event->source_name ?? $event->source_url }}</a></p>
+                    @endif
+                </article>
+            @empty
+                <p class="text-gray-500 text-sm">No EoC event recorded locally for this airport{{ $result['date'] ? ' on that date' : '' }} — coverage gap unless a live result below is verified and recorded.</p>
+            @endforelse
+        </section>
+
+        <section class="mb-6">
+            <h3 class="font-bold text-lg mb-3">Live results</h3>
+            @forelse($result['results'] as $item)
+                <article class="bg-white p-4 rounded shadow mb-2">
+                    <p class="font-semibold">
+                        <a href="{{ $item['url'] }}" target="_blank" rel="noopener" class="text-blue-700 hover:underline">{{ $item['title'] }}</a>
+                    </p>
+                    <p class="text-xs text-gray-500 mt-1">
+                        {{ $item['engine'] }} · {{ $item['source'] }}@if($item['date']) · {{ $item['date'] }} @endif
+                    </p>
+                    @if($item['snippet'])
+                        <p class="text-sm text-gray-700 mt-1">{{ $item['snippet'] }}</p>
+                    @endif
+                </article>
+            @empty
+                <p class="text-gray-500 text-sm">No live results returned by the free engines for this search.</p>
+            @endforelse
+        </section>
+
+        @if($result['engineErrors'])
+            <details class="text-sm text-gray-600">
+                <summary class="cursor-pointer">Sources that could not be searched ({{ count($result['engineErrors']) }})</summary>
+                <ul class="list-disc ml-5 mt-2">
+                    @foreach($result['engineErrors'] as $engine => $message)
+                        <li>{{ $engine }}: {{ $message }}</li>
+                    @endforeach
+                </ul>
+            </details>
+        @endif
+    @endif
+</div>
+@endsection

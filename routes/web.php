@@ -7,6 +7,7 @@ use App\Http\Controllers\ClaimController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuditController;
 use App\Http\Controllers\CourtDecisionController;
+use App\Http\Controllers\LiveSearchController;
 use App\Http\Controllers\DataController;
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureAgent;
@@ -36,6 +37,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/search/airport', [SearchController::class, 'airport'])->name('search.airport');
     Route::get('/search/airline', [SearchController::class, 'airline'])->name('search.airline');
     Route::get('/search/cases', [CourtDecisionController::class, 'index'])->name('search.cases');
+    Route::get('/search/live', [LiveSearchController::class, 'index'])->name('search.live');
 
     // Claims import must come before the resource so `claims/import`
     // is not captured by `claims/{claim}`.
