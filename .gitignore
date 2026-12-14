@@ -25,3 +25,8 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# desloppify local artifacts
+.desloppify/*.bak
+.desloppify/*.lock
+scorecard.png
