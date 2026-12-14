@@ -288,4 +288,60 @@ class LiveSearchTest extends TestCase
             ->assertSee('SearXNG')
             ->assertDontSee('Heathrow Airport strike encyclopedia entry');
     }
+
+    public function test_google_search_engine_used_when_configured(): void
+    {
+        config([
+            'services.google_search.key' => 'test-google-key',
+            'services.google_search.cx' => 'test-cx',
+        ]);
+
+        $country = Country::create(['name' => 'United Kingdom', 'code' => 'GB']);
+        Airport::create(['iata_code' => 'LHR', 'name' => 'London Heathrow Airport', 'country_id' => $country->id]);
+
+        $emptyRss = '<?xml version="1.0"?><rss version="2.0"><channel></channel></rss>';
+        Http::fake([
+            'www.googleapis.com/customsearch/v1*' => Http::response(['items' => [
+                [
+                    'title' => 'Heathrow Airport strike disruption hits travel',
+                    'link' => 'https://www.reuters.com/google-1',
+                    'snippet' => 'Flights at LHR disrupted amid strike action at Heathrow Airport',
+                ],
+            ]], 200),
+            'news.google.com/*' => Http::response($emptyRss, 200),
+        ]);
+
+        $this->actingAs($this->makeUser('googlesearch@example.com'))
+            ->get('/search/live?airport=LHR&date=2026-05-14')
+            ->assertOk()
+            ->assertSee('Heathrow Airport strike disruption hits travel')
+            ->assertSee('Google Search');
+    }
+
+    public function test_brave_search_engine_used_when_configured(): void
+    {
+        config(['services.brave_search.key' => 'test-brave-key']);
+
+        $country = Country::create(['name' => 'United Kingdom', 'code' => 'GB']);
+        Airport::create(['iata_code' => 'LHR', 'name' => 'London Heathrow Airport', 'country_id' => $country->id]);
+
+        $emptyRss = '<?xml version="1.0"?><rss version="2.0"><channel></channel></rss>';
+        Http::fake([
+            'api.search.brave.com/res/v1/web/search*' => Http::response(['web' => ['results' => [
+                [
+                    'title' => 'Heathrow Airport strike disruption hits travel',
+                    'url' => 'https://www.reuters.com/brave-1',
+                    'description' => 'Flights at LHR disrupted amid strike action at Heathrow Airport',
+                    'page_age' => '2026-05-14T09:00:00Z',
+                ],
+            ]]], 200),
+            'news.google.com/*' => Http::response($emptyRss, 200),
+        ]);
+
+        $this->actingAs($this->makeUser('brave@example.com'))
+            ->get('/search/live?airport=LHR&date=2026-05-14')
+            ->assertOk()
+            ->assertSee('Heathrow Airport strike disruption hits travel')
+            ->assertSee('Brave Search');
+    }
 }

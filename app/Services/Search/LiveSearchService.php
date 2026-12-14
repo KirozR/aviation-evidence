@@ -17,15 +17,17 @@ use Illuminate\Support\Facades\Http;
  * is searched instead).
  *
  * Model (retrieve -> verify -> rank), mirroring how answer engines work:
- *  1. Retrieve candidates from free engines that work server-side:
+ *  1. Retrieve candidates from engines that work server-side:
  *     Google News RSS with widened plain-word queries (quoted/OR syntax
- *     breaks its date operators), plus — only when SEARXNG_URL is
- *     configured — the operator's self-hosted SearXNG metasearch
- *     (free/open-source) for wider retrieval. Wikipedia was removed by
- *     product decision (encyclopedia entries are not disruption
- *     evidence). Bing News RSS / GDELT / DuckDuckGo were tested and
- *     rejected: redirect-only links and rail-strike junk (Bing), HTTP
- *     429 rate limits (GDELT), bot-walls (DuckDuckGo).
+ *     breaks its date operators) always runs. Optional key-gated engines
+ *     widen retrieval when configured: self-hosted SearXNG (SEARXNG_URL,
+ *     free/open-source metasearch), official Google Programmable Search
+ *     (GOOGLE_SEARCH_API_KEY + GOOGLE_SEARCH_CX, free 100 queries/day),
+ *     and Brave Search API (BRAVE_SEARCH_API_KEY, free 2,000/month).
+ *     Wikipedia was removed by product decision (encyclopedia entries are
+ *     not disruption evidence). Bing News RSS / GDELT / DuckDuckGo were
+ *     tested and rejected: redirect-only links and rail-strike junk
+ *     (Bing), HTTP 429 rate limits (GDELT), bot-walls (DuckDuckGo).
  *  2. Verify each candidate: source must be Official / Reputable / Local
  *     news (including domains learned into trusted_domains from verified
  *     imports and human-confirmed saves), English, about the searched
@@ -79,6 +81,17 @@ class LiveSearchService
         $searxngUrl = rtrim((string) config('services.searxng.url', ''), '/');
         if ($searxngUrl !== '') {
             $engines['SearXNG'] = fn () => $this->searxng($searxngUrl, $corePhrase, $countryMode);
+        }
+
+        $googleSearchKey = trim((string) config('services.google_search.key', ''));
+        $googleSearchCx = trim((string) config('services.google_search.cx', ''));
+        if ($googleSearchKey !== '' && $googleSearchCx !== '') {
+            $engines['Google Search'] = fn () => $this->googleSearch($googleSearchKey, $googleSearchCx, $corePhrase, $countryName, $countryMode);
+        }
+
+        $braveSearchKey = trim((string) config('services.brave_search.key', ''));
+        if ($braveSearchKey !== '') {
+            $engines['Brave Search'] = fn () => $this->braveSearch($braveSearchKey, $corePhrase, $countryName, $countryMode);
         }
 
         foreach ($engines as $engine => $run) {
@@ -304,6 +317,111 @@ class LiveSearchService
                 'snippet' => trim(strip_tags((string) ($hit['content'] ?? ''))),
                 'date' => $published ? Carbon::parse((string) $published)->toDateString() : null,
                 'engine' => 'SearXNG',
+            ];
+        }
+
+        return $results;
+    }
+
+    /**
+     * Optional Google Programmable Search (official Google web results,
+     * only when GOOGLE_SEARCH_API_KEY + GOOGLE_SEARCH_CX are configured).
+     * Free tier: 100 queries/day. Every candidate still passes the same
+     * trusted-source verification as the other engines.
+     */
+    private function googleSearch(string $key, string $cx, string $corePhrase, ?string $countryName, bool $countryMode): array
+    {
+        $query = $countryMode
+            ? $countryName.' airports strike disruption closure news'
+            : $corePhrase.' strike disruption closure weather news';
+
+        $response = Http::timeout(15)
+            ->withHeaders(['Accept-Language' => 'en-GB,en;q=0.9'])
+            ->get('https://www.googleapis.com/customsearch/v1', [
+                'key' => $key,
+                'cx' => $cx,
+                'q' => $query,
+                'num' => 10,
+                'hl' => 'en',
+                'safe' => 'off',
+            ]);
+
+        $response->throw();
+        $items = $response->json('items', []);
+        if (! is_array($items)) {
+            throw new \RuntimeException('Unexpected Google Search response');
+        }
+
+        $results = [];
+        foreach ($items as $item) {
+            $url = trim((string) ($item['link'] ?? ''));
+            if ($url === '') {
+                continue;
+            }
+            $host = parse_url($url, PHP_URL_HOST) ?: '';
+            $published = $item['pagemap']['metatags'][0]['article:published_time']
+                ?? $item['pagemap']['metatags'][0]['date']
+                ?? null;
+            $results[] = [
+                'title' => trim((string) ($item['title'] ?? '')),
+                'url' => $url,
+                'source' => $host !== '' ? $host : 'Google Search',
+                'domain' => $host,
+                'snippet' => trim(strip_tags((string) ($item['snippet'] ?? ''))),
+                'date' => $published ? Carbon::parse((string) $published)->toDateString() : null,
+                'engine' => 'Google Search',
+            ];
+        }
+
+        return $results;
+    }
+
+    /**
+     * Optional Brave Search API (independent index, only when
+     * BRAVE_SEARCH_API_KEY is configured). Free tier: 2,000 queries/month.
+     * Every candidate still passes the same trusted-source verification.
+     */
+    private function braveSearch(string $key, string $corePhrase, ?string $countryName, bool $countryMode): array
+    {
+        $query = $countryMode
+            ? $countryName.' airports strike disruption closure news'
+            : $corePhrase.' strike disruption closure weather news';
+
+        $response = Http::timeout(15)
+            ->withHeaders([
+                'Accept' => 'application/json',
+                'Accept-Encoding' => 'gzip',
+                'X-Subscription-Token' => $key,
+            ])
+            ->get('https://api.search.brave.com/res/v1/web/search', [
+                'q' => $query,
+                'count' => 20,
+                'search_lang' => 'en',
+                'country' => 'GB',
+            ]);
+
+        $response->throw();
+        $items = $response->json('web.results', []);
+        if (! is_array($items)) {
+            throw new \RuntimeException('Unexpected Brave Search response');
+        }
+
+        $results = [];
+        foreach (array_slice($items, 0, 20) as $item) {
+            $url = trim((string) ($item['url'] ?? ''));
+            if ($url === '') {
+                continue;
+            }
+            $host = parse_url($url, PHP_URL_HOST) ?: '';
+            $pageAge = $item['page_age'] ?? null;
+            $results[] = [
+                'title' => trim((string) ($item['title'] ?? '')),
+                'url' => $url,
+                'source' => $host !== '' ? $host : 'Brave Search',
+                'domain' => $host,
+                'snippet' => trim(strip_tags((string) ($item['description'] ?? ''))),
+                'date' => $pageAge ? Carbon::parse((string) $pageAge)->toDateString() : null,
+                'engine' => 'Brave Search',
             ];
         }
 

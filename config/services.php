@@ -44,4 +44,24 @@ return [
         'url' => env('SEARXNG_URL'),
     ],
 
+    // Optional Google Programmable Search (official Google web results).
+    // Free tier: 100 queries/day. Needs an API key (Google Cloud) and a
+    // Programmable Search Engine ID (CX). Both must be set to enable.
+    'google_search' => [
+        'key' => env('GOOGLE_SEARCH_API_KEY'),
+        'cx' => env('GOOGLE_SEARCH_CX'),
+    ],
+
+    // Optional Brave Search API (independent index). Free tier: 2,000
+    // queries/month. Set BRAVE_SEARCH_API_KEY to enable.
+    'brave_search' => [
+        'key' => env('BRAVE_SEARCH_API_KEY'),
+    ],
+
+    // NVIDIA API (NIM / Perplexity Decider). Set NVIDIA_API_KEY in .env.
+    'nvidia' => [
+        'key' => env('NVIDIA_API_KEY'),
+        'base_url' => env('NVIDIA_BASE_URL', 'https://integrate.api.nvidia.com/v1'),
+    ],
+
 ];
