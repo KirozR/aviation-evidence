@@ -49,6 +49,13 @@ Route::middleware('auth')->group(function () {
             'openClaims' => $openClaims->count(),
             'trustedDomains' => TrustedDomain::count(),
             'courtDecisions' => CourtDecision::count(),
+            'topSources' => EocEvent::whereNotNull('source_url')->where('source_url', '!=', '')
+                ->pluck('source_url')
+                ->map(fn ($url) => preg_replace('/^www\./', '', parse_url($url, PHP_URL_HOST) ?? ''))
+                ->filter()
+                ->countBy()
+                ->sortDesc()
+                ->take(14),
         ]);
     })->name('dashboard');
 

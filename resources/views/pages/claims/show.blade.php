@@ -81,7 +81,11 @@
         @foreach($claim->legs as $leg)
             <div class="border rounded-lg p-4 mb-4 {{ $leg->eoc_status === 'eoc_confirmed' ? 'border-red-300 bg-red-50' : 'border-gray-200' }}">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="font-medium">Leg {{ $leg->leg_order }}: {{ $leg->flight_number }}</span>
+                    <span class="flex items-center gap-2.5">
+                        @php $prefix = preg_match('/^\s*([A-Za-z]{2,3})\d/', (string) $leg->flight_number, $m) ? strtoupper($m[1]) : '—'; @endphp
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-gradient-to-br from-blue-600 to-sky-500 text-white text-[11px] font-bold shadow-sm shrink-0" title="{{ $leg->airline_name ?? 'Operating airline' }}">{{ $prefix }}</span>
+                        <span class="font-medium">Leg {{ $leg->leg_order }}: {{ $leg->flight_number }}</span>
+                    </span>
                     <span class="text-sm text-gray-500">{{ $leg->airline_name ?? '—' }}</span>
                 </div>
                 <div class="grid grid-cols-2 md:grid-cols-5 gap-3 text-sm">

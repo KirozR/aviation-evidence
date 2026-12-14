@@ -200,3 +200,34 @@ not the assets — everything is CSS/SVG, self-hostable, no external images:
 - **Restraint rule:** decoration opacity stays low (≤35%), sits behind
   content (`aria-hidden`, `pointer-events-none`), and disappears
   gracefully — evidence tables and claim documents remain flat and quiet.
+
+## 8. Motion, Logos & Monograms
+
+Motion communicates flight and progress — it is never decoration for its
+own sake, and it always yields to `prefers-reduced-motion`.
+
+- **Brand mark:** The paper-plane glyph is our logo. At rest it sits in a
+  Signal Sky rounded square; on hover it lifts and banks slightly
+  (translate + rotate, 350ms). In heroes it floats gently (5s ease loop)
+  at the end of the dotted route.
+- **Route animation:** The hero flight path's dashes drift continuously
+  (1.2s linear loop) — the route feels alive without moving content.
+- **Scroll reveals:** Cards and sections fade-and-rise once when they
+  enter the viewport (IntersectionObserver, ≤60ms stagger between
+  siblings, 500ms ease). Content below the fold must never be hidden if
+  JavaScript fails — the reveal class only enhances.
+- **Count-ups:** Dashboard statistics count from 0 to their verified
+  totals over ~900ms on load (ease-out), reinforcing that the numbers are
+  live database counts, not marketing figures.
+- **Trusted-source marquee:** Publisher monograms (first letter of the
+  domain in a deterministically coloured disc + domain wordmark) scroll
+  in a seamless loop that pauses on hover/focus. Monograms are generated
+  from our own trusted-domain data — no external logo artwork is fetched
+  or hot-linked.
+- **Airline badges:** Flight legs carry a circular badge with the
+  operating airline's IATA prefix extracted from the flight number
+  (e.g. **FR**, **BA**) — scannable at a glance, zero external assets.
+- **Micro-interactions (≤300ms):** card hover lift + whisper shadow,
+  button press scale/brightness, nav-pill state changes, focus rings.
+  Ambient loops (float, marquee, route drift) run 5–32s and are the only
+  perpetual motion on the page.
