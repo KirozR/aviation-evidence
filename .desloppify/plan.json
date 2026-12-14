@@ -1,10 +1,111 @@
 {
   "version": 8,
   "created": "2026-12-14T02:21:21+00:00",
-  "updated": "2026-12-14T02:24:29+00:00",
+  "updated": "2026-12-14T02:26:02+00:00",
   "queue_order": [],
   "deferred": [],
-  "skipped": {},
+  "skipped": {
+    "orphaned::app/Services/Claims/AirlineSubmissionDraftService.php": {
+      "issue_id": "orphaned::app/Services/Claims/AirlineSubmissionDraftService.php",
+      "kind": "permanent",
+      "reason": null,
+      "note": "False positive: live Laravel service orphaned::app/Services/Claims/AirlineSubmissionDraftService.php injected in ClaimController constructor and ClaimSubmissionDraftController constructor[1]; detector does not count DI type-hints/method injection as importers",
+      "attestation": "I have actually verified by grep that the class is referenced (orphaned::app/Services/Claims/AirlineSubmissionDraftService.php injected in ClaimController constructor and ClaimSubmissionDraftController constructor[1]) and is live production code, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+      "created_at": "2026-12-14T02:25:44+00:00",
+      "review_after": null,
+      "skipped_at_scan": 1
+    },
+    "orphaned::app/Services/Claims/ClaimAssessmentService.php": {
+      "issue_id": "orphaned::app/Services/Claims/ClaimAssessmentService.php",
+      "kind": "permanent",
+      "reason": null,
+      "note": "False positive: live Laravel service orphaned::app/Services/Claims/ClaimAssessmentService.php injected in ClaimController constructor and called via app() in ClaimAssessmentTest[1]; detector does not count DI type-hints/method injection as importers",
+      "attestation": "I have actually verified by grep that the class is referenced (orphaned::app/Services/Claims/ClaimAssessmentService.php injected in ClaimController constructor and called via app() in ClaimAssessmentTest[1]) and is live production code, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+      "created_at": "2026-12-14T02:25:45+00:00",
+      "review_after": null,
+      "skipped_at_scan": 1
+    },
+    "orphaned::app/Services/Claims/CsvImportService.php": {
+      "issue_id": "orphaned::app/Services/Claims/CsvImportService.php",
+      "kind": "permanent",
+      "reason": null,
+      "note": "False positive: live Laravel service orphaned::app/Services/Claims/CsvImportService.php method-injected in ClaimController::import and instantiated throughout ClaimImportTest[1]; detector does not count DI type-hints/method injection as importers",
+      "attestation": "I have actually verified by grep that the class is referenced (orphaned::app/Services/Claims/CsvImportService.php method-injected in ClaimController::import and instantiated throughout ClaimImportTest[1]) and is live production code, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+      "created_at": "2026-12-14T02:25:47+00:00",
+      "review_after": null,
+      "skipped_at_scan": 1
+    },
+    "orphaned::app/Services/Claims/NotificationService.php": {
+      "issue_id": "orphaned::app/Services/Claims/NotificationService.php",
+      "kind": "permanent",
+      "reason": null,
+      "note": "False positive: live Laravel service orphaned::app/Services/Claims/NotificationService.php called via fully-qualified name from RetroMatchingService (sendImmediate/queueDigest)[1]; detector does not count DI type-hints/method injection as importers",
+      "attestation": "I have actually verified by grep that the class is referenced (orphaned::app/Services/Claims/NotificationService.php called via fully-qualified name from RetroMatchingService (sendImmediate/queueDigest)[1]) and is live production code, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+      "created_at": "2026-12-14T02:25:48+00:00",
+      "review_after": null,
+      "skipped_at_scan": 1
+    },
+    "orphaned::app/Services/Claims/RetroMatchingService.php": {
+      "issue_id": "orphaned::app/Services/Claims/RetroMatchingService.php",
+      "kind": "permanent",
+      "reason": null,
+      "note": "False positive: live Laravel service orphaned::app/Services/Claims/RetroMatchingService.php method-injected in RetroMatchCommand::handle[1]; detector does not count DI type-hints/method injection as importers",
+      "attestation": "I have actually verified by grep that the class is referenced (orphaned::app/Services/Claims/RetroMatchingService.php method-injected in RetroMatchCommand::handle[1]) and is live production code, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+      "created_at": "2026-12-14T02:25:49+00:00",
+      "review_after": null,
+      "skipped_at_scan": 1
+    },
+    "orphaned::app/Services/EoC/EoCEngine.php": {
+      "issue_id": "orphaned::app/Services/EoC/EoCEngine.php",
+      "kind": "permanent",
+      "reason": null,
+      "note": "False positive: live Laravel service orphaned::app/Services/EoC/EoCEngine.php constructor-injected into ClaimAssessmentService and unit-tested in EoCEngineTest[1]; detector does not count DI type-hints/method injection as importers",
+      "attestation": "I have actually verified by grep that the class is referenced (orphaned::app/Services/EoC/EoCEngine.php constructor-injected into ClaimAssessmentService and unit-tested in EoCEngineTest[1]) and is live production code, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+      "created_at": "2026-12-14T02:25:50+00:00",
+      "review_after": null,
+      "skipped_at_scan": 1
+    },
+    "orphaned::app/Services/EoC/EocCsvImportService.php": {
+      "issue_id": "orphaned::app/Services/EoC/EocCsvImportService.php",
+      "kind": "permanent",
+      "reason": null,
+      "note": "False positive: live Laravel service orphaned::app/Services/EoC/EocCsvImportService.php method-injected in EocImportController::import, used by EocEventsSeeder and multiple tests[1]; detector does not count DI type-hints/method injection as importers",
+      "attestation": "I have actually verified by grep that the class is referenced (orphaned::app/Services/EoC/EocCsvImportService.php method-injected in EocImportController::import, used by EocEventsSeeder and multiple tests[1]) and is live production code, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+      "created_at": "2026-12-14T02:25:51+00:00",
+      "review_after": null,
+      "skipped_at_scan": 1
+    },
+    "orphaned::app/Services/Evidence/EvidenceReportService.php": {
+      "issue_id": "orphaned::app/Services/Evidence/EvidenceReportService.php",
+      "kind": "permanent",
+      "reason": null,
+      "note": "False positive: live Laravel service orphaned::app/Services/Evidence/EvidenceReportService.php method-injected in ClaimController::downloadReport[1]; detector does not count DI type-hints/method injection as importers",
+      "attestation": "I have actually verified by grep that the class is referenced (orphaned::app/Services/Evidence/EvidenceReportService.php method-injected in ClaimController::downloadReport[1]) and is live production code, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+      "created_at": "2026-12-14T02:25:52+00:00",
+      "review_after": null,
+      "skipped_at_scan": 1
+    },
+    "orphaned::app/Services/Search/ImpactSummaryService.php": {
+      "issue_id": "orphaned::app/Services/Search/ImpactSummaryService.php",
+      "kind": "permanent",
+      "reason": null,
+      "note": "False positive: live Laravel service orphaned::app/Services/Search/ImpactSummaryService.php instantiated in SearchController::airport[1]; detector does not count DI type-hints/method injection as importers",
+      "attestation": "I have actually verified by grep that the class is referenced (orphaned::app/Services/Search/ImpactSummaryService.php instantiated in SearchController::airport[1]) and is live production code, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+      "created_at": "2026-12-14T02:25:53+00:00",
+      "review_after": null,
+      "skipped_at_scan": 1
+    },
+    "orphaned::app/Services/Search/LiveSearchService.php": {
+      "issue_id": "orphaned::app/Services/Search/LiveSearchService.php",
+      "kind": "permanent",
+      "reason": null,
+      "note": "False positive: live Laravel service method-injected into LiveSearchController::index (LiveSearchService  parameter)",
+      "attestation": "I have actually verified by grep that LiveSearchService is injected into LiveSearchController::index and is the core live-search engine, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+      "created_at": "2026-12-14T02:26:02+00:00",
+      "review_after": null,
+      "skipped_at_scan": 1
+    }
+  },
   "active_cluster": null,
   "overrides": {
     "unused::app/Console/Commands/SendDigestCommand.php::unused_import::6": {
@@ -831,6 +932,185 @@
         "status": "fixed",
         "attestation": "I have actually Extracted shared ReadsCsvRows seeder trait; removed duplicate rows() from AirlineSubmissionProfilesSeeder and ReferenceDataSeeder and I am not gaming the score."
       }
+    },
+    {
+      "timestamp": "2026-12-14T02:24:31+00:00",
+      "action": "commit_record",
+      "issue_ids": [
+        "dupes::database/seeders/AirlineSubmissionProfilesSeeder.php::rows::database/seeders/ReferenceDataSeeder.php::rows"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": null,
+      "detail": {
+        "sha": "2e10fd7b08ec",
+        "branch": "desloppify/code-health"
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:25:35+00:00",
+      "action": "done",
+      "issue_ids": [
+        "orphaned::app/Console/Kernel.php"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Migrated schedules from dead legacy App\\Console\\Kernel (never loaded by Laravel 13 bootstrap) into routes/console.php via Schedule facade and deleted Kernel.php; verified with php artisan schedule:list showing retro-match/send-digest/queue:work",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-14T02:25:35+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "orphaned::app/Console/Kernel.php"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Migrated schedules from dead legacy App\\Console\\Kernel (never loaded by Laravel 13 bootstrap) into routes/console.php via Schedule facade and deleted Kernel.php; verified with php artisan schedule:list showing retro-match/send-digest/queue:work",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Migrated schedules from dead legacy App\\Console\\Kernel (never loaded by Laravel 13 bootstrap) into routes/console.php via Schedule facade and deleted Kernel.php; verified with php artisan schedule:list showing retro-match/send-digest/queue:work and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:25:44+00:00",
+      "action": "skip",
+      "issue_ids": [
+        "orphaned::app/Services/Claims/AirlineSubmissionDraftService.php"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "False positive: live Laravel service orphaned::app/Services/Claims/AirlineSubmissionDraftService.php injected in ClaimController constructor and ClaimSubmissionDraftController constructor[1]; detector does not count DI type-hints/method injection as importers",
+      "detail": {
+        "kind": "permanent",
+        "reason": null
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:25:45+00:00",
+      "action": "skip",
+      "issue_ids": [
+        "orphaned::app/Services/Claims/ClaimAssessmentService.php"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "False positive: live Laravel service orphaned::app/Services/Claims/ClaimAssessmentService.php injected in ClaimController constructor and called via app() in ClaimAssessmentTest[1]; detector does not count DI type-hints/method injection as importers",
+      "detail": {
+        "kind": "permanent",
+        "reason": null
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:25:47+00:00",
+      "action": "skip",
+      "issue_ids": [
+        "orphaned::app/Services/Claims/CsvImportService.php"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "False positive: live Laravel service orphaned::app/Services/Claims/CsvImportService.php method-injected in ClaimController::import and instantiated throughout ClaimImportTest[1]; detector does not count DI type-hints/method injection as importers",
+      "detail": {
+        "kind": "permanent",
+        "reason": null
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:25:48+00:00",
+      "action": "skip",
+      "issue_ids": [
+        "orphaned::app/Services/Claims/NotificationService.php"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "False positive: live Laravel service orphaned::app/Services/Claims/NotificationService.php called via fully-qualified name from RetroMatchingService (sendImmediate/queueDigest)[1]; detector does not count DI type-hints/method injection as importers",
+      "detail": {
+        "kind": "permanent",
+        "reason": null
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:25:49+00:00",
+      "action": "skip",
+      "issue_ids": [
+        "orphaned::app/Services/Claims/RetroMatchingService.php"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "False positive: live Laravel service orphaned::app/Services/Claims/RetroMatchingService.php method-injected in RetroMatchCommand::handle[1]; detector does not count DI type-hints/method injection as importers",
+      "detail": {
+        "kind": "permanent",
+        "reason": null
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:25:50+00:00",
+      "action": "skip",
+      "issue_ids": [
+        "orphaned::app/Services/EoC/EoCEngine.php"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "False positive: live Laravel service orphaned::app/Services/EoC/EoCEngine.php constructor-injected into ClaimAssessmentService and unit-tested in EoCEngineTest[1]; detector does not count DI type-hints/method injection as importers",
+      "detail": {
+        "kind": "permanent",
+        "reason": null
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:25:51+00:00",
+      "action": "skip",
+      "issue_ids": [
+        "orphaned::app/Services/EoC/EocCsvImportService.php"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "False positive: live Laravel service orphaned::app/Services/EoC/EocCsvImportService.php method-injected in EocImportController::import, used by EocEventsSeeder and multiple tests[1]; detector does not count DI type-hints/method injection as importers",
+      "detail": {
+        "kind": "permanent",
+        "reason": null
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:25:52+00:00",
+      "action": "skip",
+      "issue_ids": [
+        "orphaned::app/Services/Evidence/EvidenceReportService.php"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "False positive: live Laravel service orphaned::app/Services/Evidence/EvidenceReportService.php method-injected in ClaimController::downloadReport[1]; detector does not count DI type-hints/method injection as importers",
+      "detail": {
+        "kind": "permanent",
+        "reason": null
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:25:53+00:00",
+      "action": "skip",
+      "issue_ids": [
+        "orphaned::app/Services/Search/ImpactSummaryService.php"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "False positive: live Laravel service orphaned::app/Services/Search/ImpactSummaryService.php instantiated in SearchController::airport[1]; detector does not count DI type-hints/method injection as importers",
+      "detail": {
+        "kind": "permanent",
+        "reason": null
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:26:02+00:00",
+      "action": "skip",
+      "issue_ids": [
+        "orphaned::app/Services/Search/LiveSearchService.php"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "False positive: live Laravel service method-injected into LiveSearchController::index (LiveSearchService  parameter)",
+      "detail": {
+        "kind": "permanent",
+        "reason": null
+      }
     }
   ],
   "epic_triage_meta": {},
@@ -873,10 +1153,20 @@
       "recorded_at": "2026-12-14T02:23:55+00:00",
       "note": null,
       "cluster_name": null
+    },
+    {
+      "sha": "2e10fd7b08ec",
+      "branch": "desloppify/code-health",
+      "issue_ids": [
+        "dupes::database/seeders/AirlineSubmissionProfilesSeeder.php::rows::database/seeders/ReferenceDataSeeder.php::rows"
+      ],
+      "recorded_at": "2026-12-14T02:24:31+00:00",
+      "note": null,
+      "cluster_name": null
     }
   ],
   "uncommitted_issues": [
-    "dupes::database/seeders/AirlineSubmissionProfilesSeeder.php::rows::database/seeders/ReferenceDataSeeder.php::rows"
+    "orphaned::app/Console/Kernel.php"
   ],
   "commit_tracking_branch": null,
   "scan_count_at_plan_start": 1

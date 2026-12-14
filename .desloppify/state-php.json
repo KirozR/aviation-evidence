@@ -3,8 +3,8 @@
   "created": "2026-12-14T02:21:09+00:00",
   "last_scan": "2026-12-14T02:21:21+00:00",
   "scan_count": 1,
-  "overall_score": 20.0,
-  "objective_score": 79.9,
+  "overall_score": 20.2,
+  "objective_score": 80.9,
   "strict_score": 20.0,
   "verified_strict_score": 79.7,
   "stats": {
@@ -12,10 +12,10 @@
     "auto_resolved": 0,
     "deferred": 0,
     "false_positive": 0,
-    "fixed": 22,
-    "open": 74,
+    "fixed": 23,
+    "open": 63,
     "triaged_out": 0,
-    "wontfix": 0,
+    "wontfix": 10,
     "by_tier": {
       "2": {
         "auto_resolved": 0,
@@ -30,10 +30,10 @@
         "auto_resolved": 0,
         "deferred": 0,
         "false_positive": 0,
-        "fixed": 20,
-        "open": 72,
+        "fixed": 21,
+        "open": 61,
         "triaged_out": 0,
-        "wontfix": 0
+        "wontfix": 10
       }
     }
   },
@@ -862,11 +862,11 @@
       "detail": {
         "loc": 624
       },
-      "status": "open",
-      "note": null,
+      "status": "wontfix",
+      "note": "False positive: live Laravel service method-injected into LiveSearchController::index (LiveSearchService  parameter)",
       "first_seen": "2026-12-14T02:21:21+00:00",
       "last_seen": "2026-12-14T02:21:21+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-12-14T02:26:02+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -875,7 +875,23 @@
       "zone": "production",
       "suppressed": false,
       "suppressed_at": null,
-      "suppression_pattern": null
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually verified by grep that LiveSearchService is injected into LiveSearchController::index and is the core live-search engine, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+        "attested_at": "2026-12-14T02:26:02+00:00",
+        "scan_verified": false
+      },
+      "wontfix_scan_count": 1,
+      "wontfix_snapshot": {
+        "captured_at": "2026-12-14T02:26:02+00:00",
+        "scan_count": 1,
+        "tier": 3,
+        "confidence": "medium",
+        "detail": {
+          "loc": 624
+        }
+      }
     },
     "orphaned::app/Services/Evidence/EvidenceReportService.php": {
       "id": "orphaned::app/Services/Evidence/EvidenceReportService.php",
@@ -887,11 +903,11 @@
       "detail": {
         "loc": 273
       },
-      "status": "open",
-      "note": null,
+      "status": "wontfix",
+      "note": "False positive: live Laravel service orphaned::app/Services/Evidence/EvidenceReportService.php method-injected in ClaimController::downloadReport[1]; detector does not count DI type-hints/method injection as importers",
       "first_seen": "2026-12-14T02:21:21+00:00",
       "last_seen": "2026-12-14T02:21:21+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-12-14T02:25:52+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -900,7 +916,23 @@
       "zone": "production",
       "suppressed": false,
       "suppressed_at": null,
-      "suppression_pattern": null
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually verified by grep that the class is referenced (orphaned::app/Services/Evidence/EvidenceReportService.php method-injected in ClaimController::downloadReport[1]) and is live production code, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+        "attested_at": "2026-12-14T02:25:52+00:00",
+        "scan_verified": false
+      },
+      "wontfix_scan_count": 1,
+      "wontfix_snapshot": {
+        "captured_at": "2026-12-14T02:25:52+00:00",
+        "scan_count": 1,
+        "tier": 3,
+        "confidence": "medium",
+        "detail": {
+          "loc": 273
+        }
+      }
     },
     "orphaned::app/Services/EoC/EocCsvImportService.php": {
       "id": "orphaned::app/Services/EoC/EocCsvImportService.php",
@@ -912,11 +944,11 @@
       "detail": {
         "loc": 209
       },
-      "status": "open",
-      "note": null,
+      "status": "wontfix",
+      "note": "False positive: live Laravel service orphaned::app/Services/EoC/EocCsvImportService.php method-injected in EocImportController::import, used by EocEventsSeeder and multiple tests[1]; detector does not count DI type-hints/method injection as importers",
       "first_seen": "2026-12-14T02:21:21+00:00",
       "last_seen": "2026-12-14T02:21:21+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-12-14T02:25:51+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -925,7 +957,23 @@
       "zone": "production",
       "suppressed": false,
       "suppressed_at": null,
-      "suppression_pattern": null
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually verified by grep that the class is referenced (orphaned::app/Services/EoC/EocCsvImportService.php method-injected in EocImportController::import, used by EocEventsSeeder and multiple tests[1]) and is live production code, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+        "attested_at": "2026-12-14T02:25:51+00:00",
+        "scan_verified": false
+      },
+      "wontfix_scan_count": 1,
+      "wontfix_snapshot": {
+        "captured_at": "2026-12-14T02:25:51+00:00",
+        "scan_count": 1,
+        "tier": 3,
+        "confidence": "medium",
+        "detail": {
+          "loc": 209
+        }
+      }
     },
     "orphaned::app/Services/Claims/AirlineSubmissionDraftService.php": {
       "id": "orphaned::app/Services/Claims/AirlineSubmissionDraftService.php",
@@ -937,11 +985,11 @@
       "detail": {
         "loc": 154
       },
-      "status": "open",
-      "note": null,
+      "status": "wontfix",
+      "note": "False positive: live Laravel service orphaned::app/Services/Claims/AirlineSubmissionDraftService.php injected in ClaimController constructor and ClaimSubmissionDraftController constructor[1]; detector does not count DI type-hints/method injection as importers",
       "first_seen": "2026-12-14T02:21:21+00:00",
       "last_seen": "2026-12-14T02:21:21+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-12-14T02:25:44+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -950,7 +998,23 @@
       "zone": "production",
       "suppressed": false,
       "suppressed_at": null,
-      "suppression_pattern": null
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually verified by grep that the class is referenced (orphaned::app/Services/Claims/AirlineSubmissionDraftService.php injected in ClaimController constructor and ClaimSubmissionDraftController constructor[1]) and is live production code, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+        "attested_at": "2026-12-14T02:25:44+00:00",
+        "scan_verified": false
+      },
+      "wontfix_scan_count": 1,
+      "wontfix_snapshot": {
+        "captured_at": "2026-12-14T02:25:44+00:00",
+        "scan_count": 1,
+        "tier": 3,
+        "confidence": "medium",
+        "detail": {
+          "loc": 154
+        }
+      }
     },
     "orphaned::app/Services/Claims/ClaimAssessmentService.php": {
       "id": "orphaned::app/Services/Claims/ClaimAssessmentService.php",
@@ -962,11 +1026,11 @@
       "detail": {
         "loc": 149
       },
-      "status": "open",
-      "note": null,
+      "status": "wontfix",
+      "note": "False positive: live Laravel service orphaned::app/Services/Claims/ClaimAssessmentService.php injected in ClaimController constructor and called via app() in ClaimAssessmentTest[1]; detector does not count DI type-hints/method injection as importers",
       "first_seen": "2026-12-14T02:21:21+00:00",
       "last_seen": "2026-12-14T02:21:21+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-12-14T02:25:45+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -975,7 +1039,23 @@
       "zone": "production",
       "suppressed": false,
       "suppressed_at": null,
-      "suppression_pattern": null
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually verified by grep that the class is referenced (orphaned::app/Services/Claims/ClaimAssessmentService.php injected in ClaimController constructor and called via app() in ClaimAssessmentTest[1]) and is live production code, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+        "attested_at": "2026-12-14T02:25:45+00:00",
+        "scan_verified": false
+      },
+      "wontfix_scan_count": 1,
+      "wontfix_snapshot": {
+        "captured_at": "2026-12-14T02:25:45+00:00",
+        "scan_count": 1,
+        "tier": 3,
+        "confidence": "medium",
+        "detail": {
+          "loc": 149
+        }
+      }
     },
     "orphaned::app/Services/Claims/RetroMatchingService.php": {
       "id": "orphaned::app/Services/Claims/RetroMatchingService.php",
@@ -987,11 +1067,11 @@
       "detail": {
         "loc": 142
       },
-      "status": "open",
-      "note": null,
+      "status": "wontfix",
+      "note": "False positive: live Laravel service orphaned::app/Services/Claims/RetroMatchingService.php method-injected in RetroMatchCommand::handle[1]; detector does not count DI type-hints/method injection as importers",
       "first_seen": "2026-12-14T02:21:21+00:00",
       "last_seen": "2026-12-14T02:21:21+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-12-14T02:25:49+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -1000,7 +1080,23 @@
       "zone": "production",
       "suppressed": false,
       "suppressed_at": null,
-      "suppression_pattern": null
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually verified by grep that the class is referenced (orphaned::app/Services/Claims/RetroMatchingService.php method-injected in RetroMatchCommand::handle[1]) and is live production code, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+        "attested_at": "2026-12-14T02:25:49+00:00",
+        "scan_verified": false
+      },
+      "wontfix_scan_count": 1,
+      "wontfix_snapshot": {
+        "captured_at": "2026-12-14T02:25:49+00:00",
+        "scan_count": 1,
+        "tier": 3,
+        "confidence": "medium",
+        "detail": {
+          "loc": 142
+        }
+      }
     },
     "orphaned::app/Services/Claims/CsvImportService.php": {
       "id": "orphaned::app/Services/Claims/CsvImportService.php",
@@ -1012,11 +1108,11 @@
       "detail": {
         "loc": 117
       },
-      "status": "open",
-      "note": null,
+      "status": "wontfix",
+      "note": "False positive: live Laravel service orphaned::app/Services/Claims/CsvImportService.php method-injected in ClaimController::import and instantiated throughout ClaimImportTest[1]; detector does not count DI type-hints/method injection as importers",
       "first_seen": "2026-12-14T02:21:21+00:00",
       "last_seen": "2026-12-14T02:21:21+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-12-14T02:25:47+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -1025,7 +1121,23 @@
       "zone": "production",
       "suppressed": false,
       "suppressed_at": null,
-      "suppression_pattern": null
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually verified by grep that the class is referenced (orphaned::app/Services/Claims/CsvImportService.php method-injected in ClaimController::import and instantiated throughout ClaimImportTest[1]) and is live production code, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+        "attested_at": "2026-12-14T02:25:47+00:00",
+        "scan_verified": false
+      },
+      "wontfix_scan_count": 1,
+      "wontfix_snapshot": {
+        "captured_at": "2026-12-14T02:25:47+00:00",
+        "scan_count": 1,
+        "tier": 3,
+        "confidence": "medium",
+        "detail": {
+          "loc": 117
+        }
+      }
     },
     "orphaned::app/Services/EoC/EoCEngine.php": {
       "id": "orphaned::app/Services/EoC/EoCEngine.php",
@@ -1037,11 +1149,11 @@
       "detail": {
         "loc": 83
       },
-      "status": "open",
-      "note": null,
+      "status": "wontfix",
+      "note": "False positive: live Laravel service orphaned::app/Services/EoC/EoCEngine.php constructor-injected into ClaimAssessmentService and unit-tested in EoCEngineTest[1]; detector does not count DI type-hints/method injection as importers",
       "first_seen": "2026-12-14T02:21:21+00:00",
       "last_seen": "2026-12-14T02:21:21+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-12-14T02:25:50+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -1050,7 +1162,23 @@
       "zone": "production",
       "suppressed": false,
       "suppressed_at": null,
-      "suppression_pattern": null
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually verified by grep that the class is referenced (orphaned::app/Services/EoC/EoCEngine.php constructor-injected into ClaimAssessmentService and unit-tested in EoCEngineTest[1]) and is live production code, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+        "attested_at": "2026-12-14T02:25:50+00:00",
+        "scan_verified": false
+      },
+      "wontfix_scan_count": 1,
+      "wontfix_snapshot": {
+        "captured_at": "2026-12-14T02:25:50+00:00",
+        "scan_count": 1,
+        "tier": 3,
+        "confidence": "medium",
+        "detail": {
+          "loc": 83
+        }
+      }
     },
     "orphaned::app/Services/Claims/NotificationService.php": {
       "id": "orphaned::app/Services/Claims/NotificationService.php",
@@ -1062,11 +1190,11 @@
       "detail": {
         "loc": 80
       },
-      "status": "open",
-      "note": null,
+      "status": "wontfix",
+      "note": "False positive: live Laravel service orphaned::app/Services/Claims/NotificationService.php called via fully-qualified name from RetroMatchingService (sendImmediate/queueDigest)[1]; detector does not count DI type-hints/method injection as importers",
       "first_seen": "2026-12-14T02:21:21+00:00",
       "last_seen": "2026-12-14T02:21:21+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-12-14T02:25:48+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -1075,7 +1203,23 @@
       "zone": "production",
       "suppressed": false,
       "suppressed_at": null,
-      "suppression_pattern": null
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually verified by grep that the class is referenced (orphaned::app/Services/Claims/NotificationService.php called via fully-qualified name from RetroMatchingService (sendImmediate/queueDigest)[1]) and is live production code, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+        "attested_at": "2026-12-14T02:25:48+00:00",
+        "scan_verified": false
+      },
+      "wontfix_scan_count": 1,
+      "wontfix_snapshot": {
+        "captured_at": "2026-12-14T02:25:48+00:00",
+        "scan_count": 1,
+        "tier": 3,
+        "confidence": "medium",
+        "detail": {
+          "loc": 80
+        }
+      }
     },
     "orphaned::app/Services/Search/ImpactSummaryService.php": {
       "id": "orphaned::app/Services/Search/ImpactSummaryService.php",
@@ -1087,11 +1231,11 @@
       "detail": {
         "loc": 65
       },
-      "status": "open",
-      "note": null,
+      "status": "wontfix",
+      "note": "False positive: live Laravel service orphaned::app/Services/Search/ImpactSummaryService.php instantiated in SearchController::airport[1]; detector does not count DI type-hints/method injection as importers",
       "first_seen": "2026-12-14T02:21:21+00:00",
       "last_seen": "2026-12-14T02:21:21+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-12-14T02:25:53+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -1100,7 +1244,23 @@
       "zone": "production",
       "suppressed": false,
       "suppressed_at": null,
-      "suppression_pattern": null
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually verified by grep that the class is referenced (orphaned::app/Services/Search/ImpactSummaryService.php instantiated in SearchController::airport[1]) and is live production code, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+        "attested_at": "2026-12-14T02:25:53+00:00",
+        "scan_verified": false
+      },
+      "wontfix_scan_count": 1,
+      "wontfix_snapshot": {
+        "captured_at": "2026-12-14T02:25:53+00:00",
+        "scan_count": 1,
+        "tier": 3,
+        "confidence": "medium",
+        "detail": {
+          "loc": 65
+        }
+      }
     },
     "orphaned::app/Console/Kernel.php": {
       "id": "orphaned::app/Console/Kernel.php",
@@ -1112,11 +1272,11 @@
       "detail": {
         "loc": 27
       },
-      "status": "open",
-      "note": null,
+      "status": "fixed",
+      "note": "Migrated schedules from dead legacy App\\Console\\Kernel (never loaded by Laravel 13 bootstrap) into routes/console.php via Schedule facade and deleted Kernel.php; verified with php artisan schedule:list showing retro-match/send-digest/queue:work",
       "first_seen": "2026-12-14T02:21:21+00:00",
       "last_seen": "2026-12-14T02:21:21+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-12-14T02:25:35+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -1125,7 +1285,13 @@
       "zone": "production",
       "suppressed": false,
       "suppressed_at": null,
-      "suppression_pattern": null
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually Migrated schedules from dead legacy App\\Console\\Kernel (never loaded by Laravel 13 bootstrap) into routes/console.php via Schedule facade and deleted Kernel.php; verified with php artisan schedule:list showing retro-match/send-digest/queue:work and I am not gaming the score.",
+        "attested_at": "2026-12-14T02:25:35+00:00",
+        "scan_verified": false
+      }
     },
     "test_coverage::database/seeders/CourtDecisionsSeeder.php::untested_module": {
       "id": "test_coverage::database/seeders/CourtDecisionsSeeder.php::untested_module",
@@ -4645,18 +4811,18 @@
   },
   "dimension_scores": {
     "Code quality": {
-      "score": 93.4,
-      "strict": 93.4,
+      "score": 100.0,
+      "strict": 94.0,
       "verified_strict_score": 93.4,
       "checks": 117,
-      "failing": 11,
+      "failing": 0,
       "tier": 3,
       "detectors": {
         "orphaned": {
           "potential": 81,
-          "pass_rate": 0.9049382716049382,
-          "failing": 11,
-          "weighted_failures": 7.700000000000001
+          "pass_rate": 1.0,
+          "failing": 0,
+          "weighted_failures": 0.0
         },
         "flat_dirs": {
           "potential": 36,

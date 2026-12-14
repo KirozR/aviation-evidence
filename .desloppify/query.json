@@ -1,26 +1,28 @@
 {
-  "command": "resolve",
-  "patterns": [
-    "dupes::database/seeders/AirlineSubmissionProfilesSeeder.php::rows::database/seeders/ReferenceDataSeeder.php::rows"
+  "command": "next",
+  "items": [
+    {
+      "id": "orphaned::app/Services/Search/LiveSearchService.php",
+      "confidence": "medium",
+      "detector": "orphaned",
+      "file": "app/Services/Search/LiveSearchService.php",
+      "summary": "Orphaned file (624 LOC): zero importers, not an entry point",
+      "detail": {
+        "loc": 624
+      },
+      "status": "open",
+      "kind": "issue",
+      "primary_command": "desloppify plan resolve \"orphaned::app/Services/Search/LiveSearchService.php\" --note \"<what you did>\" --confirm",
+      "queue_position": 1
+    }
   ],
-  "status": "fixed",
-  "resolved": [
-    "dupes::database/seeders/AirlineSubmissionProfilesSeeder.php::rows::database/seeders/ReferenceDataSeeder.php::rows"
-  ],
-  "count": 1,
-  "next_command": "desloppify next",
-  "overall_score": 20.0,
-  "objective_score": 79.9,
-  "strict_score": 20.0,
-  "verified_strict_score": 79.7,
-  "prev_overall_score": 19.9,
-  "prev_objective_score": 79.8,
-  "prev_strict_score": 19.9,
-  "prev_verified_strict_score": 79.7,
-  "attestation": "I have actually Extracted shared ReadsCsvRows seeder trait; removed duplicate rows() from AirlineSubmissionProfilesSeeder and ReferenceDataSeeder and I am not gaming the score.",
+  "queue": {
+    "total": 1,
+    "mode": "execution"
+  },
   "narrative": {
     "phase": "first_scan",
-    "headline": "First scan complete. 74 open issues across 3 dimensions.",
+    "headline": "First scan complete. 64 open issues across 3 dimensions.",
     "dimensions": {
       "lowest_dimensions": [
         {
@@ -48,15 +50,23 @@
           "impact_description": "re-review to improve"
         }
       ],
-      "biggest_gap_dimensions": [],
+      "biggest_gap_dimensions": [
+        {
+          "name": "Code quality",
+          "lenient": 99.4,
+          "strict": 94.0,
+          "gap": 5.4,
+          "wontfix_count": 9
+        }
+      ],
       "stagnant_dimensions": []
     },
     "actions": [
       {
         "type": "reorganize",
         "detector": "orphaned",
-        "count": 11,
-        "description": "11 orphaned issues \u2014 delete dead files or relocate with `desloppify move`",
+        "count": 1,
+        "description": "1 orphaned issues \u2014 delete dead files or relocate with `desloppify move`",
         "command": "desloppify show orphaned --status open",
         "impact": 0.0,
         "dimension": "Code quality",
@@ -78,11 +88,16 @@
         "type": "refactor",
         "detector": "test_coverage",
         "count": 38,
-        "description": "38 test_coverage work items \u2014 review test coverage gaps \u2014 focus on critical modules with many importers first; defer test writing until code quality issues are resolved",
-        "command": "desloppify show test_coverage --status open",
+        "description": "38 test_coverage issues in 2 cluster(s) \u2014 run `desloppify next`",
+        "command": "desloppify next",
         "impact": 0.0,
         "dimension": "Test health",
         "priority": 3,
+        "clusters": [
+          "auto/test_coverage-untested_module",
+          "auto/test_coverage-untested_critical"
+        ],
+        "cluster_count": 2,
         "lane": "test_coverage"
       },
       {
@@ -111,7 +126,7 @@
     "strategy": {
       "fixer_leverage": {
         "auto_fixable_count": 0,
-        "total_count": 74,
+        "total_count": 64,
         "coverage": 0.0,
         "impact_ratio": 0.0,
         "recommendation": "none"
@@ -121,7 +136,7 @@
           "actions": [
             1
           ],
-          "file_count": 11,
+          "file_count": 1,
           "total_impact": 0.0,
           "automation": "manual",
           "run_first": false
@@ -163,7 +178,7 @@
       "move": {
         "available": true,
         "relevant": true,
-        "reason": "11 orphaned files",
+        "reason": "1 orphaned files",
         "usage": "desloppify move <source> <dest> [--dry-run]"
       },
       "plan": {
@@ -178,23 +193,29 @@
       }
     },
     "debt": {
-      "overall_gap": 0.0,
-      "wontfix_count": 0,
-      "worst_dimension": null,
-      "worst_gap": 0.0,
+      "overall_gap": 0.1,
+      "wontfix_count": 9,
+      "worst_dimension": "Code quality",
+      "worst_gap": 5.4,
       "trend": "stable"
     },
     "milestone": null,
     "primary_action": {
       "command": "desloppify show orphaned --status open",
-      "description": "11 orphaned issues \u2014 delete dead files or relocate with `desloppify move`"
+      "description": "1 orphaned issues \u2014 delete dead files or relocate with `desloppify move`"
     },
     "why_now": "4 independent workstreams, safe to parallelize. Rescan after each phase to verify.",
     "verification_step": {
       "command": "desloppify scan",
       "reason": "revalidate after changes"
     },
-    "risk_flags": [],
+    "risk_flags": [
+      {
+        "type": "wontfix_gap",
+        "severity": "medium",
+        "message": "Strict/lenient gap is 0.1 pts with 9 wontfix issues"
+      }
+    ],
     "strict_target": {
       "target": 85.0,
       "current": 20.0,
@@ -203,13 +224,6 @@
       "warning": null
     },
     "reminders": [
-      {
-        "type": "rescan_needed",
-        "message": "Rescan to verify \u2014 cascading effects may create new issues.",
-        "command": "desloppify scan",
-        "priority": 1,
-        "severity": "high"
-      },
       {
         "type": "zone_classification",
         "message": "45 of 119 files classified as non-production (10 config, 14 generated, 7 script, 14 test). Override with `desloppify zone set <file> production` if any are misclassified.",
@@ -220,10 +234,94 @@
     ],
     "reminder_history": {
       "zone_classification": 2,
-      "report_scores": 1,
-      "rescan_needed": 1
+      "report_scores": 1
     }
   },
+  "agent_notes": [
+    "Do NOT use `desloppify plan skip` unless the user explicitly asks you to skip an item.",
+    "If you cannot fix an item, report it and move to the next one.",
+    "For cluster items: if the autofix_hint finds 0 results, drill into individual issues with the primary_command."
+  ],
+  "plan": {
+    "active": true,
+    "focus": null,
+    "clusters": [
+      {
+        "name": "auto/unused",
+        "description": "Remove 20 unused issues",
+        "item_count": 0
+      },
+      {
+        "name": "auto/test_coverage-untested_module",
+        "description": "Fix 36 test coverage issues",
+        "item_count": 36
+      },
+      {
+        "name": "auto/test_coverage-untested_critical",
+        "description": "Fix 2 test coverage issues",
+        "item_count": 2
+      },
+      {
+        "name": "auto/initial-review",
+        "description": "Initial review of 20 unscored subjective dimensions",
+        "item_count": 20
+      }
+    ],
+    "total_ordered": 0,
+    "total_skipped": 9,
+    "plan_overrides_narrative": true
+  },
+  "overall_score": 20.2,
+  "objective_score": 80.8,
+  "strict_score": 20.0,
+  "scorecard_dimensions": [
+    {
+      "name": "File health",
+      "score": 97.9,
+      "strict": 97.9,
+      "checks": 81,
+      "failing": 3,
+      "tier": 3,
+      "subjective": false
+    },
+    {
+      "name": "Code quality",
+      "score": 99.4,
+      "strict": 94.0,
+      "checks": 117,
+      "failing": 1,
+      "tier": 3,
+      "subjective": false
+    },
+    {
+      "name": "Duplication",
+      "score": 93.5,
+      "strict": 93.5,
+      "checks": 173,
+      "failing": 16,
+      "tier": 3,
+      "subjective": false
+    },
+    {
+      "name": "Security",
+      "score": 100.0,
+      "strict": 100.0,
+      "checks": 162,
+      "failing": 0,
+      "tier": 4,
+      "subjective": false
+    },
+    {
+      "name": "Test health",
+      "score": 29.4,
+      "strict": 29.4,
+      "checks": 445,
+      "failing": 38,
+      "tier": 4,
+      "subjective": false
+    }
+  ],
+  "subjective_measures": [],
   "config": {
     "target_strict_score": 85,
     "review_max_age_days": 30,
