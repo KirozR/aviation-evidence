@@ -6,6 +6,7 @@ use App\Models\Airline;
 use App\Models\Airport;
 use App\Models\Country;
 use App\Models\EocEvent;
+use App\Models\TrustedDomain;
 
 /**
  * Imports EoC events from a CSV file (the format users gather manually
@@ -132,6 +133,17 @@ class EocCsvImportService
                 'is_verified' => in_array(strtolower($data['is_verified'] ?? ''), ['1', 'true', 'yes', 'y'], true),
             ]);
             $imported++;
+
+            // Learn: publishers behind verified imports become trusted
+            // sources for future Live Event Searches.
+            if ($sourceUrl !== '' && $grade !== 'unverified_lead') {
+                $host = parse_url($sourceUrl, PHP_URL_HOST) ?: '';
+                TrustedDomain::register(
+                    $host,
+                    $grade === 'official_record' ? 'Official' : 'Reputable',
+                    'EoC CSV import'
+                );
+            }
         }
 
         return ['imported' => $imported, 'skipped' => $skipped, 'errors' => $errors];
@@ -144,7 +156,7 @@ class EocCsvImportService
             return null;
         }
 
-        if (preg_match('#^(\d{1,2})/(\d{1,2})/(\d{4})$#', $value, $m)) {
+        if (preg_match('#^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$#', $value, $m)) {
             return checkdate((int) $m[2], (int) $m[1], (int) $m[3])
                 ? sprintf('%04d-%02d-%02d', (int) $m[3], (int) $m[2], (int) $m[1])
                 : null;

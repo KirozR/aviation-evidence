@@ -118,6 +118,16 @@ class EocEventsSeeder extends Seeder
             );
         }
 
+        // User-supplied verified events (converted from their EoC workbook
+        // by scripts/convert_user_eoc_workbook.py), if present.
+        $userCsv = database_path('seeders/data/eoc_events_user.csv');
+        if (file_exists($userCsv)) {
+            $result = (new \App\Services\EoC\EocCsvImportService())->import(file_get_contents($userCsv));
+            if ($this->command) {
+                $this->command->info("User EoC CSV: {$result['imported']} imported, {$result['skipped']} skipped, ".count($result['errors']).' errors.');
+            }
+        }
+
         if ($this->command) {
             $this->command->info('EoC events seeded: '.EocEvent::count().' total.');
         }

@@ -186,5 +186,39 @@ class LiveSearchTest extends TestCase
         // Saving the same source again does not duplicate the event.
         $this->actingAs($user)->post('/search/live/save', $payload);
         $this->assertDatabaseCount('eoc_events', 1);
+
+        // The confirmed publisher is learned as a trusted domain.
+        $this->assertDatabaseHas('trusted_domains', ['domain' => 'reuters.com', 'tier' => 'Reputable']);
+    }
+
+    public function test_domain_learned_from_imports_is_trusted_in_live_search(): void
+    {
+        $country = Country::create(['name' => 'United Kingdom', 'code' => 'GB']);
+        Airport::create(['iata_code' => 'LHR', 'name' => 'London Heathrow Airport', 'country_id' => $country->id]);
+        \App\Models\TrustedDomain::create(['domain' => 'learnednews.example', 'tier' => 'Local news']);
+
+        $googleRss = <<<XML
+        <?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0"><channel>
+          <item>
+            <title>Heathrow Airport strike disruption hits travel</title>
+            <link>https://learnednews.example/story-1</link>
+            <pubDate>Thu, 14 May 2026 09:00:00 GMT</pubDate>
+            <source url="https://learnednews.example">Learned News</source>
+            <description>Flights at LHR disrupted amid strike action at Heathrow Airport</description>
+          </item>
+        </channel></rss>
+        XML;
+
+        Http::fake([
+            'news.google.com/*' => Http::response($googleRss, 200),
+            'en.wikipedia.org/*' => Http::response(['query' => ['search' => []]], 200),
+        ]);
+
+        $this->actingAs($this->makeUser('learned@example.com'))
+            ->get('/search/live?airport=LHR&date=2026-05-14')
+            ->assertOk()
+            ->assertSee('Heathrow Airport strike disruption hits travel')
+            ->assertSee('Local news');
     }
 }

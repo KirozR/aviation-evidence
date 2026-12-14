@@ -17,7 +17,7 @@
                    class="w-28 px-3 py-2 border rounded uppercase" style="text-transform:uppercase">
         </div>
         <div>
-            <label class="block text-xs font-medium text-gray-500 mb-1">Date (optional, DD/MM/YYYY)</label>
+            <label class="block text-xs font-medium text-gray-500 mb-1">Date (optional, DD/MM/YYYY or DD-MM-YYYY)</label>
             <input type="text" inputmode="numeric" autocomplete="off" name="date" value="{{ $dateDisplay ?? $dateInput }}" placeholder="DD/MM/YYYY" class="px-3 py-2 border rounded w-36">
         </div>
         <label class="flex items-center gap-2 text-sm text-gray-600 pb-2">

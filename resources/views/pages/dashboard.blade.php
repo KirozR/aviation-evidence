@@ -30,9 +30,9 @@
     <main class="max-w-6xl mx-auto mt-8 px-6">
         <h2 class="text-2xl font-bold mb-6">Dashboard</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <a href="{{ route('search.airport') }}" class="bg-white rounded-lg shadow p-6 hover:shadow-md transition">
-                <h3 class="font-semibold text-lg mb-2">Airport Disruptions</h3>
-                <p class="text-gray-600 text-sm">Search by IATA code or country and date. Check if an event affected other airports.</p>
+            <a href="{{ route('eoc.index') }}" class="bg-white rounded-lg shadow p-6 hover:shadow-md transition border-l-4 border-red-500">
+                <h3 class="font-semibold text-lg mb-2">EOC Events</h3>
+                <p class="text-gray-600 text-sm">Search all recorded extraordinary-circumstance events by airport, airline, country, type or date.</p>
             </a>
             <a href="{{ route('search.airline') }}" class="bg-white rounded-lg shadow p-6 hover:shadow-md transition">
                 <h3 class="font-semibold text-lg mb-2">Airline Strikes</h3>
@@ -75,7 +75,7 @@
         @endif
 
         <div class="mt-8 mb-8">
-            <h3 class="text-lg font-semibold mb-4">Latest EoC Events <span class="text-sm font-normal text-gray-500">({{ $eocTotal ?? 0 }} recorded in total)</span></h3>
+            <h3 class="text-lg font-semibold mb-4">Latest EoC Events <span class="text-sm font-normal text-gray-500">({{ $eocTotal ?? 0 }} recorded in total)</span> <a href="{{ route('eoc.index') }}" class="text-sm text-blue-600 hover:underline font-normal">View all events →</a></h3>
             <div class="bg-white rounded-lg shadow p-4">
                 @forelse($latestEocEvents ?? [] as $event)
                     <div class="py-3 border-b border-gray-200 last:border-0">

@@ -25,7 +25,7 @@ class LiveSearchController extends Controller
         if ($dateRaw !== '') {
             $date = $this->parseDate($dateRaw);
             if ($date === null) {
-                $formError = trim($formError.' Enter the date as DD/MM/YYYY (e.g. 14/05/2026).');
+                $formError = trim($formError.' Enter the date as DD/MM/YYYY or DD-MM-YYYY (e.g. 14/05/2026).');
             }
         }
 
@@ -91,6 +91,13 @@ class LiveSearchController extends Controller
 
         \App\Models\AuditLog::record('create_eoc_from_live_search', 'EocEvent', $event->id, ['source_url' => $validated['url']]);
 
+        // Learn: a human confirmed this publisher, so trust it in future
+        // live searches at the tier the user saw.
+        $host = parse_url($validated['url'], PHP_URL_HOST) ?: '';
+        if ($host !== '' && ! empty($validated['tier_label'])) {
+            \App\Models\TrustedDomain::register($host, $validated['tier_label'], 'Confirmed in Live Event Search');
+        }
+
         $dateParam = ! empty($validated['date']) ? Carbon::parse($validated['date'])->format('d/m/Y') : null;
 
         return redirect()->route('search.live', ['airport' => $code, 'date' => $dateParam])
@@ -115,7 +122,7 @@ class LiveSearchController extends Controller
      */
     private function parseDate(string $value): ?string
     {
-        if (preg_match('#^(\d{1,2})/(\d{1,2})/(\d{4})$#', $value, $m)) {
+        if (preg_match('#^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$#', $value, $m)) {
             return checkdate((int) $m[2], (int) $m[1], (int) $m[3])
                 ? sprintf('%04d-%02d-%02d', (int) $m[3], (int) $m[2], (int) $m[1])
                 : null;

@@ -36,5 +36,8 @@ class EocImportTest extends TestCase
         $this->assertSame('2026-05-14', $event->start_date->format('Y-m-d'));
         $this->assertSame('2026-05-15', $event->end_date->format('Y-m-d'));
         $this->assertTrue($event->is_verified);
+
+        // The importer learns trusted publishers from verified rows.
+        $this->assertDatabaseHas('trusted_domains', ['domain' => 'example.com', 'tier' => 'Reputable']);
     }
 }

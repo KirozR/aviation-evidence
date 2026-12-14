@@ -70,7 +70,7 @@ class ClaimController extends Controller
                 ->filter(fn ($l) => !empty($l['flight_number']) || !empty($l['dep_airport']) || !empty($l['arr_airport']) || !empty($l['dep_date']))
                 ->map(function ($l) {
                     $depDate = trim((string) ($l['dep_date'] ?? ''));
-                    if (preg_match('#^(\d{1,2})/(\d{1,2})/(\d{4})$#', $depDate, $m)
+                    if (preg_match('#^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$#', $depDate, $m)
                         && checkdate((int) $m[2], (int) $m[1], (int) $m[3])) {
                         $l['dep_date'] = sprintf('%04d-%02d-%02d', (int) $m[3], (int) $m[2], (int) $m[1]);
                     }

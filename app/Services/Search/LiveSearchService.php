@@ -6,6 +6,7 @@ use App\Models\Airport;
 use App\Models\Country;
 use App\Models\CourtDecision;
 use App\Models\EocEvent;
+use App\Models\TrustedDomain;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -407,6 +408,7 @@ class LiveSearchService
             'weather' => '/\b(storm\w*|weather|snow|fog|flood\w*|hurricane|thunderstorm)\b/i',
             'atc' => '/\b(air traffic|atc)\b/i',
             'security' => '/\b(drone|security|evacuat\w*)\b/i',
+            'political' => '/\b(political instability|unrest|protest\w*|demonstration\w*)\b/i',
             'technical' => '/\b(technical|bird strike|medical\w*)\b/i',
         ];
 
@@ -462,6 +464,15 @@ class LiveSearchService
             || str_contains($d, 'lufthansa')
             || in_array($d, $airlineOfficial, true)) {
             return [1, 'Official'];
+        }
+
+        // Domains learned from verified imports / human-confirmed saves.
+        $learned = Cache::remember('trusted-domains-map', 600, fn () => TrustedDomain::pluck('tier', 'domain')->all());
+        if (isset($learned[$d])) {
+            $ranks = ['Official' => 1, 'Reputable' => 2, 'Local news' => 3];
+            if (isset($ranks[$learned[$d]])) {
+                return [$ranks[$learned[$d]], $learned[$d]];
+            }
         }
 
         $reputable = [
