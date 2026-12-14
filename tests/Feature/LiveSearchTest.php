@@ -38,12 +38,6 @@ class LiveSearchTest extends TestCase
 
         Http::fake([
             'news.google.com/*' => Http::response($googleRss, 200),
-            'en.wikipedia.org/*' => Http::response([
-                'query' => ['search' => [[
-                    'title' => 'Gatwick Airport drone incident',
-                    'snippet' => 'flights cancelled at Gatwick Airport following drone sightings',
-                ]]],
-            ], 200),
         ]);
     }
 
@@ -89,6 +83,7 @@ class LiveSearchTest extends TestCase
         $response->assertSee('Test Strike Judgment');
         $response->assertSee('Filtered out');
         $response->assertSee('Reputable');
+        $response->assertDontSee('Wikipedia');
         $response->assertDontSee('Sources that could not be searched');
         $response->assertSee('14/05/2026');
 
@@ -212,7 +207,6 @@ class LiveSearchTest extends TestCase
 
         Http::fake([
             'news.google.com/*' => Http::response($googleRss, 200),
-            'en.wikipedia.org/*' => Http::response(['query' => ['search' => []]], 200),
         ]);
 
         $this->actingAs($this->makeUser('learned@example.com'))
@@ -220,5 +214,78 @@ class LiveSearchTest extends TestCase
             ->assertOk()
             ->assertSee('Heathrow Airport strike disruption hits travel')
             ->assertSee('Local news');
+    }
+
+    public function test_country_wide_search_keeps_country_results_and_rejects_other_countries(): void
+    {
+        $de = Country::create(['name' => 'Germany', 'code' => 'DE']);
+        $gb = Country::create(['name' => 'United Kingdom', 'code' => 'GB']);
+        Airport::create(['iata_code' => 'FRA', 'name' => 'Frankfurt Main Airport', 'country_id' => $de->id]);
+        Airport::create(['iata_code' => 'LHR', 'name' => 'London Heathrow Airport', 'country_id' => $gb->id]);
+
+        $googleRss = <<<XML
+        <?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0"><channel>
+          <item>
+            <title>Germany airports strike disruption hits flights</title>
+            <link>https://www.reuters.com/de-strike-1</link>
+            <pubDate>Thu, 14 May 2026 09:00:00 GMT</pubDate>
+            <source url="https://www.reuters.com">Reuters</source>
+            <description>Flights cancelled across Germany airports amid ATC strike, FRA Frankfurt Airport affected</description>
+          </item>
+          <item>
+            <title>Heathrow Airport strike disruption hits travel</title>
+            <link>https://www.reuters.com/gb-strike-1</link>
+            <pubDate>Thu, 14 May 2026 10:00:00 GMT</pubDate>
+            <source url="https://www.reuters.com">Reuters</source>
+            <description>Flights at LHR disrupted amid strike action at Heathrow Airport</description>
+          </item>
+        </channel></rss>
+        XML;
+
+        Http::fake(['news.google.com/*' => Http::response($googleRss, 200)]);
+
+        $this->actingAs($this->makeUser('country@example.com'))
+            ->get('/search/live?country=DE&date=2026-05-14')
+            ->assertOk()
+            ->assertSee('country-wide search: Germany')
+            ->assertSee('Germany airports strike disruption hits flights')
+            ->assertDontSee('Heathrow Airport strike disruption hits travel');
+    }
+
+    public function test_searxng_engine_used_when_configured_and_wikipedia_excluded(): void
+    {
+        config(['services.searxng.url' => 'http://searxng.test']);
+
+        $country = Country::create(['name' => 'United Kingdom', 'code' => 'GB']);
+        Airport::create(['iata_code' => 'LHR', 'name' => 'London Heathrow Airport', 'country_id' => $country->id]);
+
+        $emptyRss = '<?xml version="1.0"?><rss version="2.0"><channel></channel></rss>';
+        Http::fake([
+            'searxng.test/*' => Http::response(['results' => [
+                [
+                    'title' => 'Heathrow Airport strike disruption hits travel',
+                    'url' => 'https://www.reuters.com/searx-1',
+                    'content' => 'Flights at LHR disrupted amid strike action at Heathrow Airport',
+                    'publishedDate' => '2026-05-14T09:00:00Z',
+                    'engine' => 'google news',
+                ],
+                [
+                    'title' => 'Heathrow Airport strike encyclopedia entry',
+                    'url' => 'https://en.wikipedia.org/wiki/Heathrow_Airport_strike',
+                    'content' => 'Flights cancelled at Heathrow Airport following strike action',
+                    'publishedDate' => '2026-05-14T09:00:00Z',
+                    'engine' => 'wikipedia',
+                ],
+            ]], 200),
+            'news.google.com/*' => Http::response($emptyRss, 200),
+        ]);
+
+        $this->actingAs($this->makeUser('searxng@example.com'))
+            ->get('/search/live?airport=LHR&date=2026-05-14')
+            ->assertOk()
+            ->assertSee('Heathrow Airport strike disruption hits travel')
+            ->assertSee('SearXNG')
+            ->assertDontSee('Heathrow Airport strike encyclopedia entry');
     }
 }

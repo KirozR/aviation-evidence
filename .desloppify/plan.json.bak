@@ -1,0 +1,1195 @@
+{
+  "version": 8,
+  "created": "2026-12-14T02:21:21+00:00",
+  "updated": "2026-12-14T02:26:03+00:00",
+  "queue_order": [],
+  "deferred": [],
+  "skipped": {
+    "orphaned::app/Services/Claims/AirlineSubmissionDraftService.php": {
+      "issue_id": "orphaned::app/Services/Claims/AirlineSubmissionDraftService.php",
+      "kind": "permanent",
+      "reason": null,
+      "note": "False positive: live Laravel service orphaned::app/Services/Claims/AirlineSubmissionDraftService.php injected in ClaimController constructor and ClaimSubmissionDraftController constructor[1]; detector does not count DI type-hints/method injection as importers",
+      "attestation": "I have actually verified by grep that the class is referenced (orphaned::app/Services/Claims/AirlineSubmissionDraftService.php injected in ClaimController constructor and ClaimSubmissionDraftController constructor[1]) and is live production code, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+      "created_at": "2026-12-14T02:25:44+00:00",
+      "review_after": null,
+      "skipped_at_scan": 1
+    },
+    "orphaned::app/Services/Claims/ClaimAssessmentService.php": {
+      "issue_id": "orphaned::app/Services/Claims/ClaimAssessmentService.php",
+      "kind": "permanent",
+      "reason": null,
+      "note": "False positive: live Laravel service orphaned::app/Services/Claims/ClaimAssessmentService.php injected in ClaimController constructor and called via app() in ClaimAssessmentTest[1]; detector does not count DI type-hints/method injection as importers",
+      "attestation": "I have actually verified by grep that the class is referenced (orphaned::app/Services/Claims/ClaimAssessmentService.php injected in ClaimController constructor and called via app() in ClaimAssessmentTest[1]) and is live production code, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+      "created_at": "2026-12-14T02:25:45+00:00",
+      "review_after": null,
+      "skipped_at_scan": 1
+    },
+    "orphaned::app/Services/Claims/CsvImportService.php": {
+      "issue_id": "orphaned::app/Services/Claims/CsvImportService.php",
+      "kind": "permanent",
+      "reason": null,
+      "note": "False positive: live Laravel service orphaned::app/Services/Claims/CsvImportService.php method-injected in ClaimController::import and instantiated throughout ClaimImportTest[1]; detector does not count DI type-hints/method injection as importers",
+      "attestation": "I have actually verified by grep that the class is referenced (orphaned::app/Services/Claims/CsvImportService.php method-injected in ClaimController::import and instantiated throughout ClaimImportTest[1]) and is live production code, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+      "created_at": "2026-12-14T02:25:47+00:00",
+      "review_after": null,
+      "skipped_at_scan": 1
+    },
+    "orphaned::app/Services/Claims/NotificationService.php": {
+      "issue_id": "orphaned::app/Services/Claims/NotificationService.php",
+      "kind": "permanent",
+      "reason": null,
+      "note": "False positive: live Laravel service orphaned::app/Services/Claims/NotificationService.php called via fully-qualified name from RetroMatchingService (sendImmediate/queueDigest)[1]; detector does not count DI type-hints/method injection as importers",
+      "attestation": "I have actually verified by grep that the class is referenced (orphaned::app/Services/Claims/NotificationService.php called via fully-qualified name from RetroMatchingService (sendImmediate/queueDigest)[1]) and is live production code, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+      "created_at": "2026-12-14T02:25:48+00:00",
+      "review_after": null,
+      "skipped_at_scan": 1
+    },
+    "orphaned::app/Services/Claims/RetroMatchingService.php": {
+      "issue_id": "orphaned::app/Services/Claims/RetroMatchingService.php",
+      "kind": "permanent",
+      "reason": null,
+      "note": "False positive: live Laravel service orphaned::app/Services/Claims/RetroMatchingService.php method-injected in RetroMatchCommand::handle[1]; detector does not count DI type-hints/method injection as importers",
+      "attestation": "I have actually verified by grep that the class is referenced (orphaned::app/Services/Claims/RetroMatchingService.php method-injected in RetroMatchCommand::handle[1]) and is live production code, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+      "created_at": "2026-12-14T02:25:49+00:00",
+      "review_after": null,
+      "skipped_at_scan": 1
+    },
+    "orphaned::app/Services/EoC/EoCEngine.php": {
+      "issue_id": "orphaned::app/Services/EoC/EoCEngine.php",
+      "kind": "permanent",
+      "reason": null,
+      "note": "False positive: live Laravel service orphaned::app/Services/EoC/EoCEngine.php constructor-injected into ClaimAssessmentService and unit-tested in EoCEngineTest[1]; detector does not count DI type-hints/method injection as importers",
+      "attestation": "I have actually verified by grep that the class is referenced (orphaned::app/Services/EoC/EoCEngine.php constructor-injected into ClaimAssessmentService and unit-tested in EoCEngineTest[1]) and is live production code, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+      "created_at": "2026-12-14T02:25:50+00:00",
+      "review_after": null,
+      "skipped_at_scan": 1
+    },
+    "orphaned::app/Services/EoC/EocCsvImportService.php": {
+      "issue_id": "orphaned::app/Services/EoC/EocCsvImportService.php",
+      "kind": "permanent",
+      "reason": null,
+      "note": "False positive: live Laravel service orphaned::app/Services/EoC/EocCsvImportService.php method-injected in EocImportController::import, used by EocEventsSeeder and multiple tests[1]; detector does not count DI type-hints/method injection as importers",
+      "attestation": "I have actually verified by grep that the class is referenced (orphaned::app/Services/EoC/EocCsvImportService.php method-injected in EocImportController::import, used by EocEventsSeeder and multiple tests[1]) and is live production code, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+      "created_at": "2026-12-14T02:25:51+00:00",
+      "review_after": null,
+      "skipped_at_scan": 1
+    },
+    "orphaned::app/Services/Evidence/EvidenceReportService.php": {
+      "issue_id": "orphaned::app/Services/Evidence/EvidenceReportService.php",
+      "kind": "permanent",
+      "reason": null,
+      "note": "False positive: live Laravel service orphaned::app/Services/Evidence/EvidenceReportService.php method-injected in ClaimController::downloadReport[1]; detector does not count DI type-hints/method injection as importers",
+      "attestation": "I have actually verified by grep that the class is referenced (orphaned::app/Services/Evidence/EvidenceReportService.php method-injected in ClaimController::downloadReport[1]) and is live production code, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+      "created_at": "2026-12-14T02:25:52+00:00",
+      "review_after": null,
+      "skipped_at_scan": 1
+    },
+    "orphaned::app/Services/Search/ImpactSummaryService.php": {
+      "issue_id": "orphaned::app/Services/Search/ImpactSummaryService.php",
+      "kind": "permanent",
+      "reason": null,
+      "note": "False positive: live Laravel service orphaned::app/Services/Search/ImpactSummaryService.php instantiated in SearchController::airport[1]; detector does not count DI type-hints/method injection as importers",
+      "attestation": "I have actually verified by grep that the class is referenced (orphaned::app/Services/Search/ImpactSummaryService.php instantiated in SearchController::airport[1]) and is live production code, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+      "created_at": "2026-12-14T02:25:53+00:00",
+      "review_after": null,
+      "skipped_at_scan": 1
+    },
+    "orphaned::app/Services/Search/LiveSearchService.php": {
+      "issue_id": "orphaned::app/Services/Search/LiveSearchService.php",
+      "kind": "permanent",
+      "reason": null,
+      "note": "False positive: live Laravel service method-injected into LiveSearchController::index (LiveSearchService  parameter)",
+      "attestation": "I have actually verified by grep that LiveSearchService is injected into LiveSearchController::index and is the core live-search engine, and I am not gaming the score by resolving without fixing; this skip records the verified false positive.",
+      "created_at": "2026-12-14T02:26:02+00:00",
+      "review_after": null,
+      "skipped_at_scan": 1
+    }
+  },
+  "active_cluster": null,
+  "overrides": {
+    "unused::app/Console/Commands/SendDigestCommand.php::unused_import::6": {
+      "issue_id": "unused::app/Console/Commands/SendDigestCommand.php::unused_import::6",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-14T02:22:42+00:00"
+    },
+    "unused::app/Http/Controllers/AdminController.php::unused_import::6": {
+      "issue_id": "unused::app/Http/Controllers/AdminController.php::unused_import::6",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-14T02:22:42+00:00"
+    },
+    "unused::app/Http/Controllers/ClaimController.php::unused_import::11": {
+      "issue_id": "unused::app/Http/Controllers/ClaimController.php::unused_import::11",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-14T02:22:42+00:00"
+    },
+    "unused::app/Http/Controllers/ClaimController.php::unused_import::12": {
+      "issue_id": "unused::app/Http/Controllers/ClaimController.php::unused_import::12",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-14T02:22:42+00:00"
+    },
+    "unused::app/Http/Controllers/ClaimController.php::unused_import::16": {
+      "issue_id": "unused::app/Http/Controllers/ClaimController.php::unused_import::16",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-14T02:22:42+00:00"
+    },
+    "unused::app/Http/Controllers/DataController.php::unused_import::8": {
+      "issue_id": "unused::app/Http/Controllers/DataController.php::unused_import::8",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-14T02:22:42+00:00"
+    },
+    "unused::app/Models/Country.php::unused_import::7": {
+      "issue_id": "unused::app/Models/Country.php::unused_import::7",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-14T02:22:42+00:00"
+    },
+    "unused::app/Models/EocEvent.php::unused_import::7": {
+      "issue_id": "unused::app/Models/EocEvent.php::unused_import::7",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-14T02:22:42+00:00"
+    },
+    "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::7": {
+      "issue_id": "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::7",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-14T02:22:42+00:00"
+    },
+    "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::10": {
+      "issue_id": "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::10",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-14T02:22:42+00:00"
+    },
+    "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::12": {
+      "issue_id": "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::12",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-14T02:22:42+00:00"
+    },
+    "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::13": {
+      "issue_id": "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::13",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-14T02:22:42+00:00"
+    },
+    "unused::app/Services/Claims/CsvImportService.php::unused_import::8": {
+      "issue_id": "unused::app/Services/Claims/CsvImportService.php::unused_import::8",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-14T02:22:42+00:00"
+    },
+    "unused::app/Services/Claims/NotificationService.php::unused_import::6": {
+      "issue_id": "unused::app/Services/Claims/NotificationService.php::unused_import::6",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-14T02:22:42+00:00"
+    },
+    "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::6": {
+      "issue_id": "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::6",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-14T02:22:42+00:00"
+    },
+    "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::7": {
+      "issue_id": "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::7",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-14T02:22:42+00:00"
+    },
+    "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::10": {
+      "issue_id": "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::10",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-14T02:22:42+00:00"
+    },
+    "unused::database/seeders/RoleAndPermissionSeeder.php::unused_import::5": {
+      "issue_id": "unused::database/seeders/RoleAndPermissionSeeder.php::unused_import::5",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-14T02:22:42+00:00"
+    },
+    "unused::tests/Feature/ClaimImportTest.php::unused_import::6": {
+      "issue_id": "unused::tests/Feature/ClaimImportTest.php::unused_import::6",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-14T02:22:42+00:00"
+    },
+    "unused::tests/Feature/ClaimImportTest.php::unused_import::7": {
+      "issue_id": "unused::tests/Feature/ClaimImportTest.php::unused_import::7",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": null,
+      "updated_at": "2026-12-14T02:22:42+00:00"
+    },
+    "test_coverage::database/seeders/CourtDecisionsSeeder.php::untested_module": {
+      "issue_id": "test_coverage::database/seeders/CourtDecisionsSeeder.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Http/Middleware/EnsureAgent.php::untested_module": {
+      "issue_id": "test_coverage::app/Http/Middleware/EnsureAgent.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Http/Controllers/ClaimSubmissionDraftController.php::untested_module": {
+      "issue_id": "test_coverage::app/Http/Controllers/ClaimSubmissionDraftController.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Models/AuditLog.php::untested_module": {
+      "issue_id": "test_coverage::app/Models/AuditLog.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Http/Controllers/LiveSearchController.php::untested_module": {
+      "issue_id": "test_coverage::app/Http/Controllers/LiveSearchController.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Http/Middleware/EnsureAdmin.php::untested_module": {
+      "issue_id": "test_coverage::app/Http/Middleware/EnsureAdmin.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Services/Search/ImpactSummaryService.php::untested_module": {
+      "issue_id": "test_coverage::app/Services/Search/ImpactSummaryService.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Models/TrustedDomain.php::untested_module": {
+      "issue_id": "test_coverage::app/Models/TrustedDomain.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Http/Controllers/EocExportController.php::untested_module": {
+      "issue_id": "test_coverage::app/Http/Controllers/EocExportController.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Providers/AuthServiceProvider.php::untested_module": {
+      "issue_id": "test_coverage::app/Providers/AuthServiceProvider.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Services/Claims/AirlineSubmissionDraftService.php::untested_module": {
+      "issue_id": "test_coverage::app/Services/Claims/AirlineSubmissionDraftService.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Http/Controllers/EocImportController.php::untested_module": {
+      "issue_id": "test_coverage::app/Http/Controllers/EocImportController.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Providers/AppServiceProvider.php::untested_module": {
+      "issue_id": "test_coverage::app/Providers/AppServiceProvider.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Http/Controllers/CourtDecisionController.php::untested_module": {
+      "issue_id": "test_coverage::app/Http/Controllers/CourtDecisionController.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Http/Middleware/RBACMiddleware.php::untested_module": {
+      "issue_id": "test_coverage::app/Http/Middleware/RBACMiddleware.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Services/Claims/NotificationService.php::untested_module": {
+      "issue_id": "test_coverage::app/Services/Claims/NotificationService.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Http/Controllers/DataController.php::untested_module": {
+      "issue_id": "test_coverage::app/Http/Controllers/DataController.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Services/Evidence/EvidenceReportService.php::untested_module": {
+      "issue_id": "test_coverage::app/Services/Evidence/EvidenceReportService.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Console/Commands/RetroMatchCommand.php::untested_module": {
+      "issue_id": "test_coverage::app/Console/Commands/RetroMatchCommand.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::database/seeders/RoleAndPermissionSeeder.php::untested_module": {
+      "issue_id": "test_coverage::database/seeders/RoleAndPermissionSeeder.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Http/Controllers/EocEventController.php::untested_module": {
+      "issue_id": "test_coverage::app/Http/Controllers/EocEventController.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Http/Controllers/ClaimController.php::untested_module": {
+      "issue_id": "test_coverage::app/Http/Controllers/ClaimController.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::resources/views/layouts/app.blade.php::untested_module": {
+      "issue_id": "test_coverage::resources/views/layouts/app.blade.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Http/Controllers/AuditController.php::untested_module": {
+      "issue_id": "test_coverage::app/Http/Controllers/AuditController.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Http/Controllers/AuthController.php::untested_module": {
+      "issue_id": "test_coverage::app/Http/Controllers/AuthController.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Services/Claims/RetroMatchingService.php::untested_module": {
+      "issue_id": "test_coverage::app/Services/Claims/RetroMatchingService.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::database/seeders/DatabaseSeeder.php::untested_module": {
+      "issue_id": "test_coverage::database/seeders/DatabaseSeeder.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::database/seeders/ReferenceDataSeeder.php::untested_module": {
+      "issue_id": "test_coverage::database/seeders/ReferenceDataSeeder.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Http/Controllers/SearchController.php::untested_module": {
+      "issue_id": "test_coverage::app/Http/Controllers/SearchController.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Http/Controllers/AdminController.php::untested_module": {
+      "issue_id": "test_coverage::app/Http/Controllers/AdminController.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Models/Notification.php::untested_module": {
+      "issue_id": "test_coverage::app/Models/Notification.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Console/Commands/SendDigestCommand.php::untested_module": {
+      "issue_id": "test_coverage::app/Console/Commands/SendDigestCommand.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Http/Controllers/ClaimAttachmentController.php::untested_module": {
+      "issue_id": "test_coverage::app/Http/Controllers/ClaimAttachmentController.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Policies/ClaimPolicy.php::untested_module": {
+      "issue_id": "test_coverage::app/Policies/ClaimPolicy.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::database/seeders/UserSeeder.php::untested_module": {
+      "issue_id": "test_coverage::database/seeders/UserSeeder.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Console/Kernel.php::untested_module": {
+      "issue_id": "test_coverage::app/Console/Kernel.php::untested_module",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_module",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::app/Services/Search/LiveSearchService.php::untested_critical": {
+      "issue_id": "test_coverage::app/Services/Search/LiveSearchService.php::untested_critical",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_critical",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "test_coverage::database/seeders/EocEventsSeeder.php::untested_critical": {
+      "issue_id": "test_coverage::database/seeders/EocEventsSeeder.php::untested_critical",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/test_coverage-untested_critical",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "subjective::abstraction_fitness": {
+      "issue_id": "subjective::abstraction_fitness",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "subjective::ai_generated_debt": {
+      "issue_id": "subjective::ai_generated_debt",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "subjective::api_surface_coherence": {
+      "issue_id": "subjective::api_surface_coherence",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "subjective::authorization_consistency": {
+      "issue_id": "subjective::authorization_consistency",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "subjective::contract_coherence": {
+      "issue_id": "subjective::contract_coherence",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "subjective::convention_outlier": {
+      "issue_id": "subjective::convention_outlier",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "subjective::cross_module_architecture": {
+      "issue_id": "subjective::cross_module_architecture",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "subjective::dependency_health": {
+      "issue_id": "subjective::dependency_health",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "subjective::design_coherence": {
+      "issue_id": "subjective::design_coherence",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "subjective::error_consistency": {
+      "issue_id": "subjective::error_consistency",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "subjective::high_level_elegance": {
+      "issue_id": "subjective::high_level_elegance",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "subjective::incomplete_migration": {
+      "issue_id": "subjective::incomplete_migration",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "subjective::initialization_coupling": {
+      "issue_id": "subjective::initialization_coupling",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "subjective::logic_clarity": {
+      "issue_id": "subjective::logic_clarity",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "subjective::low_level_elegance": {
+      "issue_id": "subjective::low_level_elegance",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "subjective::mid_level_elegance": {
+      "issue_id": "subjective::mid_level_elegance",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "subjective::naming_quality": {
+      "issue_id": "subjective::naming_quality",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "subjective::package_organization": {
+      "issue_id": "subjective::package_organization",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "subjective::test_strategy": {
+      "issue_id": "subjective::test_strategy",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    },
+    "subjective::type_safety": {
+      "issue_id": "subjective::type_safety",
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "cluster": "auto/initial-review",
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    }
+  },
+  "clusters": {
+    "auto/unused": {
+      "name": "auto/unused",
+      "description": "Remove 20 unused issues",
+      "issue_ids": [],
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "updated_at": "2026-12-14T02:21:21+00:00",
+      "auto": true,
+      "cluster_key": "auto::unused",
+      "action": "desloppify autofix unused-imports --dry-run",
+      "execution_status": "done",
+      "user_modified": false,
+      "action_type": "auto_fix",
+      "execution_policy": "ephemeral_autopromote"
+    },
+    "auto/test_coverage-untested_module": {
+      "name": "auto/test_coverage-untested_module",
+      "description": "Fix 36 test coverage issues",
+      "issue_ids": [
+        "test_coverage::database/seeders/CourtDecisionsSeeder.php::untested_module",
+        "test_coverage::app/Http/Middleware/EnsureAgent.php::untested_module",
+        "test_coverage::app/Http/Controllers/ClaimSubmissionDraftController.php::untested_module",
+        "test_coverage::app/Models/AuditLog.php::untested_module",
+        "test_coverage::app/Http/Controllers/LiveSearchController.php::untested_module",
+        "test_coverage::app/Http/Middleware/EnsureAdmin.php::untested_module",
+        "test_coverage::app/Services/Search/ImpactSummaryService.php::untested_module",
+        "test_coverage::app/Models/TrustedDomain.php::untested_module",
+        "test_coverage::app/Http/Controllers/EocExportController.php::untested_module",
+        "test_coverage::app/Providers/AuthServiceProvider.php::untested_module",
+        "test_coverage::app/Services/Claims/AirlineSubmissionDraftService.php::untested_module",
+        "test_coverage::app/Http/Controllers/EocImportController.php::untested_module",
+        "test_coverage::app/Providers/AppServiceProvider.php::untested_module",
+        "test_coverage::app/Http/Controllers/CourtDecisionController.php::untested_module",
+        "test_coverage::app/Http/Middleware/RBACMiddleware.php::untested_module",
+        "test_coverage::app/Services/Claims/NotificationService.php::untested_module",
+        "test_coverage::app/Http/Controllers/DataController.php::untested_module",
+        "test_coverage::app/Services/Evidence/EvidenceReportService.php::untested_module",
+        "test_coverage::app/Console/Commands/RetroMatchCommand.php::untested_module",
+        "test_coverage::database/seeders/RoleAndPermissionSeeder.php::untested_module",
+        "test_coverage::app/Http/Controllers/EocEventController.php::untested_module",
+        "test_coverage::app/Http/Controllers/ClaimController.php::untested_module",
+        "test_coverage::resources/views/layouts/app.blade.php::untested_module",
+        "test_coverage::app/Http/Controllers/AuditController.php::untested_module",
+        "test_coverage::app/Http/Controllers/AuthController.php::untested_module",
+        "test_coverage::app/Services/Claims/RetroMatchingService.php::untested_module",
+        "test_coverage::database/seeders/DatabaseSeeder.php::untested_module",
+        "test_coverage::database/seeders/ReferenceDataSeeder.php::untested_module",
+        "test_coverage::app/Http/Controllers/SearchController.php::untested_module",
+        "test_coverage::app/Http/Controllers/AdminController.php::untested_module",
+        "test_coverage::app/Models/Notification.php::untested_module",
+        "test_coverage::app/Console/Commands/SendDigestCommand.php::untested_module",
+        "test_coverage::app/Http/Controllers/ClaimAttachmentController.php::untested_module",
+        "test_coverage::app/Policies/ClaimPolicy.php::untested_module",
+        "test_coverage::database/seeders/UserSeeder.php::untested_module",
+        "test_coverage::app/Console/Kernel.php::untested_module"
+      ],
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "updated_at": "2026-12-14T02:21:21+00:00",
+      "auto": true,
+      "cluster_key": "detector::test_coverage::untested_module",
+      "action": "review test coverage gaps",
+      "execution_status": "review",
+      "user_modified": false,
+      "action_type": "refactor",
+      "execution_policy": "planned_only"
+    },
+    "auto/test_coverage-untested_critical": {
+      "name": "auto/test_coverage-untested_critical",
+      "description": "Fix 2 test coverage issues",
+      "issue_ids": [
+        "test_coverage::app/Services/Search/LiveSearchService.php::untested_critical",
+        "test_coverage::database/seeders/EocEventsSeeder.php::untested_critical"
+      ],
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "updated_at": "2026-12-14T02:21:21+00:00",
+      "auto": true,
+      "cluster_key": "detector::test_coverage::untested_critical",
+      "action": "review test coverage gaps",
+      "execution_status": "review",
+      "user_modified": false,
+      "action_type": "refactor",
+      "execution_policy": "planned_only"
+    },
+    "auto/initial-review": {
+      "name": "auto/initial-review",
+      "description": "Initial review of 20 unscored subjective dimensions",
+      "issue_ids": [
+        "subjective::abstraction_fitness",
+        "subjective::ai_generated_debt",
+        "subjective::api_surface_coherence",
+        "subjective::authorization_consistency",
+        "subjective::contract_coherence",
+        "subjective::convention_outlier",
+        "subjective::cross_module_architecture",
+        "subjective::dependency_health",
+        "subjective::design_coherence",
+        "subjective::error_consistency",
+        "subjective::high_level_elegance",
+        "subjective::incomplete_migration",
+        "subjective::initialization_coupling",
+        "subjective::logic_clarity",
+        "subjective::low_level_elegance",
+        "subjective::mid_level_elegance",
+        "subjective::naming_quality",
+        "subjective::package_organization",
+        "subjective::test_strategy",
+        "subjective::type_safety"
+      ],
+      "created_at": "2026-12-14T02:21:21+00:00",
+      "updated_at": "2026-12-14T02:21:21+00:00",
+      "auto": true,
+      "cluster_key": "subjective::unscored",
+      "action": "desloppify review --prepare --dimensions abstraction_fitness,ai_generated_debt,api_surface_coherence,authorization_consistency,contract_coherence,convention_outlier,cross_module_architecture,dependency_health,design_coherence,error_consistency,high_level_elegance,incomplete_migration,initialization_coupling,logic_clarity,low_level_elegance,mid_level_elegance,naming_quality,package_organization,test_strategy,type_safety",
+      "execution_status": "review",
+      "user_modified": false,
+      "action_type": "manual_fix",
+      "execution_policy": "planned_only"
+    }
+  },
+  "superseded": {},
+  "promoted_ids": [],
+  "plan_start_scores": {
+    "strict": 19.9,
+    "overall": 19.9,
+    "objective": 79.7,
+    "verified": 79.7
+  },
+  "refresh_state": {
+    "_subjective_migration_pruned": true,
+    "lifecycle_phase": "plan"
+  },
+  "execution_log": [
+    {
+      "timestamp": "2026-12-14T02:21:21+00:00",
+      "action": "sync_subjective",
+      "issue_ids": [],
+      "cluster_name": null,
+      "actor": "system",
+      "note": null,
+      "detail": {
+        "changes": true
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:21:21+00:00",
+      "action": "auto_cluster",
+      "issue_ids": [],
+      "cluster_name": null,
+      "actor": "system",
+      "note": null,
+      "detail": {
+        "changes": true
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:21:21+00:00",
+      "action": "sync_lifecycle_phase",
+      "issue_ids": [],
+      "cluster_name": null,
+      "actor": "system",
+      "note": null,
+      "detail": {
+        "phase": "review_initial"
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:21:21+00:00",
+      "action": "seed_start_scores",
+      "issue_ids": [],
+      "cluster_name": null,
+      "actor": "system",
+      "note": null,
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-14T02:22:42+00:00",
+      "action": "done",
+      "issue_ids": [
+        "auto/unused"
+      ],
+      "cluster_name": "auto/unused",
+      "actor": "user",
+      "note": "Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-14T02:22:42+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "unused::app/Console/Commands/SendDigestCommand.php::unused_import::6",
+        "unused::app/Http/Controllers/AdminController.php::unused_import::6",
+        "unused::app/Http/Controllers/ClaimController.php::unused_import::11",
+        "unused::app/Http/Controllers/ClaimController.php::unused_import::12",
+        "unused::app/Http/Controllers/ClaimController.php::unused_import::16",
+        "unused::app/Http/Controllers/DataController.php::unused_import::8",
+        "unused::app/Models/Country.php::unused_import::7",
+        "unused::app/Models/EocEvent.php::unused_import::7",
+        "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::7",
+        "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::10",
+        "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::12",
+        "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::13",
+        "unused::app/Services/Claims/CsvImportService.php::unused_import::8",
+        "unused::app/Services/Claims/NotificationService.php::unused_import::6",
+        "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::6",
+        "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::7",
+        "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::10",
+        "unused::database/seeders/RoleAndPermissionSeeder.php::unused_import::5",
+        "unused::tests/Feature/ClaimImportTest.php::unused_import::6",
+        "unused::tests/Feature/ClaimImportTest.php::unused_import::7"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:22:42+00:00",
+      "action": "cluster_done",
+      "issue_ids": [
+        "unused::app/Console/Commands/SendDigestCommand.php::unused_import::6",
+        "unused::app/Http/Controllers/AdminController.php::unused_import::6",
+        "unused::app/Http/Controllers/ClaimController.php::unused_import::11",
+        "unused::app/Http/Controllers/ClaimController.php::unused_import::12",
+        "unused::app/Http/Controllers/ClaimController.php::unused_import::16",
+        "unused::app/Http/Controllers/DataController.php::unused_import::8",
+        "unused::app/Models/Country.php::unused_import::7",
+        "unused::app/Models/EocEvent.php::unused_import::7",
+        "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::7",
+        "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::10",
+        "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::12",
+        "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::13",
+        "unused::app/Services/Claims/CsvImportService.php::unused_import::8",
+        "unused::app/Services/Claims/NotificationService.php::unused_import::6",
+        "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::6",
+        "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::7",
+        "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::10",
+        "unused::database/seeders/RoleAndPermissionSeeder.php::unused_import::5",
+        "unused::tests/Feature/ClaimImportTest.php::unused_import::6",
+        "unused::tests/Feature/ClaimImportTest.php::unused_import::7"
+      ],
+      "cluster_name": "auto/unused",
+      "actor": "user",
+      "note": null,
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-14T02:22:42+00:00",
+      "action": "sync_subjective",
+      "issue_ids": [],
+      "cluster_name": null,
+      "actor": "system",
+      "note": null,
+      "detail": {
+        "changes": true
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:22:44+00:00",
+      "action": "commit_record",
+      "issue_ids": [
+        "unused::app/Console/Commands/SendDigestCommand.php::unused_import::6",
+        "unused::app/Http/Controllers/AdminController.php::unused_import::6",
+        "unused::app/Http/Controllers/ClaimController.php::unused_import::11",
+        "unused::app/Http/Controllers/ClaimController.php::unused_import::12",
+        "unused::app/Http/Controllers/ClaimController.php::unused_import::16",
+        "unused::app/Http/Controllers/DataController.php::unused_import::8",
+        "unused::app/Models/Country.php::unused_import::7",
+        "unused::app/Models/EocEvent.php::unused_import::7",
+        "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::7",
+        "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::10",
+        "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::12",
+        "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::13",
+        "unused::app/Services/Claims/CsvImportService.php::unused_import::8",
+        "unused::app/Services/Claims/NotificationService.php::unused_import::6",
+        "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::6",
+        "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::7",
+        "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::10",
+        "unused::database/seeders/RoleAndPermissionSeeder.php::unused_import::5",
+        "unused::tests/Feature/ClaimImportTest.php::unused_import::6",
+        "unused::tests/Feature/ClaimImportTest.php::unused_import::7"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": null,
+      "detail": {
+        "sha": "761a9f0c252a",
+        "branch": "desloppify/code-health"
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:23:49+00:00",
+      "action": "done",
+      "issue_ids": [
+        "dupes::app/Http/Controllers/EocEventController.php::parseFlexDate::app/Http/Controllers/EocExportController.php::parseFlexDate"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Extracted ParsesFlexDates trait; removed identical copies from EocEventController, EocExportController and LiveSearchController (parseDate renamed to parseFlexDate)",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-14T02:23:49+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "dupes::app/Http/Controllers/EocEventController.php::parseFlexDate::app/Http/Controllers/EocExportController.php::parseFlexDate"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Extracted ParsesFlexDates trait; removed identical copies from EocEventController, EocExportController and LiveSearchController (parseDate renamed to parseFlexDate)",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Extracted ParsesFlexDates trait; removed identical copies from EocEventController, EocExportController and LiveSearchController (parseDate renamed to parseFlexDate) and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:23:55+00:00",
+      "action": "commit_record",
+      "issue_ids": [
+        "dupes::app/Http/Controllers/EocEventController.php::parseFlexDate::app/Http/Controllers/EocExportController.php::parseFlexDate"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": null,
+      "detail": {
+        "sha": "91dcd5d20d5d",
+        "branch": "desloppify/code-health"
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:24:29+00:00",
+      "action": "done",
+      "issue_ids": [
+        "dupes::database/seeders/AirlineSubmissionProfilesSeeder.php::rows::database/seeders/ReferenceDataSeeder.php::rows"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Extracted shared ReadsCsvRows seeder trait; removed duplicate rows() from AirlineSubmissionProfilesSeeder and ReferenceDataSeeder",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-14T02:24:29+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "dupes::database/seeders/AirlineSubmissionProfilesSeeder.php::rows::database/seeders/ReferenceDataSeeder.php::rows"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Extracted shared ReadsCsvRows seeder trait; removed duplicate rows() from AirlineSubmissionProfilesSeeder and ReferenceDataSeeder",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Extracted shared ReadsCsvRows seeder trait; removed duplicate rows() from AirlineSubmissionProfilesSeeder and ReferenceDataSeeder and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:24:31+00:00",
+      "action": "commit_record",
+      "issue_ids": [
+        "dupes::database/seeders/AirlineSubmissionProfilesSeeder.php::rows::database/seeders/ReferenceDataSeeder.php::rows"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": null,
+      "detail": {
+        "sha": "2e10fd7b08ec",
+        "branch": "desloppify/code-health"
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:25:35+00:00",
+      "action": "done",
+      "issue_ids": [
+        "orphaned::app/Console/Kernel.php"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Migrated schedules from dead legacy App\\Console\\Kernel (never loaded by Laravel 13 bootstrap) into routes/console.php via Schedule facade and deleted Kernel.php; verified with php artisan schedule:list showing retro-match/send-digest/queue:work",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-14T02:25:35+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "orphaned::app/Console/Kernel.php"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Migrated schedules from dead legacy App\\Console\\Kernel (never loaded by Laravel 13 bootstrap) into routes/console.php via Schedule facade and deleted Kernel.php; verified with php artisan schedule:list showing retro-match/send-digest/queue:work",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Migrated schedules from dead legacy App\\Console\\Kernel (never loaded by Laravel 13 bootstrap) into routes/console.php via Schedule facade and deleted Kernel.php; verified with php artisan schedule:list showing retro-match/send-digest/queue:work and I am not gaming the score."
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:25:44+00:00",
+      "action": "skip",
+      "issue_ids": [
+        "orphaned::app/Services/Claims/AirlineSubmissionDraftService.php"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "False positive: live Laravel service orphaned::app/Services/Claims/AirlineSubmissionDraftService.php injected in ClaimController constructor and ClaimSubmissionDraftController constructor[1]; detector does not count DI type-hints/method injection as importers",
+      "detail": {
+        "kind": "permanent",
+        "reason": null
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:25:45+00:00",
+      "action": "skip",
+      "issue_ids": [
+        "orphaned::app/Services/Claims/ClaimAssessmentService.php"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "False positive: live Laravel service orphaned::app/Services/Claims/ClaimAssessmentService.php injected in ClaimController constructor and called via app() in ClaimAssessmentTest[1]; detector does not count DI type-hints/method injection as importers",
+      "detail": {
+        "kind": "permanent",
+        "reason": null
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:25:47+00:00",
+      "action": "skip",
+      "issue_ids": [
+        "orphaned::app/Services/Claims/CsvImportService.php"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "False positive: live Laravel service orphaned::app/Services/Claims/CsvImportService.php method-injected in ClaimController::import and instantiated throughout ClaimImportTest[1]; detector does not count DI type-hints/method injection as importers",
+      "detail": {
+        "kind": "permanent",
+        "reason": null
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:25:48+00:00",
+      "action": "skip",
+      "issue_ids": [
+        "orphaned::app/Services/Claims/NotificationService.php"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "False positive: live Laravel service orphaned::app/Services/Claims/NotificationService.php called via fully-qualified name from RetroMatchingService (sendImmediate/queueDigest)[1]; detector does not count DI type-hints/method injection as importers",
+      "detail": {
+        "kind": "permanent",
+        "reason": null
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:25:49+00:00",
+      "action": "skip",
+      "issue_ids": [
+        "orphaned::app/Services/Claims/RetroMatchingService.php"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "False positive: live Laravel service orphaned::app/Services/Claims/RetroMatchingService.php method-injected in RetroMatchCommand::handle[1]; detector does not count DI type-hints/method injection as importers",
+      "detail": {
+        "kind": "permanent",
+        "reason": null
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:25:50+00:00",
+      "action": "skip",
+      "issue_ids": [
+        "orphaned::app/Services/EoC/EoCEngine.php"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "False positive: live Laravel service orphaned::app/Services/EoC/EoCEngine.php constructor-injected into ClaimAssessmentService and unit-tested in EoCEngineTest[1]; detector does not count DI type-hints/method injection as importers",
+      "detail": {
+        "kind": "permanent",
+        "reason": null
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:25:51+00:00",
+      "action": "skip",
+      "issue_ids": [
+        "orphaned::app/Services/EoC/EocCsvImportService.php"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "False positive: live Laravel service orphaned::app/Services/EoC/EocCsvImportService.php method-injected in EocImportController::import, used by EocEventsSeeder and multiple tests[1]; detector does not count DI type-hints/method injection as importers",
+      "detail": {
+        "kind": "permanent",
+        "reason": null
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:25:52+00:00",
+      "action": "skip",
+      "issue_ids": [
+        "orphaned::app/Services/Evidence/EvidenceReportService.php"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "False positive: live Laravel service orphaned::app/Services/Evidence/EvidenceReportService.php method-injected in ClaimController::downloadReport[1]; detector does not count DI type-hints/method injection as importers",
+      "detail": {
+        "kind": "permanent",
+        "reason": null
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:25:53+00:00",
+      "action": "skip",
+      "issue_ids": [
+        "orphaned::app/Services/Search/ImpactSummaryService.php"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "False positive: live Laravel service orphaned::app/Services/Search/ImpactSummaryService.php instantiated in SearchController::airport[1]; detector does not count DI type-hints/method injection as importers",
+      "detail": {
+        "kind": "permanent",
+        "reason": null
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:26:02+00:00",
+      "action": "skip",
+      "issue_ids": [
+        "orphaned::app/Services/Search/LiveSearchService.php"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "False positive: live Laravel service method-injected into LiveSearchController::index (LiveSearchService  parameter)",
+      "detail": {
+        "kind": "permanent",
+        "reason": null
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:26:03+00:00",
+      "action": "commit_record",
+      "issue_ids": [
+        "orphaned::app/Console/Kernel.php"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": null,
+      "detail": {
+        "sha": "fbe8cae3c09f",
+        "branch": "desloppify/code-health"
+      }
+    }
+  ],
+  "epic_triage_meta": {},
+  "commit_log": [
+    {
+      "sha": "761a9f0c252a",
+      "branch": "desloppify/code-health",
+      "issue_ids": [
+        "unused::app/Console/Commands/SendDigestCommand.php::unused_import::6",
+        "unused::app/Http/Controllers/AdminController.php::unused_import::6",
+        "unused::app/Http/Controllers/ClaimController.php::unused_import::11",
+        "unused::app/Http/Controllers/ClaimController.php::unused_import::12",
+        "unused::app/Http/Controllers/ClaimController.php::unused_import::16",
+        "unused::app/Http/Controllers/DataController.php::unused_import::8",
+        "unused::app/Models/Country.php::unused_import::7",
+        "unused::app/Models/EocEvent.php::unused_import::7",
+        "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::7",
+        "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::10",
+        "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::12",
+        "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::13",
+        "unused::app/Services/Claims/CsvImportService.php::unused_import::8",
+        "unused::app/Services/Claims/NotificationService.php::unused_import::6",
+        "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::6",
+        "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::7",
+        "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::10",
+        "unused::database/seeders/RoleAndPermissionSeeder.php::unused_import::5",
+        "unused::tests/Feature/ClaimImportTest.php::unused_import::6",
+        "unused::tests/Feature/ClaimImportTest.php::unused_import::7"
+      ],
+      "recorded_at": "2026-12-14T02:22:44+00:00",
+      "note": null,
+      "cluster_name": null
+    },
+    {
+      "sha": "91dcd5d20d5d",
+      "branch": "desloppify/code-health",
+      "issue_ids": [
+        "dupes::app/Http/Controllers/EocEventController.php::parseFlexDate::app/Http/Controllers/EocExportController.php::parseFlexDate"
+      ],
+      "recorded_at": "2026-12-14T02:23:55+00:00",
+      "note": null,
+      "cluster_name": null
+    },
+    {
+      "sha": "2e10fd7b08ec",
+      "branch": "desloppify/code-health",
+      "issue_ids": [
+        "dupes::database/seeders/AirlineSubmissionProfilesSeeder.php::rows::database/seeders/ReferenceDataSeeder.php::rows"
+      ],
+      "recorded_at": "2026-12-14T02:24:31+00:00",
+      "note": null,
+      "cluster_name": null
+    },
+    {
+      "sha": "fbe8cae3c09f",
+      "branch": "desloppify/code-health",
+      "issue_ids": [
+        "orphaned::app/Console/Kernel.php"
+      ],
+      "recorded_at": "2026-12-14T02:26:03+00:00",
+      "note": null,
+      "cluster_name": null
+    }
+  ],
+  "uncommitted_issues": [],
+  "commit_tracking_branch": null,
+  "scan_count_at_plan_start": 1
+}

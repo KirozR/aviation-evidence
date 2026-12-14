@@ -4,17 +4,28 @@
 <div class="max-w-4xl mx-auto">
     <h2 class="text-2xl font-bold mb-2">Live Event Search</h2>
     <p class="text-sm text-gray-600 mb-6">
-        Search live news and web sources (Google News and Wikipedia — only official, reputable
-        and local-news sources about this airport or its country's airspace are kept) plus our
-        local EoC database and court decisions. Enter an airport code — the date is optional.
-        Live searches can take a few seconds and are cached for 30 minutes.
+        Search live news (Google News, plus your self-hosted SearXNG if configured — only
+        official, reputable and local-news sources, including domains learned from verified
+        links, about this airport or country are kept) plus our local EoC database and court
+        decisions. Search by airport code, or choose a country for country-wide disruption
+        news — the date is optional. Live searches can take a few seconds and are cached for
+        30 minutes.
     </p>
 
     <form method="GET" action="{{ route('search.live') }}" class="bg-white p-6 rounded shadow mb-6 flex flex-wrap gap-4 items-end">
         <div>
-            <label class="block text-xs font-medium text-gray-500 mb-1">Airport (IATA) *</label>
-            <input type="text" name="airport" value="{{ $airportInput }}" required maxlength="3" placeholder="e.g. LHR"
+            <label class="block text-xs font-medium text-gray-500 mb-1">Airport (IATA)</label>
+            <input type="text" name="airport" value="{{ $airportInput }}" maxlength="3" placeholder="e.g. LHR"
                    class="w-28 px-3 py-2 border rounded uppercase" style="text-transform:uppercase">
+        </div>
+        <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1">Country (optional)</label>
+            <select name="country" class="px-3 py-2 border rounded w-52">
+                <option value="">Any country / airport only</option>
+                @foreach($countries ?? [] as $country)
+                    <option value="{{ $country->code }}" {{ ($countryInput ?? '') === $country->code ? 'selected' : '' }}>{{ $country->name }}</option>
+                @endforeach
+            </select>
         </div>
         <div>
             <label class="block text-xs font-medium text-gray-500 mb-1">Date (optional, DD/MM/YYYY or DD-MM-YYYY)</label>
@@ -42,7 +53,7 @@
         @php $a = $result['analysis']; @endphp
 
         <section class="bg-white p-6 rounded shadow mb-6">
-            <h3 class="font-bold text-lg mb-3">Analytical Report — {{ $result['airportCode'] }}@if($result['airportName'] !== $result['airportCode']) ({{ $result['airportName'] }}) @endif @if($result['countryName']) · {{ $result['countryName'] }} @endif</h3>
+            <h3 class="font-bold text-lg mb-3">@if($result['countryMode'] ?? false)Analytical Report — country-wide search: {{ $result['countryName'] }}@else Analytical Report — {{ $result['airportCode'] }}@if($result['airportName'] !== $result['airportCode']) ({{ $result['airportName'] }}) @endif @if($result['countryName']) · {{ $result['countryName'] }} @endif @endif</h3>
 
             <ul class="space-y-2 text-sm text-gray-800">
                 <li>
@@ -56,7 +67,7 @@
                 @if($result['filteredOutCount'] ?? 0)
                     <li>
                         <span class="font-semibold">Filtered out:</span>
-                        {{ $result['filteredOutCount'] }} unrelated, non-English or unverified-source result(s) were removed — only official/reliable sources about this airport (or its country's airspace) are shown.
+                        {{ $result['filteredOutCount'] }} unrelated, non-English or unverified-source result(s) were removed — only official/reliable sources about this search (airport or country) are shown.
                     </li>
                 @endif
                 <li>
@@ -75,7 +86,11 @@
                     @forelse($a['otherAirports'] as $iata => $name)
                         {{ $iata }} ({{ $name }})@if(!$loop->last), @endif
                     @empty
-                        Only {{ $result['airportCode'] }} is mentioned in the sources found.
+                        @if($result['countryMode'] ?? false)
+                            No other airports are mentioned beyond those in {{ $result['countryName'] }} in the sources found.
+                        @else
+                            Only {{ $result['airportCode'] }} is mentioned in the sources found.
+                        @endif
                     @endforelse
                 </li>
                 <li>
@@ -113,7 +128,7 @@
                     @endif
                 </article>
             @empty
-                <p class="text-gray-500 text-sm">No EoC event recorded locally for this airport{{ $result['date'] ? ' on that date' : '' }} — coverage gap unless a live result below is verified and recorded.</p>
+                <p class="text-gray-500 text-sm">No EoC event recorded locally for this {{ ($result['countryMode'] ?? false) ? 'country' : 'airport' }}{{ $result['date'] ? ' on that date' : '' }} — coverage gap unless a live result below is verified and recorded.</p>
             @endforelse
         </section>
 
@@ -133,6 +148,7 @@
                     <form method="POST" action="{{ route('search.live.save') }}" class="mt-2">
                         @csrf
                         <input type="hidden" name="airport_code" value="{{ $result['airportCode'] }}">
+                        <input type="hidden" name="country_code" value="{{ $result['countryCode'] ?? '' }}">
                         <input type="hidden" name="title" value="{{ $item['title'] }}">
                         <input type="hidden" name="url" value="{{ $item['url'] }}">
                         <input type="hidden" name="source" value="{{ $item['source'] }}">

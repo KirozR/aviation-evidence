@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    // Optional self-hosted SearXNG metasearch (free/open-source, no API key).
+    // Empty by default: Live Search then uses Google News only. Set
+    // SEARXNG_URL (e.g. http://searxng:8080) to also query your instance,
+    // which widens retrieval across its engines; results still pass the
+    // same trusted-source verification below.
+    'searxng' => [
+        'url' => env('SEARXNG_URL'),
+    ],
+
 ];

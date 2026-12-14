@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Airport;
+use App\Models\Country;
 use App\Models\EocEvent;
 use App\Services\Search\LiveSearchService;
 use Carbon\Carbon;
@@ -13,6 +14,7 @@ class LiveSearchController extends Controller
     public function index(Request $request, LiveSearchService $liveSearch)
     {
         $airportRaw = trim((string) $request->query('airport', ''));
+        $countryRaw = strtoupper(trim((string) $request->query('country', '')));
         $dateRaw = trim((string) $request->query('date', ''));
         $formError = null;
         $date = null;
@@ -22,6 +24,18 @@ class LiveSearchController extends Controller
             $formError = 'Enter a 3-letter airport code (e.g. LHR).';
         }
 
+        if ($countryRaw !== '' && ! preg_match('/^[A-Z]{2}$/', $countryRaw)) {
+            $formError = trim($formError.' Choose a country from the list.');
+        } elseif ($countryRaw !== '' && ! Country::where('code', $countryRaw)->exists()) {
+            $formError = trim($formError.' Unknown country — choose one from the list.');
+        }
+
+        // Search by airport, or country-wide when only a country is chosen.
+        // No error on the untouched form (initial page visit).
+        if ($airportRaw === '' && $countryRaw === '' && $request->hasAny(['airport', 'country', 'date'])) {
+            $formError = trim($formError.' Enter an airport code or choose a country.');
+        }
+
         if ($dateRaw !== '') {
             $date = $this->parseDate($dateRaw);
             if ($date === null) {
@@ -29,17 +43,20 @@ class LiveSearchController extends Controller
             }
         }
 
-        if ($formError === null && $airportRaw !== '') {
+        if ($formError === null && ($airportRaw !== '' || $countryRaw !== '')) {
             $result = $liveSearch->search(
                 strtoupper($airportRaw),
                 $date,
-                $request->boolean('refresh')
+                $request->boolean('refresh'),
+                $countryRaw !== '' ? $countryRaw : null
             );
         }
 
         return view('pages.search.live', [
             'result' => $result,
             'airportInput' => $airportRaw,
+            'countryInput' => $countryRaw,
+            'countries' => Country::orderBy('name')->get(['code', 'name']),
             'dateDisplay' => $date ? Carbon::parse($date)->format('d/m/Y') : $dateRaw,
             'formError' => $formError,
         ]);
@@ -51,7 +68,8 @@ class LiveSearchController extends Controller
     public function saveEoc(Request $request)
     {
         $validated = $request->validate([
-            'airport_code' => 'required|string|size:3|alpha',
+            'airport_code' => 'nullable|string|size:3|alpha',
+            'country_code' => 'nullable|string|size:2|alpha',
             'title' => 'required|string|max:500',
             'url' => 'required|url|max:1000',
             'source' => 'nullable|string|max:255',
@@ -60,14 +78,19 @@ class LiveSearchController extends Controller
             'snippet' => 'nullable|string|max:1000',
         ]);
 
-        $code = strtoupper($validated['airport_code']);
+        $code = strtoupper((string) ($validated['airport_code'] ?? ''));
+        $countryCode = strtoupper((string) ($validated['country_code'] ?? ''));
+        $backToSearch = array_filter(['airport' => $code !== '' ? $code : null, 'country' => $countryCode !== '' ? $countryCode : null, 'date' => $validated['date'] ?? null]);
 
         if (EocEvent::where('source_url', $validated['url'])->exists()) {
-            return redirect()->route('search.live', ['airport' => $code, 'date' => $validated['date'] ?? null])
+            return redirect()->route('search.live', $backToSearch)
                 ->with('success', 'This source is already in the EoC database.');
         }
 
-        $airport = Airport::where('iata_code', $code)->first();
+        $airport = $code !== '' ? Airport::where('iata_code', $code)->first() : null;
+        $country = $countryCode !== ''
+            ? Country::where('code', $countryCode)->first()
+            : ($airport?->country);
         $text = $validated['title'].' '.($validated['snippet'] ?? '');
         $grade = match ($validated['tier_label'] ?? '') {
             'Official' => 'official_record',
@@ -81,8 +104,8 @@ class LiveSearchController extends Controller
             'start_date' => $validated['date'] ?? now()->toDateString(),
             'end_date' => $validated['date'] ?? null,
             'airport_id' => $airport?->id,
-            'country_id' => $airport?->country_id,
-            'scope' => $airport ? 'airport' : 'global',
+            'country_id' => $country?->id ?? $airport?->country_id,
+            'scope' => $airport ? 'airport' : ($country ? 'country' : 'global'),
             'source_url' => $validated['url'],
             'source_name' => $validated['source'] ?? null,
             'grade' => $grade,
@@ -100,7 +123,7 @@ class LiveSearchController extends Controller
 
         $dateParam = ! empty($validated['date']) ? Carbon::parse($validated['date'])->format('d/m/Y') : null;
 
-        return redirect()->route('search.live', ['airport' => $code, 'date' => $dateParam])
+        return redirect()->route('search.live', array_filter(['airport' => $code !== '' ? $code : null, 'country' => $countryCode !== '' ? $countryCode : null, 'date' => $dateParam]))
             ->with('success', 'Event added to the EoC database.');
     }
 
