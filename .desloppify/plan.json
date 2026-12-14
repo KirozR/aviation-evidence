@@ -1,7 +1,7 @@
 {
   "version": 8,
   "created": "2026-12-14T02:21:21+00:00",
-  "updated": "2026-12-14T02:23:49+00:00",
+  "updated": "2026-12-14T02:24:29+00:00",
   "queue_order": [],
   "deferred": [],
   "skipped": {},
@@ -792,6 +792,45 @@
         "status": "fixed",
         "attestation": "I have actually Extracted ParsesFlexDates trait; removed identical copies from EocEventController, EocExportController and LiveSearchController (parseDate renamed to parseFlexDate) and I am not gaming the score."
       }
+    },
+    {
+      "timestamp": "2026-12-14T02:23:55+00:00",
+      "action": "commit_record",
+      "issue_ids": [
+        "dupes::app/Http/Controllers/EocEventController.php::parseFlexDate::app/Http/Controllers/EocExportController.php::parseFlexDate"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": null,
+      "detail": {
+        "sha": "91dcd5d20d5d",
+        "branch": "desloppify/code-health"
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:24:29+00:00",
+      "action": "done",
+      "issue_ids": [
+        "dupes::database/seeders/AirlineSubmissionProfilesSeeder.php::rows::database/seeders/ReferenceDataSeeder.php::rows"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Extracted shared ReadsCsvRows seeder trait; removed duplicate rows() from AirlineSubmissionProfilesSeeder and ReferenceDataSeeder",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-14T02:24:29+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "dupes::database/seeders/AirlineSubmissionProfilesSeeder.php::rows::database/seeders/ReferenceDataSeeder.php::rows"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Extracted shared ReadsCsvRows seeder trait; removed duplicate rows() from AirlineSubmissionProfilesSeeder and ReferenceDataSeeder",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Extracted shared ReadsCsvRows seeder trait; removed duplicate rows() from AirlineSubmissionProfilesSeeder and ReferenceDataSeeder and I am not gaming the score."
+      }
     }
   ],
   "epic_triage_meta": {},
@@ -824,10 +863,20 @@
       "recorded_at": "2026-12-14T02:22:44+00:00",
       "note": null,
       "cluster_name": null
+    },
+    {
+      "sha": "91dcd5d20d5d",
+      "branch": "desloppify/code-health",
+      "issue_ids": [
+        "dupes::app/Http/Controllers/EocEventController.php::parseFlexDate::app/Http/Controllers/EocExportController.php::parseFlexDate"
+      ],
+      "recorded_at": "2026-12-14T02:23:55+00:00",
+      "note": null,
+      "cluster_name": null
     }
   ],
   "uncommitted_issues": [
-    "dupes::app/Http/Controllers/EocEventController.php::parseFlexDate::app/Http/Controllers/EocExportController.php::parseFlexDate"
+    "dupes::database/seeders/AirlineSubmissionProfilesSeeder.php::rows::database/seeders/ReferenceDataSeeder.php::rows"
   ],
   "commit_tracking_branch": null,
   "scan_count_at_plan_start": 1

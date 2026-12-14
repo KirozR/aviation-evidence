@@ -1,26 +1,26 @@
 {
   "command": "resolve",
   "patterns": [
-    "dupes::app/Http/Controllers/EocEventController.php::parseFlexDate::app/Http/Controllers/EocExportController.php::parseFlexDate"
+    "dupes::database/seeders/AirlineSubmissionProfilesSeeder.php::rows::database/seeders/ReferenceDataSeeder.php::rows"
   ],
   "status": "fixed",
   "resolved": [
-    "dupes::app/Http/Controllers/EocEventController.php::parseFlexDate::app/Http/Controllers/EocExportController.php::parseFlexDate"
+    "dupes::database/seeders/AirlineSubmissionProfilesSeeder.php::rows::database/seeders/ReferenceDataSeeder.php::rows"
   ],
   "count": 1,
   "next_command": "desloppify next",
-  "overall_score": 19.9,
-  "objective_score": 79.8,
-  "strict_score": 19.9,
+  "overall_score": 20.0,
+  "objective_score": 79.9,
+  "strict_score": 20.0,
   "verified_strict_score": 79.7,
   "prev_overall_score": 19.9,
-  "prev_objective_score": 79.7,
+  "prev_objective_score": 79.8,
   "prev_strict_score": 19.9,
   "prev_verified_strict_score": 79.7,
-  "attestation": "I have actually Extracted ParsesFlexDates trait; removed identical copies from EocEventController, EocExportController and LiveSearchController (parseDate renamed to parseFlexDate) and I am not gaming the score.",
+  "attestation": "I have actually Extracted shared ReadsCsvRows seeder trait; removed duplicate rows() from AirlineSubmissionProfilesSeeder and ReferenceDataSeeder and I am not gaming the score.",
   "narrative": {
     "phase": "first_scan",
-    "headline": "First scan complete. 75 open issues across 3 dimensions.",
+    "headline": "First scan complete. 74 open issues across 3 dimensions.",
     "dimensions": {
       "lowest_dimensions": [
         {
@@ -76,24 +76,13 @@
       },
       {
         "type": "refactor",
-        "detector": "dupes",
-        "count": 1,
-        "description": "1 dupes work items \u2014 extract shared utility or consolidate duplicates",
-        "command": "desloppify show dupes --status open",
-        "impact": 0.0,
-        "dimension": "Duplication",
-        "priority": 3,
-        "lane": "refactor_1"
-      },
-      {
-        "type": "refactor",
         "detector": "test_coverage",
         "count": 38,
         "description": "38 test_coverage work items \u2014 review test coverage gaps \u2014 focus on critical modules with many importers first; defer test writing until code quality issues are resolved",
         "command": "desloppify show test_coverage --status open",
         "impact": 0.0,
         "dimension": "Test health",
-        "priority": 4,
+        "priority": 3,
         "lane": "test_coverage"
       },
       {
@@ -104,7 +93,7 @@
         "command": "desloppify show signature --status open",
         "impact": 0.0,
         "dimension": "Unknown",
-        "priority": 5,
+        "priority": 4,
         "lane": "refactor_1"
       },
       {
@@ -115,14 +104,14 @@
         "command": "desloppify show boilerplate_duplication --status open",
         "impact": 0.0,
         "dimension": "Duplication",
-        "priority": 6,
+        "priority": 5,
         "lane": "refactor_1"
       }
     ],
     "strategy": {
       "fixer_leverage": {
         "auto_fixable_count": 0,
-        "total_count": 75,
+        "total_count": 74,
         "coverage": 0.0,
         "impact_ratio": 0.0,
         "recommendation": "none"
@@ -148,9 +137,8 @@
         },
         "refactor_1": {
           "actions": [
-            3,
-            5,
-            6
+            4,
+            5
           ],
           "file_count": 11,
           "total_impact": 0.0,
@@ -159,7 +147,7 @@
         },
         "test_coverage": {
           "actions": [
-            4
+            3
           ],
           "file_count": 38,
           "total_impact": 0.0,
@@ -209,8 +197,8 @@
     "risk_flags": [],
     "strict_target": {
       "target": 85.0,
-      "current": 19.9,
-      "gap": 65.1,
+      "current": 20.0,
+      "gap": 65.0,
       "state": "below",
       "warning": null
     },

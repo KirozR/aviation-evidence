@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Airline;
 use App\Models\AirlineSubmissionProfile;
+use Database\Seeders\Concerns\ReadsCsvRows;
 use Illuminate\Database\Seeder;
 
 /**
@@ -16,6 +17,8 @@ use Illuminate\Database\Seeder;
  */
 class AirlineSubmissionProfilesSeeder extends Seeder
 {
+    use ReadsCsvRows;
+
     public function run(): void
     {
         $path = database_path('seeders/data/airline_submission_profiles.csv');
@@ -76,21 +79,5 @@ class AirlineSubmissionProfilesSeeder extends Seeder
         $normalized = preg_replace('/[^a-z0-9]+/', ' ', mb_strtolower(trim($name))) ?? '';
 
         return trim(preg_replace('/\s+/', ' ', $normalized) ?? '');
-    }
-
-    /**
-     * @return iterable<array<string, string>>
-     */
-    private function rows(string $path): iterable
-    {
-        $handle = fopen($path, 'r');
-        $header = fgetcsv($handle, 0, ',', '"', '\\');
-        while (($values = fgetcsv($handle, 0, ',', '"', '\\')) !== false) {
-            if (count($values) !== count($header)) {
-                continue;
-            }
-            yield array_combine($header, array_map(static fn ($v) => trim((string) $v), $values));
-        }
-        fclose($handle);
     }
 }

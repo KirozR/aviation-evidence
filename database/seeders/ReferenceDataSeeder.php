@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Airline;
 use App\Models\Airport;
 use App\Models\Country;
+use Database\Seeders\Concerns\ReadsCsvRows;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -16,6 +17,8 @@ use Illuminate\Support\Facades\DB;
  */
 class ReferenceDataSeeder extends Seeder
 {
+    use ReadsCsvRows;
+
     public function run(): void
     {
         $dataDir = database_path('seeders/data');
@@ -68,21 +71,5 @@ class ReferenceDataSeeder extends Seeder
         if ($this->command) {
             $this->command->info('Reference data seeded: '.Country::count().' countries, '.Airport::count().' airports, '.Airline::count().' airlines.');
         }
-    }
-
-    /**
-     * @return iterable<array<string, string>>
-     */
-    private function rows(string $path): iterable
-    {
-        $handle = fopen($path, 'r');
-        $header = fgetcsv($handle, 0, ',', '"', '\\');
-        while (($values = fgetcsv($handle, 0, ',', '"', '\\')) !== false) {
-            if (count($values) !== count($header)) {
-                continue;
-            }
-            yield array_combine($header, array_map(static fn ($v) => trim((string) $v), $values));
-        }
-        fclose($handle);
     }
 }
