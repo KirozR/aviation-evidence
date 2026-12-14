@@ -68,7 +68,10 @@ class EocEventsPageTest extends TestCase
             file_get_contents(database_path('seeders/data/eoc_events_user.csv'))
         );
         $this->assertGreaterThanOrEqual(6, $result['imported']);
-        $this->assertEquals(6, EocEvent::whereHas('airport', fn ($q) => $q->where('iata_code', 'IAD'))->count());
+        $iadEvents = EocEvent::whereHas('airport', fn ($q) => $q->where('iata_code', 'IAD'))->get();
+        $this->assertEquals(6, $iadEvents->count());
+        // Workbook events are verified by team decision.
+        $this->assertTrue($iadEvents->every(fn ($e) => $e->is_verified));
 
         $user = User::create([
             'name' => 'Tester',

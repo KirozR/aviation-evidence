@@ -7,7 +7,7 @@
     @if(session('import_result'))
         @php $r = session('import_result'); @endphp
         <div class="bg-green-50 border border-green-200 rounded-md p-4 mb-6">
-            <p class="text-green-800">Imported: {{ $r['imported'] }} | Skipped (already exists): {{ $r['skipped'] }} | Errors: {{ count($r['errors']) }}</p>
+            <p class="text-green-800">Imported: {{ $r['imported'] }} | Updated (link/verification): {{ $r['updated'] ?? 0 }} | Skipped (already exists): {{ $r['skipped'] }} | Errors: {{ count($r['errors']) }}</p>
             @if(!empty($r['errors']))
                 <ul class="mt-2 text-sm text-red-600">
                     @foreach($r['errors'] as $e)

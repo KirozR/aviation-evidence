@@ -23,6 +23,7 @@ class EocImportController extends Controller
 
         \App\Models\AuditLog::record('import_eoc_events', 'EocEvent', null, [
             'imported' => $result['imported'],
+            'updated' => $result['updated'] ?? 0,
             'skipped' => $result['skipped'],
             'errors' => count($result['errors']),
         ]);

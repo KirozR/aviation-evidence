@@ -40,4 +40,37 @@ class EocImportTest extends TestCase
         // The importer learns trusted publishers from verified rows.
         $this->assertDatabaseHas('trusted_domains', ['domain' => 'example.com', 'tier' => 'Reputable']);
     }
+
+    public function test_reimport_upgrades_existing_event_with_link_and_verification(): void
+    {
+        $country = Country::create(['name' => 'United Kingdom', 'code' => 'GB']);
+        $lhr = Airport::create(['iata_code' => 'LHR', 'name' => 'London Heathrow Airport', 'country_id' => $country->id]);
+
+        $header = "event_type,description,start_date,end_date,airport_code,airline_code,country_code,scope,source_url,source_name,grade,is_verified\n";
+
+        // First import: unverified lead without a link.
+        $lead = $header."weather,Storm at Heathrow,2026-05-14,,LHR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0\n";
+        $first = (new EocCsvImportService())->import($lead);
+        $this->assertSame(1, $first['imported']);
+
+        // Reimport of the same event now carrying its source link enriches
+        // the existing row instead of duplicating or dropping it.
+        $linked = $header."weather,Storm at Heathrow,2026-05-14,,LHR,,,airport,https://www.reuters.com/world/storm,Reuters,reputable_reporting,1\n";
+        $second = (new EocCsvImportService())->import($linked);
+
+        $this->assertSame(0, $second['imported']);
+        $this->assertSame(1, $second['updated']);
+        $this->assertDatabaseCount('eoc_events', 1);
+
+        $event = EocEvent::firstOrFail();
+        $this->assertTrue($event->is_verified);
+        $this->assertSame('reputable_reporting', $event->grade);
+        $this->assertSame('https://www.reuters.com/world/storm', $event->source_url);
+        $this->assertDatabaseHas('trusted_domains', ['domain' => 'reuters.com', 'tier' => 'Reputable']);
+
+        // A third identical import is a plain skip (nothing left to change).
+        $third = (new EocCsvImportService())->import($linked);
+        $this->assertSame(1, $third['skipped']);
+        $this->assertSame(0, $third['updated']);
+    }
 }

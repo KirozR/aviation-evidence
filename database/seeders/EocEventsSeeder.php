@@ -124,7 +124,7 @@ class EocEventsSeeder extends Seeder
         if (file_exists($userCsv)) {
             $result = (new \App\Services\EoC\EocCsvImportService())->import(file_get_contents($userCsv));
             if ($this->command) {
-                $this->command->info("User EoC CSV: {$result['imported']} imported, {$result['skipped']} skipped, ".count($result['errors']).' errors.');
+                $this->command->info("User EoC CSV: {$result['imported']} imported, ".($result['updated'] ?? 0)." updated, {$result['skipped']} skipped, ".count($result['errors']).' errors.');
             }
         }
 

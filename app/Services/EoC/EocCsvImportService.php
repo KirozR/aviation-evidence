@@ -24,17 +24,18 @@ use App\Models\TrustedDomain;
 class EocCsvImportService
 {
     /**
-     * @return array{imported: int, skipped: int, errors: list<string>}
+     * @return array{imported: int, updated: int, skipped: int, errors: list<string>}
      */
     public function import(string $csvContent): array
     {
         $lines = array_values(array_filter(array_map('rtrim', explode("\n", str_replace("\r\n", "\n", trim($csvContent))))));
         if (count($lines) < 2) {
-            return ['imported' => 0, 'skipped' => 0, 'errors' => ['CSV must have a header row and at least one data row.']];
+            return ['imported' => 0, 'updated' => 0, 'skipped' => 0, 'errors' => ['CSV must have a header row and at least one data row.']];
         }
 
         $header = array_map(fn ($h) => strtolower(trim($h)), str_getcsv(array_shift($lines)));
         $imported = 0;
+        $updated = 0;
         $skipped = 0;
         $errors = [];
 
@@ -94,20 +95,6 @@ class EocCsvImportService
 
             $sourceUrl = $data['source_url'] ?? '';
 
-            $exists = EocEvent::where('event_type', $eventType)
-                ->whereDate('start_date', $startDate)
-                ->when($airport, fn ($q) => $q->where('airport_id', $airport->id), fn ($q) => $q->whereNull('airport_id'))
-                ->when($airline, fn ($q) => $q->where('airline_id', $airline->id), fn ($q) => $q->whereNull('airline_id'))
-                ->when($country, fn ($q) => $q->where('country_id', $country->id), fn ($q) => $q->whereNull('country_id'))
-                ->when($sourceUrl !== '', fn ($q) => $q->where('source_url', $sourceUrl), fn ($q) => $q->whereNull('source_url'))
-                ->exists();
-
-            if ($exists) {
-                $skipped++;
-
-                continue;
-            }
-
             $scope = $data['scope'] ?? '';
             if (! in_array($scope, ['airport', 'country', 'airline', 'global'], true)) {
                 $scope = $airport ? 'airport' : ($airline ? 'airline' : ($country ? 'country' : 'global'));
@@ -116,6 +103,47 @@ class EocCsvImportService
             $grade = $data['grade'] ?? '';
             if (! in_array($grade, ['official_record', 'reputable_reporting', 'unverified_lead'], true)) {
                 $grade = $sourceUrl !== '' ? 'reputable_reporting' : 'unverified_lead';
+            }
+
+            $isVerified = in_array(strtolower($data['is_verified'] ?? ''), ['1', 'true', 'yes', 'y'], true);
+
+            // Dedupe on the event itself (not the source URL): a repeat row
+            // enriches the existing event with any newly supplied link,
+            // grade upgrade or verification instead of being dropped.
+            $existing = EocEvent::where('event_type', $eventType)
+                ->whereDate('start_date', $startDate)
+                ->when($airport, fn ($q) => $q->where('airport_id', $airport->id), fn ($q) => $q->whereNull('airport_id'))
+                ->when($airline, fn ($q) => $q->where('airline_id', $airline->id), fn ($q) => $q->whereNull('airline_id'))
+                ->when($country, fn ($q) => $q->where('country_id', $country->id), fn ($q) => $q->whereNull('country_id'))
+                ->first();
+
+            if ($existing) {
+                $updates = [];
+                if ($sourceUrl !== '' && $existing->source_url !== $sourceUrl) {
+                    $updates['source_url'] = $sourceUrl;
+                }
+                if (($data['source_name'] ?? '') !== '' && $existing->source_url === null && isset($updates['source_url'])) {
+                    $updates['source_name'] = $data['source_name'];
+                } elseif (($data['source_name'] ?? '') !== '' && empty($existing->source_name) && $sourceUrl !== '') {
+                    $updates['source_name'] = $data['source_name'];
+                }
+                $gradeRank = ['unverified_lead' => 0, 'reputable_reporting' => 1, 'official_record' => 2];
+                if (($gradeRank[$grade] ?? 0) > ($gradeRank[$existing->grade] ?? 0)) {
+                    $updates['grade'] = $grade;
+                }
+                if ($isVerified && ! $existing->is_verified) {
+                    $updates['is_verified'] = true;
+                }
+
+                if ($updates !== []) {
+                    $existing->update($updates);
+                    $updated++;
+                    $this->learnDomain($sourceUrl, $grade);
+                } else {
+                    $skipped++;
+                }
+
+                continue;
             }
 
             EocEvent::create([
@@ -130,23 +158,31 @@ class EocCsvImportService
                 'source_url' => $sourceUrl !== '' ? $sourceUrl : null,
                 'source_name' => $data['source_name'] ?? null,
                 'grade' => $grade,
-                'is_verified' => in_array(strtolower($data['is_verified'] ?? ''), ['1', 'true', 'yes', 'y'], true),
+                'is_verified' => $isVerified,
             ]);
             $imported++;
-
-            // Learn: publishers behind verified imports become trusted
-            // sources for future Live Event Searches.
-            if ($sourceUrl !== '' && $grade !== 'unverified_lead') {
-                $host = parse_url($sourceUrl, PHP_URL_HOST) ?: '';
-                TrustedDomain::register(
-                    $host,
-                    $grade === 'official_record' ? 'Official' : 'Reputable',
-                    'EoC CSV import'
-                );
-            }
+            $this->learnDomain($sourceUrl, $grade);
         }
 
-        return ['imported' => $imported, 'skipped' => $skipped, 'errors' => $errors];
+        return ['imported' => $imported, 'updated' => $updated, 'skipped' => $skipped, 'errors' => $errors];
+    }
+
+    /**
+     * Learn: publishers behind verified imports become trusted sources
+     * for future Live Event Searches.
+     */
+    private function learnDomain(string $sourceUrl, string $grade): void
+    {
+        if ($sourceUrl === '' || $grade === 'unverified_lead') {
+            return;
+        }
+
+        $host = parse_url($sourceUrl, PHP_URL_HOST) ?: '';
+        TrustedDomain::register(
+            $host,
+            $grade === 'official_record' ? 'Official' : 'Reputable',
+            'EoC CSV import'
+        );
     }
 
     private function parseDate(string $value): ?string
