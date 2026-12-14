@@ -2,8 +2,11 @@ event_type,description,start_date,end_date,airport_code,airline_code,country_cod
 political_instability,Political instability,2014-03-01,2026-12-15,,,LY,country,,ReFly EoC DB (workbook import),unverified_lead,0
 atc,ATC,2020-05-29,2020-05-29,LTN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 political_instability,Political instability,2022-02-24,2026-12-15,,,UA,country,,ReFly EoC DB (workbook import),unverified_lead,0
+runway_clousre,Runway Clousre,2022-07-01,2022-07-01,LIS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 airport_ad_hoc_closure,airport ad-hoc closure,2022-07-18,2022-07-18,LTN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc,ATC,2022-07-29,2022-07-29,FRA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+strike,Strike,2022-08-26,2022-08-26,LIS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+strike,Strike,2022-08-26,2022-08-26,OPO,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 adverse_weather,Adverse weather,2023-01-30,2023-01-30,DFW,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 adverse_weather,Adverse weather,2023-01-31,2023-01-31,DFW,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 adverse_weather,Adverse weather,2023-02-01,2023-02-01,DFW,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -15,14 +18,19 @@ national_strike,National Strike,2023-03-07,2023-03-07,ORY,,,airport,,ReFly EoC D
 national_strike,National Strike,2023-03-08,2023-03-08,ORY,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 national_strike,National Strike,2023-03-09,2023-03-09,ORY,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 national_strike,National Strike,2023-03-10,2023-03-10,ORY,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2023-03-10,2023-03-10,,,FR,country,,ReFly EoC DB (workbook import),unverified_lead,0
 national_strike,National Strike,2023-03-11,2023-03-11,ORY,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc,ATC,2023-03-13,2023-03-13,BER,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,strike,2023-03-13,2023-03-13,BRE,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,strike,2023-03-13,2023-03-13,HAM,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc,ATC,2023-03-16,2023-03-16,SKG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+strike,Strike,2023-04-13,2023-04-13,BOD,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 political_instability,Political instability,2023-04-15,2026-12-15,,,SD,country,,ReFly EoC DB (workbook import),unverified_lead,0
 atc,ATC,2023-05-01,2023-05-01,BVA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2023-05-01,2023-05-01,LYS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2023-05-02,2023-05-02,LYS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 air_transport_sector_strike,Air Transport Sector Strike,2023-06-04,2023-06-04,,,IT,country,,ReFly EoC DB (workbook import),unverified_lead,0
+run_way_closure,Run Way Closure,2023-06-06,2023-06-06,SSA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,Strike,2023-06-20,2023-06-20,MXP,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 workers_strike,workers strike,2023-06-30,2023-06-30,GVA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 political_instability,Political instability,2023-06-30,2026-12-15,,,IQ,country,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -50,6 +58,7 @@ volcanic_ash_eruption_of_mount_etna,Volcanic Ash eruption of Mount Etna,2023-08-
 volcanic_ash_eruption_of_mount_etna,Volcanic Ash eruption of Mount Etna,2023-08-03,2023-08-03,CTA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 volcanic_ash_eruption_of_mount_etna,Volcanic Ash eruption of Mount Etna,2023-08-04,2023-08-04,CTA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 volcanic_ash_eruption_of_mount_etna,Volcanic Ash eruption of Mount Etna,2023-08-05,2023-08-05,CTA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms,thunderstorms,2023-08-12,2023-08-12,ATL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc,ATC,2023-08-28,2023-08-28,LTN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 labor_unions_plan_aviation_sector_strikes,Labor unions plan aviation sector strikes,2023-09-29,2023-09-29,,,IT,country,,ReFly EoC DB (workbook import),unverified_lead,0
 unionized_air_travel_workers_to_strike_across_italy,Unionized air travel workers to strike across Italy,2023-09-29,2023-09-29,,,IT,country,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -57,6 +66,7 @@ atc,ATC,2023-10-11,2023-10-11,LTN,,,airport,,ReFly EoC DB (workbook import),unve
 adverse_weather,Adverse weather,2023-11-28,2023-11-28,ARN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 adverse_weather,Adverse Weather,2023-12-01,2023-12-01,MUC,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 adverse_weather,Adverse weather,2024-01-15,2024-01-15,AMS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+snow_storm,Snow Storm,2024-01-17,2024-01-17,OSL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 adverse_weather,Adverse Weather,2024-01-19,2024-01-19,ZAZ,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 security_staff_strike,Security Staff Strike,2024-02-01,2024-02-01,FRA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 verdi_trade_union_strike,Verdi trade union strike,2024-02-01,2024-02-01,STR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -74,6 +84,7 @@ unionized_ground_staff_and_security_employees,Unionized ground staff and securit
 unionized_ground_staff_and_security_employees,Unionized ground staff and security employees,2024-03-14,2024-03-14,STR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,Strike,2024-04-09,2024-04-09,BLQ,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 4_hours_strike_10_30am_and_2_30pm,4 hours  strike - 10.30am and 2.30pm,2024-04-09,2024-04-09,,,IT,country,,ReFly EoC DB (workbook import),unverified_lead,0
+storm,Storm,2024-04-15,2024-04-15,AMS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 heavy_rainfall,Heavy Rainfall,2024-04-16,2024-04-16,DWC,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 heavy_rainfall,Heavy Rainfall,2024-04-16,2024-04-16,DXB,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 heavy_rainfall,Heavy Rainfall,2024-04-17,2024-04-17,DWC,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -88,6 +99,7 @@ atc,ATC,2024-04-25,2024-04-25,BVA,,,airport,,ReFly EoC DB (workbook import),unve
 strike,Strike,2024-04-25,2024-04-25,CDG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,Strike,2024-04-25,2024-04-25,ORY,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc,ATC,2024-05-15,2024-05-15,SAP,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+strike,Strike,2024-05-25,2024-05-25,ORY,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc,ATC,2024-05-26,2024-05-26,ORY,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 runway_light_outage,runway light outage,2024-06-02,2024-06-02,LIM,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc,ATC,2024-06-23,2024-06-23,MAN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -95,14 +107,19 @@ atc,ATC,2024-06-26,2024-06-26,DUS,,,airport,,ReFly EoC DB (workbook import),unve
 atc,ATC,2024-06-27,2024-06-27,BUD,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 adverse_weather,Adverse weather,2024-06-29,2024-06-29,JMK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc,ATC,2024-07-12,2024-07-12,ZRH,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+strike,Strike,2024-07-12,2024-07-12,,,FR,country,,ReFly EoC DB (workbook import),unverified_lead,0
 global_it_failure_microsoft,Global IT Failure (Microsoft),2024-07-19,2024-07-20,,,,global,,ReFly EoC DB (workbook import),unverified_lead,0
+bug_in_a_software_update,bug in a software update,2024-07-21,2024-07-21,ATL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+bug_in_a_software_update,bug in a software update,2024-07-22,2024-07-22,ATL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 a_cyber_attack_blocks_the_system,A cyber attack blocks the system,2024-07-22,2024-07-22,SPU,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+bug_in_a_software_update,bug in a software update,2024-07-23,2024-07-23,ATL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 sicily_s_mount_etna_erupts,Sicily's Mount Etna erupts,2024-07-23,2024-07-23,CTA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc,ATC,2024-07-25,2024-07-25,FRA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 safety_reasons,safety reasons,2024-07-26,2024-07-26,BSL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 malfunction_in_airport_s_it_system,malfunction in Airport's IT system,2024-08-01,2024-08-01,BEG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 political_instability,Political instability,2024-08-01,2026-12-15,,,IL,country,,ReFly EoC DB (workbook import),unverified_lead,0
 political_instability,Political instability,2024-08-05,2024-08-05,,,BD,country,,ReFly EoC DB (workbook import),unverified_lead,0
+escalator_fire,escalator fire,2024-08-06,2024-08-06,JFK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 political_instability,Political instability,2024-08-06,2024-08-06,,,BD,country,,ReFly EoC DB (workbook import),unverified_lead,0
 political_instability,Political instability,2024-08-07,2024-08-07,,,BD,country,,ReFly EoC DB (workbook import),unverified_lead,0
 political_instability,Political instability,2024-08-08,2024-08-08,,,BD,country,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -121,6 +138,7 @@ adverse_weather,Adverse weather,2024-08-19,2024-08-19,FNC,,,airport,,ReFly EoC D
 atc,ATC,2024-08-29,2024-08-29,FCO,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 transport_workers_union_strike,Transport Workers’ Union Strike,2024-08-31,2024-08-31,,,PT,country,,ReFly EoC DB (workbook import),unverified_lead,0
 transport_workers_union_strike,Transport Workers’ Union Strike,2024-09-01,2024-09-01,,,PT,country,,ReFly EoC DB (workbook import),unverified_lead,0
+atc,ATC,2024-09-08,2024-09-08,LGW,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 labour_strike,Labour Strike,2024-09-12,2024-09-12,CRL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 labour_strike,Labour Strike,2024-09-13,2024-09-13,CRL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,strike,2024-09-16,2024-09-16,BRU,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -132,6 +150,8 @@ baggage_handlers_strike,baggage handlers Strike,2024-09-24,2024-09-24,LIN,,,airp
 baggage_handlers_strike,baggage handlers Strike,2024-09-24,2024-09-24,MXP,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 baggage_handlers_strike,baggage handlers Strike,2024-09-24,2024-09-24,OLB,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 baggage_handlers_strike,baggage handlers Strike,2024-09-24,2024-09-24,VCE,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+hurricane_helene,Hurricane Helene,2024-09-26,2024-09-26,TPA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+strong_bura_gusts,strong bura  gusts,2024-09-29,2024-09-29,DBV,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 runway_incident,Runway incident,2024-10-01,2024-10-01,BGY,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 transport_workers_union_strike,Transport Workers’ Union Strike,2024-10-01,2024-10-01,,,PT,country,,ReFly EoC DB (workbook import),unverified_lead,0
 hurricane_milton,Hurricane Milton,2024-10-08,2024-10-08,DAB,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -205,6 +225,7 @@ mount_lewotobi_eruption,Mount Lewotobi Eruption,2024-11-16,2024-11-16,DPS,,,airp
 adverse_weather,Adverse weather,2024-11-19,2024-11-19,FRA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 heavy_snowfall_and_gusty_wind,heavy snowfall and gusty wind,2024-11-20,2024-11-20,HEL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc,ATC,2024-11-21,2024-11-21,CDG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+snow_and_ice_conditions,snow and ice conditions,2024-11-21,2024-11-21,CDG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 adverse_weather,Adverse weather,2024-11-21,2024-11-21,NTE,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 adverse_weather,Adverse weather,2024-11-21,2024-11-21,ORY,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc,ATC,2024-11-22,2024-11-22,CDG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -233,6 +254,7 @@ strike_18_00,Strike (18:00),2024-12-05,2024-12-05,ORY,,,airport,,ReFly EoC DB (w
 atc_strike,ATC strike,2024-12-05,2024-12-05,TLS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,Strike,2024-12-05,2024-12-05,TLS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc,ATC,2024-12-06,2024-12-06,AMS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storm_darragh,Storm Darragh,2024-12-06,2024-12-06,AMS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 adverse_weather,Adverse weather,2024-12-07,2024-12-07,BRS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 adverse_weather,Adverse weather,2024-12-07,2024-12-07,LGW,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 adverse_weather,Adverse weather,2024-12-07,2024-12-07,LPL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -293,6 +315,7 @@ adverse_weather,Adverse weather,2025-01-05,2025-01-05,LPL,,,airport,,ReFly EoC D
 adverse_weather,Adverse weather,2025-01-05,2025-01-05,LTN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 adverse_weather,Adverse weather,2025-01-05,2025-01-05,MAN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 adverse_weather,Adverse weather,2025-01-05,2025-01-05,OSL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+weather_conditions,Weather Conditions,2025-01-05,2025-01-05,PRG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 adverse_weather,Adverse weather,2025-01-06,2025-01-06,LBA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 adverse_weather,Adverse weather,2025-01-06,2025-01-06,LPL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 adverse_weather,Adverse weather,2025-01-06,2025-01-06,MAN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -303,8 +326,10 @@ adverse_weather,Adverse weather,2025-01-07,2025-01-07,MAN,,,airport,,ReFly EoC D
 adverse_weather,Adverse weather,2025-01-07,2025-01-07,OSL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 adverse_weather,Adverse Weather,2025-01-09,2025-01-09,DTM,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 adverse_weather,Adverse weather,2025-01-09,2025-01-09,MAN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+weather_disruptions,weather disruptions,2025-01-10,2025-01-10,ATL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 adverse_weather,Adverse weather,2025-01-10,2025-01-10,BNA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc,ATC,2025-01-10,2025-01-10,MXP,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+strike,Strike,2025-01-10,2025-01-10,MXP,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 system_outage,System outage,2025-01-10,2025-01-10,WAW,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 adverse_weather,Adverse weather,2025-01-11,2025-01-11,BNA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 adverse_weather,Adverse weather,2025-01-11,2025-01-11,EIN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -318,6 +343,7 @@ adverse_weather,Adverse weather,2025-01-17,2025-01-17,DTM,,,airport,,ReFly EoC D
 adverse_weather_flights_after_2_pm,Adverse weather flights after 2 PM,2025-01-20,2025-01-20,IAH,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 adverse_weather,Adverse weather,2025-01-20,2025-01-20,KRK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 adverse_weather,Adverse weather,2025-01-21,2025-01-21,IAH,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+winter_storm,Winter Storm,2025-01-22,2025-01-22,ATL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 adverse_weather,Adverse weather,2025-01-22,2025-01-22,IAH,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 adverse_weather,Adverse weather,2025-01-24,2025-01-24,ABZ,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc,ATC,2025-01-24,2025-01-24,DUB,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -344,6 +370,7 @@ strike,Strike,2025-02-24,2025-02-24,DUS,,,airport,,ReFly EoC DB (workbook import
 atc,ATC,2025-02-26,2025-02-26,RUN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,Strike,2025-02-27,2025-02-27,MUC,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc,ATC,2025-02-27,2025-02-27,RUN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+tropical_storm_garance,Tropical Storm Garance,2025-02-28,2025-02-28,MRU,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,Strike,2025-02-28,2025-02-28,MUC,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc,ATC,2025-02-28,2025-02-28,RUN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,Strike,2025-02-28,2025-02-28,,,GR,country,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -354,6 +381,7 @@ adverse_weather,Adverse weather,2025-03-04,2025-03-04,DFW,,,airport,,ReFly EoC D
 atc,ATC,2025-03-09,2025-03-09,HAM,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,Strike,2025-03-10,2025-03-10,FRA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc_strike,ATC Strike,2025-03-10,2025-03-10,,,DE,country,,ReFly EoC DB (workbook import),unverified_lead,0
+power_outage,Power Outage,2025-03-20,2025-03-20,LHR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 airport_shutdown,Airport Shutdown,2025-03-21,2025-03-21,LHR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,Strike,2025-03-24,2025-03-24,MXP,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc,ATC,2025-03-31,2025-03-31,BRU,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -381,6 +409,7 @@ atc,ATC,2025-04-29,2025-04-29,CRL,,,airport,,ReFly EoC DB (workbook import),unve
 power_outage,power outage,2025-04-29,2025-04-29,LIS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 adverse_weather,Adverse weather,2025-04-30,2025-04-30,DFW,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,Strike,2025-05-06,2025-05-06,TLS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+it_hardware_failure_and_network_outage,IT hardware failure and network outage,2025-05-11,2025-05-11,STN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,Strike,2025-05-16,2025-05-16,HEL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,Strike,2025-05-18,2025-05-18,ORY,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,strike,2025-05-19,2025-05-19,ORY,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -398,6 +427,7 @@ political_instability,Political instability,2025-06-18,2025-06-18,,,JO,country,,
 strike,Strike,2025-06-19,2025-06-19,HEL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad weather,2025-06-19,2025-06-19,JFK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 political_instability,Political instability,2025-06-19,2025-06-19,,,JO,country,,ReFly EoC DB (workbook import),unverified_lead,0
+airport_strike,Airport Strike,2025-06-20,2025-06-20,,,IT,country,,ReFly EoC DB (workbook import),unverified_lead,0
 political_instability,Political instability,2025-06-20,2025-06-20,,,JO,country,,ReFly EoC DB (workbook import),unverified_lead,0
 political_instability,Political instability,2025-06-21,2025-06-21,,,JO,country,,ReFly EoC DB (workbook import),unverified_lead,0
 political_instability,Political instability,2025-06-22,2025-06-22,,,JO,country,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -419,38 +449,63 @@ political_instability,Political instability,2025-06-25,2025-06-25,,,JO,country,,
 political_instability,Political instability,2025-06-25,2025-06-25,,,QA,country,,ReFly EoC DB (workbook import),unverified_lead,0
 radar_failure,Radar Failure,2025-06-28,2025-06-28,BGY,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 radar_failure,Radar Failure,2025-06-28,2025-06-28,LIN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+radar_failure,Radar Failure,2025-06-28,2025-06-28,MXP,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+strike,Strike,2025-07-02,2025-07-02,NCE,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+strike_by_french_air_traffic_controllers,Strike by French Air Traffic Controllers,2025-07-02,2025-07-02,,,FR,country,,ReFly EoC DB (workbook import),unverified_lead,0
 atc_strike_in_france_affected_airport_s_operations_proceed_if_the_client_didn_t_mention_strike_force_majeure_problems_at_the_airport_influence_by_other_flights,ATC strike in France affected airport's operations proceed if the client didn't mention (strike/Force majeure /Problems at the airport/Influence by other flights),2025-07-03,2025-07-03,FAO,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc_strike_in_france_affected_airport_s_operations_proceed_if_the_client_didn_t_mention_strike_force_majeure_problems_at_the_airport_influence_by_other_flights,ATC strike in France affected airport's operations proceed if the client didn't mention (strike/Force majeure /Problems at the airport/Influence by other flights),2025-07-03,2025-07-03,FNC,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc,ATC,2025-07-03,2025-07-03,IBZ,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc_strike_in_france_affected_airport_s_operations_proceed_if_the_client_didn_t_mention_strike_force_majeure_problems_at_the_airport_influence_by_other_flights,ATC strike in France affected airport's operations proceed if the client didn't mention (strike/Force majeure /Problems at the airport/Influence by other flights),2025-07-03,2025-07-03,LIS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,Strike,2025-07-03,2025-07-03,MAD,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+strike,Strike,2025-07-03,2025-07-03,NCE,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc_strike_in_france_affected_airport_s_operations_proceed_if_the_client_didn_t_mention_strike_force_majeure_problems_at_the_airport_influence_by_other_flights,ATC strike in France affected airport's operations proceed if the client didn't mention (strike/Force majeure /Problems at the airport/Influence by other flights),2025-07-03,2025-07-03,OPO,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc_strike_in_france_affected_airport_s_operations_proceed_if_the_client_didn_t_mention_strike_force_majeure_problems_at_the_airport_influence_by_other_flights,ATC strike in France affected airport's operations proceed if the client didn't mention (strike/Force majeure /Problems at the airport/Influence by other flights),2025-07-03,2025-07-03,RAK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc_strike_in_france_affected_airport_s_operations_proceed_if_the_client_didn_t_mention_strike_force_majeure_problems_at_the_airport_influence_by_other_flights,ATC strike in France affected airport's operations proceed if the client didn't mention (strike/Force majeure /Problems at the airport/Influence by other flights),2025-07-03,2025-07-03,,,ES,country,,ReFly EoC DB (workbook import),unverified_lead,0
+french_air_traffic_controllers_strike,French air traffic controllers' strike,2025-07-03,2025-07-03,,,FR,country,,ReFly EoC DB (workbook import),unverified_lead,0
 strike_only_proceed_if_client_mentioned_technical_problems,"Strike (only proceed if client mentioned ""technical problems"")",2025-07-03,2025-07-03,,,FR,country,,ReFly EoC DB (workbook import),unverified_lead,0
+french_air_traffic_controllers_strike,French air traffic controllers' strike,2025-07-04,2025-07-04,CDG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc_strike_in_france_affected_airport_s_operations_proceed_if_the_client_didn_t_mention_strike_force_majeure_problems_at_the_airport_influence_by_other_flights,ATC strike in France affected airport's operations proceed if the client didn't mention (strike/Force majeure /Problems at the airport/Influence by other flights),2025-07-04,2025-07-04,FAO,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc_strike_in_france_affected_airport_s_operations_proceed_if_the_client_didn_t_mention_strike_force_majeure_problems_at_the_airport_influence_by_other_flights,ATC strike in France affected airport's operations proceed if the client didn't mention (strike/Force majeure /Problems at the airport/Influence by other flights),2025-07-04,2025-07-04,FNC,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc_strike_in_france_affected_airport_s_operations_proceed_if_the_client_didn_t_mention_strike_force_majeure_problems_at_the_airport_influence_by_other_flights,ATC strike in France affected airport's operations proceed if the client didn't mention (strike/Force majeure /Problems at the airport/Influence by other flights),2025-07-04,2025-07-04,LIS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc_strike_in_france_affected_airport_s_operations_proceed_if_the_client_didn_t_mention_strike_force_majeure_problems_at_the_airport_influence_by_other_flights,ATC strike in France affected airport's operations proceed if the client didn't mention (strike/Force majeure /Problems at the airport/Influence by other flights),2025-07-04,2025-07-04,OPO,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc_strike_in_france_affected_airport_s_operations_proceed_if_the_client_didn_t_mention_strike_force_majeure_problems_at_the_airport_influence_by_other_flights,ATC strike in France affected airport's operations proceed if the client didn't mention (strike/Force majeure /Problems at the airport/Influence by other flights),2025-07-04,2025-07-04,RAK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc_strike_in_france_affected_airport_s_operations_proceed_if_the_client_didn_t_mention_strike_force_majeure_problems_at_the_airport_influence_by_other_flights,ATC strike in France affected airport's operations proceed if the client didn't mention (strike/Force majeure /Problems at the airport/Influence by other flights),2025-07-04,2025-07-04,,,ES,country,,ReFly EoC DB (workbook import),unverified_lead,0
+french_air_traffic_controllers_strike,French air traffic controllers' strike,2025-07-04,2025-07-04,,,FR,country,,ReFly EoC DB (workbook import),unverified_lead,0
 strike_only_proceed_if_client_mentioned_technical_problems_with_the_aircraft,"Strike (only proceed if client mentioned ""technical problems with the aircraft"")",2025-07-04,2025-07-04,,,FR,country,,ReFly EoC DB (workbook import),unverified_lead,0
 airport_shutdown_due_to_wildfires,Airport shutdown due to wildfires,2025-07-08,2025-07-08,MRS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+wildfire_that_broke_out_nearby,wildfire that broke out nearby,2025-07-08,2025-07-08,MRS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,Strike,2025-07-10,2025-07-10,LIN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,Strike,2025-07-10,2025-07-10,MXP,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,Strike,2025-07-10,2025-07-10,NAP,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,Strike,2025-07-10,2025-07-10,VCE,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 airport_closure_due_to_plane_crash,Airport closure due to plane crash,2025-07-13,2025-07-13,SEN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms,Thunderstorms,2025-07-14,2025-07-14,JFK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 airport_closure_due_to_plane_crash,Airport closure due to plane crash,2025-07-14,2025-07-14,SEN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 airport_closure_due_to_plane_crash,Airport closure due to plane crash,2025-07-15,2025-07-15,SEN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 airport_closure_due_to_plane_crash,Airport closure due to plane crash,2025-07-16,2025-07-16,SEN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_handling_strike,Ground Handling Strike,2025-07-25,2025-07-25,LIS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_handling_strike,Ground Handling Strike,2025-07-25,2025-07-25,OPO,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_handling_strike,Ground Handling Strike,2025-07-26,2025-07-26,LIS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_handling_strike,Ground Handling Strike,2025-07-26,2025-07-26,OPO,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_handling_strike,Ground Handling Strike,2025-07-27,2025-07-27,LIS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_handling_strike,Ground Handling Strike,2025-07-27,2025-07-27,OPO,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_handling_strike,Ground Handling Strike,2025-07-28,2025-07-28,LIS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_handling_strike,Ground Handling Strike,2025-07-28,2025-07-28,OPO,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+fire_outbreak_in_the_airport,Fire outbreak in the Airport.,2025-07-29,2025-07-29,CTA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 radar_failure,Radar Failure,2025-07-30,2025-07-30,LHR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+severe_thunderstorms,Severe thunderstorms,2025-07-31,2025-07-31,ATL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 airport_closure,Airport Closure,2025-08-01,2025-08-01,BGY,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc,ATC,2025-08-06,2025-08-06,BHX,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+strike,Strike,2025-08-08,2025-08-08,LIS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad weather,2025-08-16,2025-08-16,SXM,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms,thunderstorms,2025-08-18,2025-08-18,ORD,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunder_storms,Thunder Storms,2025-08-29,2025-08-29,ORY,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+strike,Strike,2025-09-06,2025-09-06,,,IT,country,,ReFly EoC DB (workbook import),unverified_lead,0
+storms,Storms,2025-09-09,2025-09-09,PMI,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike_proceed_if_the_client_didn_t_mention_strike_force_majeure_problems_at_the_airport_influence_by_other_flights,Strike (proceed if the client didn't mention (strike/Force majeure /Problems at the airport/Influence by other flights),2025-09-10,2025-09-10,,,FR,country,,ReFly EoC DB (workbook import),unverified_lead,0
 political_instability,Political instability,2025-09-10,2025-09-10,,,PL,country,,ReFly EoC DB (workbook import),unverified_lead,0
 airport_closure,Airport Closure,2025-09-14,2025-09-14,KRK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+france_atc_strike,France ATC Strike,2025-09-18,2025-09-18,BES,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 cyberattack,cyberattack,2025-09-20,2025-09-20,BER,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 cyberattack,cyberattack,2025-09-20,2025-09-20,BRU,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 security_issue,Security issue,2025-09-20,2025-09-20,DUB,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -458,22 +513,28 @@ cyberattack,cyberattack,2025-09-20,2025-09-20,LHR,,,airport,,ReFly EoC DB (workb
 bad_weather,Bad weather,2025-09-21,2025-09-21,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 cyberattack,cyberattack,2025-09-21,2025-09-21,BER,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 cyberattack,cyberattack,2025-09-21,2025-09-21,BRU,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+cyberattack,cyberattack,2025-09-21,2025-09-21,CRL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 cyberattack,cyberattack,2025-09-21,2025-09-21,LHR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad weather,2025-09-21,2025-09-21,PMI,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 cyberattack,cyberattack,2025-09-22,2025-09-22,BER,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 cyberattack,cyberattack,2025-09-22,2025-09-22,BRU,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+drone_activity,Drone Activity,2025-09-22,2025-09-22,CPH,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 cyberattack,cyberattack,2025-09-22,2025-09-22,LHR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+cyber_attack,Cyber attack,2025-09-23,2025-09-23,BRU,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2025-09-23,2025-09-23,CAN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2025-09-23,2025-09-23,HKG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2025-09-23,2025-09-23,MFM,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2025-09-23,2025-09-23,PKX,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2025-09-23,2025-09-23,SHA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2025-09-23,2025-09-23,SZX,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+strike,Strike,2025-09-24,2025-09-24,AMS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+severe_weather_conditions,Severe weather Conditions,2025-09-24,2025-09-24,BOS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2025-09-24,2025-09-24,CAN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2025-09-24,2025-09-24,HKG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2025-09-24,2025-09-24,MFM,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2025-09-24,2025-09-24,PKX,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2025-09-24,2025-09-24,SHA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+airport_fire,Airport fire,2025-09-24,2025-09-24,STN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2025-09-24,2025-09-24,SZX,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2025-09-25,2025-09-25,CAN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2025-09-25,2025-09-25,HKG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -488,11 +549,13 @@ bad_weather_proceed_if_client_didn_t_mention_bad_weather_problems_at_airport_for
 strike,Strike,2025-09-26,2025-09-26,LIN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather_proceed_if_client_didn_t_mention_bad_weather_problems_at_airport_force_majeure,"Bad Weather (proceed if client didn't mention: Bad weather, problems at airport, Force majeure)",2025-09-26,2025-09-26,MFM,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,Strike,2025-09-26,2025-09-26,MXP,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+unway_operations,unway operations,2025-09-26,2025-09-26,NCE,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather_proceed_if_client_didn_t_mention_bad_weather_problems_at_airport_force_majeure,"Bad Weather (proceed if client didn't mention: Bad weather, problems at airport, Force majeure)",2025-09-26,2025-09-26,PKX,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather_proceed_if_client_didn_t_mention_bad_weather_problems_at_airport_force_majeure,"Bad Weather (proceed if client didn't mention: Bad weather, problems at airport, Force majeure)",2025-09-26,2025-09-26,SHA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather_proceed_if_client_didn_t_mention_bad_weather_problems_at_airport_force_majeure,"Bad Weather (proceed if client didn't mention: Bad weather, problems at airport, Force majeure)",2025-09-26,2025-09-26,SZX,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,Strike,2025-09-26,2025-09-26,VCE,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 political_instability,Political instability,2025-09-26,2025-09-26,,,MG,country,,ReFly EoC DB (workbook import),unverified_lead,0
+thunder_storms_flood,Thunder Storms & Flood,2025-09-27,2025-09-27,PHX,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 political_instability,Political instability,2025-09-27,2025-09-27,,,MG,country,,ReFly EoC DB (workbook import),unverified_lead,0
 political_instability,Political instability,2025-09-28,2025-09-28,,,MG,country,,ReFly EoC DB (workbook import),unverified_lead,0
 political_instability,Political instability,2025-09-29,2025-09-29,,,MG,country,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -507,8 +570,10 @@ storm_amy,Storm Amy,2025-10-03,2025-10-03,KIR,,,airport,,ReFly EoC DB (workbook 
 storm_amy,Storm Amy,2025-10-03,2025-10-03,LDY,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,Strike,2025-10-03,2025-10-03,MXP,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,Strike,2025-10-03,2025-10-03,NAP,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+severe_weather_conditions,Severe weather Conditions,2025-10-03,2025-10-03,NTE,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 storm_amy,Storm Amy,2025-10-03,2025-10-03,ORK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 storm_amy,Storm Amy,2025-10-03,2025-10-03,SNN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+nationwide_air_transport_strikes,Nationwide air transport strikes,2025-10-03,2025-10-03,,,IT,country,,ReFly EoC DB (workbook import),unverified_lead,0
 storm_amy,Storm Amy,2025-10-04,2025-10-04,BFS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 storm_amy,Storm Amy,2025-10-04,2025-10-04,BHD,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 storm_amy,Storm Amy,2025-10-04,2025-10-04,CFN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -517,6 +582,7 @@ storm_amy,Storm Amy,2025-10-04,2025-10-04,KIR,,,airport,,ReFly EoC DB (workbook 
 operation_suspended_due_to_drone_sighting,Operation suspended due to drone sighting,2025-10-04,2025-10-04,MUC,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 storm_amy,Storm Amy,2025-10-04,2025-10-04,SNN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 airport_closure,Airport closure,2025-10-10,2025-10-10,SXM,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storm_alice,Storm Alice,2025-10-11,2025-10-11,PMI,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 national_strike,National strike,2025-10-14,2025-10-14,,,BE,country,,ReFly EoC DB (workbook import),unverified_lead,0
 flood,Flood,2025-10-26,2025-10-26,MBJ,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 flood,Flood,2025-10-27,2025-10-27,MBJ,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -526,37 +592,81 @@ strike,Strike,2025-10-29,2025-10-29,LIN,,,airport,,ReFly EoC DB (workbook import
 flood,Flood,2025-10-29,2025-10-29,MBJ,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,Strike,2025-10-29,2025-10-29,MXP,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,Strike,2025-10-29,2025-10-29,PSA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+faa_atc,FAA - ATC,2025-10-30,2025-10-30,JFK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 flood,Flood,2025-10-30,2025-10-30,MBJ,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 flood,Flood,2025-10-31,2025-10-31,MBJ,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+faa_reductions,FAA reductions,2025-11-06,2025-11-06,ATL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+drone_activity,Drone Activity,2025-11-06,2025-11-06,GOT,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+faa_reductions,FAA reductions,2025-11-07,2025-11-07,ATL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 the_faa_s_emergency,The FAA's emergency,2025-11-07,2025-11-07,,,US,country,,ReFly EoC DB (workbook import),unverified_lead,0
+faa_reductions,FAA reductions,2025-11-08,2025-11-08,ATL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+faa_reductions,FAA reductions,2025-11-09,2025-11-09,ATL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+extremely_low_visibility,extremely low visibility:,2025-11-09,2025-11-09,KWI,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+faa_reductions,FAA reductions,2025-11-10,2025-11-10,ATL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+faa_reductions,FAA reductions,2025-11-11,2025-11-11,ATL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 the_faa_s_emergency,The FAA's emergency,2025-11-11,2025-11-11,,,US,country,,ReFly EoC DB (workbook import),unverified_lead,0
 the_faa_s_emergency,The FAA's emergency,2025-11-13,2025-11-13,,,US,country,,ReFly EoC DB (workbook import),unverified_lead,0
+severe_weather_conditions,Severe Weather Conditions,2025-11-14,2025-11-14,KWI,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 the_faa_s_emergency,The FAA's emergency,2025-11-14,2025-11-14,,,US,country,,ReFly EoC DB (workbook import),unverified_lead,0
+french_airport_strikes,French airport strikes,2025-11-20,2025-11-20,,,FR,country,,ReFly EoC DB (workbook import),unverified_lead,0
+security_warning_issued,security warning issued,2025-11-21,2025-11-21,CCS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+security_warning_issued,security warning issued,2025-11-22,2025-11-22,CCS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+security_warning_issued,security warning issued,2025-11-23,2025-11-23,CCS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+security_warning_issued,security warning issued,2025-11-24,2025-11-24,CCS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+security_warning_issued,security warning issued,2025-11-25,2025-11-25,CCS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+security_warning_issued,security warning issued,2025-11-26,2025-11-26,CCS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 national_strike,National strike,2025-11-26,2025-11-26,,,BE,country,,ReFly EoC DB (workbook import),unverified_lead,0
 strike_proceed_if_the_client_and_airline_didn_t_mention_strike,"Strike, Proceed if the client and airline didn't mention strike",2025-11-28,2025-11-28,,,IT,country,,ReFly EoC DB (workbook import),unverified_lead,0
+severe_winter_weather,Severe winter weather,2025-12-01,2025-12-01,ORD,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 political_instability,Political instability,2025-12-01,2026-12-15,,,VE,country,,ReFly EoC DB (workbook import),unverified_lead,0
+severe_weather_conditions,Severe weather conditions,2025-12-04,2025-12-04,KRK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storm_bram,Storm Bram,2025-12-09,2025-12-09,DUB,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2025-12-11,2025-12-11,LIS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 national_strike,National strike,2025-12-11,2025-12-11,,,PT,country,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2025-12-12,2025-12-12,LIS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storm_emilia,Storm Emilia,2025-12-13,2025-12-13,FNC,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+runway_clousre,Runway Clousre,2025-12-15,2025-12-15,MAN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2025-12-17,2025-12-17,,,IT,country,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2025-12-18,2025-12-18,DXB,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2025-12-19,2025-12-19,DXB,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+stormy_ice_conditions,stormy Ice conditions,2025-12-20,2025-12-20,AMS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+severe_weather_conditions,Severe Weather Conditions,2025-12-23,2025-12-23,SFO,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 winter_storm,Winter Storm,2025-12-26,2025-12-26,PHL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+winter_storm_hannes,Winter Storm Hannes,2025-12-27,2025-12-27,RVN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2026-01-01,2026-01-01,AMS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2026-01-02,2026-01-02,AMS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storm_anna,Storm Anna,2026-01-02,2026-01-02,ARN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+atc,ATC,2026-01-02,2026-01-02,HAM,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+poor_visibility_and_weather_conditions,poor visibility and weather conditions,2026-01-02,2026-01-02,SAN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2026-01-03,2026-01-03,AMS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storm_anna,Storm Anna,2026-01-03,2026-01-03,ARN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 ils_failure_combined_with_dense_fog,ILS failure combined with dense fog,2026-01-03,2026-01-03,BGY,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storm_anna,Storm Anna,2026-01-03,2026-01-03,CDG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storm_anna,Storm Anna,2026-01-03,2026-01-03,ZRH,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2026-01-04,2026-01-04,AMS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storm_anna,Storm Anna,2026-01-04,2026-01-04,ARN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2026-01-04,2026-01-04,BEG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 ils_failure_combined_with_dense_fog,ILS failure combined with dense fog,2026-01-04,2026-01-04,BGY,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storm_anna,Storm Anna,2026-01-04,2026-01-04,CDG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storm_anna,Storm Anna,2026-01-04,2026-01-04,CPH,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storm_anna,Storm Anna,2026-01-04,2026-01-04,HAM,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc,ATC,2026-01-04,2026-01-04,HRG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storm_anna,Storm Anna,2026-01-04,2026-01-04,ZRH,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 atc_strike,ATC Strike,2026-01-04,2026-01-04,,,GR,country,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2026-01-05,2026-01-05,AMS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storm_anna,Storm Anna,2026-01-05,2026-01-05,ARN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2026-01-05,2026-01-05,BEG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 snow_storm,Snow Storm,2026-01-05,2026-01-05,LPL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2026-01-05,2026-01-05,NTE,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 run_way_limitaion_blizard_storm,Run way Limitaion - Blizard storm,2026-01-06,2026-01-06,ABZ,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2026-01-06,2026-01-06,AMS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storm_anna,Storm Anna,2026-01-06,2026-01-06,ARN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2026-01-06,2026-01-06,BEG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 snow_storm,Snow Storm,2026-01-06,2026-01-06,CDG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storm_anna,Storm Anna,2026-01-06,2026-01-06,CPH,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storm_anna,Storm Anna,2026-01-06,2026-01-06,LHR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2026-01-06,2026-01-06,NTE,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+snow_storm,snow‑storm,2026-01-06,2026-01-06,ORY,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2026-01-07,2026-01-07,AMS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2026-01-07,2026-01-07,BEG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2026-01-07,2026-01-07,CDG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -565,19 +675,32 @@ bad_weather,Bad Weather,2026-01-07,2026-01-07,NTE,,,airport,,ReFly EoC DB (workb
 bad_weather,Bad Weather,2026-01-07,2026-01-07,ORY,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather,Bad Weather,2026-01-08,2026-01-08,AMS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 storm_goretti_and_heavy_snowfall,Storm Goretti and heavy snowfall.,2026-01-08,2026-01-08,BHX,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+severe_weather_conditions,Severe Weather conditions,2026-01-08,2026-01-08,CDG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 storm_goretti,Storm Goretti,2026-01-08,2026-01-08,LHR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 storm_goretti_and_heavy_snowfall,Storm Goretti and heavy snowfall.,2026-01-09,2026-01-09,BHX,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ongoing_drone_violation_issues,ongoing drone‑violation issues,2026-01-09,2026-01-09,PRG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+severe_weather,Severe weather,2026-01-10,2026-01-10,KTT,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ice_storm,Ice Storm,2026-01-13,2026-01-13,VIE,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 snow_storm,Snow Storm,2026-01-13,2026-01-13,VIE,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+snow_storm,Snow Storm,2026-01-14,2026-01-14,YYZ,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+snow_storm,Snow Storm,2026-01-16,2026-01-16,YYZ,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+snow_storm,Snow Storm,2026-01-18,2026-01-18,SAW,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+snow_storm,Snow Storm,2026-01-19,2026-01-19,SAW,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 winter_storm_fern,Winter Storm Fern,2026-01-24,2026-01-24,AUS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+snow_storm,Snow storm,2026-01-24,2026-01-24,DFW,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 winter_storm_fern,Winter Storm Fern,2026-01-25,2026-01-25,ATL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 winter_storm_fern,Winter Storm Fern,2026-01-25,2026-01-25,AUS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 winter_storm_fern,Winter Storm Fern,2026-01-25,2026-01-25,BNA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+winter_storm_fern,Winter Storm Fern,2026-01-25,2026-01-25,BOS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 winter_storm_fern,Winter Storm Fern,2026-01-25,2026-01-25,CLT,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+winter_storm,Winter storm,2026-01-25,2026-01-25,DCA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 winter_storm_fern,Winter Storm Fern,2026-01-25,2026-01-25,DFW,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 winter_storm,Winter Storm,2026-01-25,2026-01-25,EWR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 winter_storm_fern,Winter Storm Fern,2026-01-25,2026-01-25,IAH,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 winter_storm,Winter Storm,2026-01-25,2026-01-25,JFK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 winter_storm_fern,Winter Storm Fern,2026-01-25,2026-01-25,MEM,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+evacuation_at_miami_international_airport,evacuation at Miami International Airport,2026-01-25,2026-01-25,MIA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+winter_storm,Winter storm,2026-01-25,2026-01-25,PHL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 winter_storm,Winter Storm,2026-01-26,2026-01-26,ATL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 winter_storm_fern,Winter Storm Fern,2026-01-26,2026-01-26,AUS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 storms_snows,Storms & Snows,2026-01-26,2026-01-26,BER,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -588,30 +711,49 @@ winter_storm,Winter Storm,2026-01-26,2026-01-26,EWR,,,airport,,ReFly EoC DB (wor
 winter_storm_fern,Winter Storm Fern,2026-01-26,2026-01-26,IAH,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 winter_storm,Winter Storm,2026-01-26,2026-01-26,JFK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 winter_storm,Winter Storm,2026-01-26,2026-01-26,MEM,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+snow_storm,Snow Storm,2026-01-27,2026-01-27,BOS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 winter_storm,Winter Storm,2026-01-27,2026-01-27,DFW,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 winter_storm,Winter Storm,2026-01-27,2026-01-27,JFK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+snow_storm,Snow Storm,2026-01-27,2026-01-27,PHL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+severe_winter_weather,Severe winter weather,2026-01-30,2026-01-30,ORD,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+winter_storm_gianna,Winter Storm Gianna,2026-02-01,2026-02-01,CLT,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+emergency_runway_closure,emergency runway closure,2026-02-02,2026-02-02,BWI,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 heavy_snowfall,Heavy snowfall,2026-02-03,2026-02-03,FRA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather_proceed_if_the_client_didn_t_mention_weather_force_majeure_problems_at_the_airport_influence_by_other_flights,"Bad Weather, proceed if the client didn't mention (Weather /Force majeure /Problems at the airport/Influence by other flights)",2026-02-05,2026-02-05,AGP,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 snow_storm,Snow Storm,2026-02-05,2026-02-05,BER,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+severe_snowstorm,Severe snowstorm,2026-02-05,2026-02-05,CPH,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 bad_weather_proceed_if_the_client_didn_t_mention_weather_force_majeure_problems_at_the_airport_influence_by_other_flights,"Bad Weather, proceed if the client didn't mention (Weather /Force majeure /Problems at the airport/Influence by other flights)",2026-02-05,2026-02-05,MAD,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 snow_storm,Snow Storm,2026-02-06,2026-02-06,BER,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+severe_snowstorm,Severe snowstorm,2026-02-06,2026-02-06,CPH,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storm_impact,storm impact,2026-02-11,2026-02-11,AJA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storm_impact,storm impact,2026-02-11,2026-02-11,CDG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storm_impact,storm impact,2026-02-12,2026-02-12,AJA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 storms,Storms,2026-02-12,2026-02-12,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storm_impact,storm impact,2026-02-12,2026-02-12,CDG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storm_nils,Storm Nils,2026-02-12,2026-02-12,FSC,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storm_impact,storm impact,2026-02-13,2026-02-13,AJA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storm_impact,storm impact,2026-02-13,2026-02-13,CDG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 snow_storm,Snow Storm,2026-02-15,2026-02-15,AMS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 snow_storm,snow Storm,2026-02-15,2026-02-15,,,FR,country,,ReFly EoC DB (workbook import),unverified_lead,0
 snow_storm,Snow Storm,2026-02-18,2026-02-18,,,RO,country,,ReFly EoC DB (workbook import),unverified_lead,0
 snow_storm,Snow Storm,2026-02-19,2026-02-19,AMS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_strike,Ground Strike,2026-02-19,2026-02-19,,,AR,country,,ReFly EoC DB (workbook import),unverified_lead,0
 snow_storm,Snow Storm,2026-02-19,2026-02-19,,,RO,country,,ReFly EoC DB (workbook import),unverified_lead,0
 winter_storm,Winter Storm,2026-02-20,2026-02-20,VIE,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 snow_storm,Snow Storm,2026-02-21,2026-02-21,OTP,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 storm,Storm,2026-02-22,2026-02-22,EWR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 storm,Storm,2026-02-22,2026-02-22,JFK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 storm,Storm,2026-02-22,2026-02-22,PHL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+severe_weather_conditions_power_outage,Severe weather Conditions - Power Outage,2026-02-23,2026-02-23,BOS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 storm,Storm,2026-02-23,2026-02-23,EWR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 storm,Storm,2026-02-23,2026-02-23,JFK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 storm,Storm,2026-02-23,2026-02-23,PHL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storm,Storm,2026-02-24,2026-02-24,BOS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 storm,Storm,2026-02-24,2026-02-24,EWR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 storm,Storm,2026-02-24,2026-02-24,JFK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 storm,Storm,2026-02-25,2026-02-25,EWR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+fire_outbreak_in_the_airport,Fire outbreak in the Airport.,2026-02-25,2026-02-25,LOS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+strike,Strike,2026-02-26,2026-02-26,MXP,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-02-28,2026-02-28,,,AE,country,,ReFly EoC DB (workbook import),unverified_lead,0
 political_instability,Political instability,2026-02-28,2026-12-15,,,AE,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-02-28,2026-02-28,,,BH,country,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -640,6 +782,7 @@ closed_post_strikes,Closed post-strikes,2026-03-02,2026-03-02,,,JO,country,,ReFl
 closed_post_strikes,Closed post-strikes,2026-03-02,2026-03-02,,,KW,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-02,2026-03-02,,,QA,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-02,2026-03-02,,,SA,country,,ReFly EoC DB (workbook import),unverified_lead,0
+escalating_middle_east_security_situation,escalating Middle East security situation,2026-03-03,2026-03-03,LCA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-03,2026-03-03,,,AE,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-03,2026-03-03,,,BH,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-03,2026-03-03,,,IR,country,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -647,6 +790,7 @@ closed_post_strikes,Closed post-strikes,2026-03-03,2026-03-03,,,JO,country,,ReFl
 closed_post_strikes,Closed post-strikes,2026-03-03,2026-03-03,,,KW,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-03,2026-03-03,,,QA,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-03,2026-03-03,,,SA,country,,ReFly EoC DB (workbook import),unverified_lead,0
+escalating_middle_east_security_situation,escalating Middle East security situation,2026-03-04,2026-03-04,LCA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-04,2026-03-04,,,AE,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-04,2026-03-04,,,BH,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-04,2026-03-04,,,IR,country,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -654,13 +798,17 @@ closed_post_strikes,Closed post-strikes,2026-03-04,2026-03-04,,,JO,country,,ReFl
 closed_post_strikes,Closed post-strikes,2026-03-04,2026-03-04,,,KW,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-04,2026-03-04,,,QA,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-04,2026-03-04,,,SA,country,,ReFly EoC DB (workbook import),unverified_lead,0
+escalating_middle_east_security_situation,escalating Middle East security situation,2026-03-05,2026-03-05,LCA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-05,2026-03-05,,,AE,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-05,2026-03-05,,,BH,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-05,2026-03-05,,,IR,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-05,2026-03-05,,,JO,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-05,2026-03-05,,,KW,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-05,2026-03-05,,,QA,country,,ReFly EoC DB (workbook import),unverified_lead,0
+political_instability,Political instability,2026-03-05,2026-03-05,,,QA,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-05,2026-03-05,,,SA,country,,ReFly EoC DB (workbook import),unverified_lead,0
+storm,Storm,2026-03-06,2026-03-06,ATL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+escalating_middle_east_security_situation,escalating Middle East security situation,2026-03-06,2026-03-06,LCA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-06,2026-03-06,,,AE,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-06,2026-03-06,,,BH,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-06,2026-03-06,,,IR,country,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -668,6 +816,8 @@ closed_post_strikes,Closed post-strikes,2026-03-06,2026-03-06,,,JO,country,,ReFl
 closed_post_strikes,Closed post-strikes,2026-03-06,2026-03-06,,,KW,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-06,2026-03-06,,,QA,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-06,2026-03-06,,,SA,country,,ReFly EoC DB (workbook import),unverified_lead,0
+strong_winds,Strong Winds,2026-03-07,2026-03-07,KEF,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+escalating_middle_east_security_situation,escalating Middle East security situation,2026-03-07,2026-03-07,LCA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-07,2026-03-07,,,AE,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-07,2026-03-07,,,BH,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-07,2026-03-07,,,IR,country,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -675,6 +825,7 @@ closed_post_strikes,Closed post-strikes,2026-03-07,2026-03-07,,,JO,country,,ReFl
 closed_post_strikes,Closed post-strikes,2026-03-07,2026-03-07,,,KW,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-07,2026-03-07,,,QA,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-07,2026-03-07,,,SA,country,,ReFly EoC DB (workbook import),unverified_lead,0
+escalating_middle_east_security_situation,escalating Middle East security situation,2026-03-08,2026-03-08,LCA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-08,2026-03-08,,,AE,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-08,2026-03-08,,,BH,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-08,2026-03-08,,,IR,country,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -682,6 +833,7 @@ closed_post_strikes,Closed post-strikes,2026-03-08,2026-03-08,,,JO,country,,ReFl
 closed_post_strikes,Closed post-strikes,2026-03-08,2026-03-08,,,KW,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-08,2026-03-08,,,QA,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-08,2026-03-08,,,SA,country,,ReFly EoC DB (workbook import),unverified_lead,0
+escalating_middle_east_security_situation,escalating Middle East security situation,2026-03-09,2026-03-09,LCA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-09,2026-03-09,,,AE,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-09,2026-03-09,,,BH,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-09,2026-03-09,,,IR,country,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -689,6 +841,7 @@ closed_post_strikes,Closed post-strikes,2026-03-09,2026-03-09,,,JO,country,,ReFl
 closed_post_strikes,Closed post-strikes,2026-03-09,2026-03-09,,,KW,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-09,2026-03-09,,,QA,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-09,2026-03-09,,,SA,country,,ReFly EoC DB (workbook import),unverified_lead,0
+escalating_middle_east_security_situation,escalating Middle East security situation,2026-03-10,2026-03-10,LCA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-10,2026-03-10,,,AE,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-10,2026-03-10,,,BH,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-10,2026-03-10,,,IR,country,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -696,6 +849,7 @@ closed_post_strikes,Closed post-strikes,2026-03-10,2026-03-10,,,JO,country,,ReFl
 closed_post_strikes,Closed post-strikes,2026-03-10,2026-03-10,,,KW,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-10,2026-03-10,,,QA,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-10,2026-03-10,,,SA,country,,ReFly EoC DB (workbook import),unverified_lead,0
+escalating_middle_east_security_situation,escalating Middle East security situation,2026-03-11,2026-03-11,LCA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-11,2026-03-11,,,AE,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-11,2026-03-11,,,BH,country,,ReFly EoC DB (workbook import),unverified_lead,0
 closed_post_strikes,Closed post-strikes,2026-03-11,2026-03-11,,,IR,country,,ReFly EoC DB (workbook import),unverified_lead,0
@@ -705,6 +859,304 @@ closed_post_strikes,Closed post-strikes,2026-03-11,2026-03-11,,,QA,country,,ReFl
 closed_post_strikes,Closed post-strikes,2026-03-11,2026-03-11,,,SA,country,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,Strike,2026-03-12,2026-03-12,BRU,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,Strike,2026-03-12,2026-03-12,CRL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+escalating_middle_east_security_situation,escalating Middle East security situation,2026-03-12,2026-03-12,LCA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 ground_stop,Ground Stop,2026-03-13,2026-03-13,IAD,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+escalating_middle_east_security_situation,escalating Middle East security situation,2026-03-13,2026-03-13,LCA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storms,Storms,2026-03-15,2026-03-15,MCO,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+severe_weather_conditions,Severe weather conditions,2026-03-15,2026-03-15,ORD,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 strike,Strike,2026-03-18,2026-03-18,BER,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+aviation_strike,Aviation Strike,2026-03-18,2026-03-18,MXP,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
 snow_storm,Snow Storm,2026-03-20,2026-03-20,KEF,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storms,Storms,2026-03-28,2026-03-28,ATL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+severe_adverse_weather,severe adverse weather,2026-03-29,2026-03-29,SAW,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+severe_adverse_weather,severe adverse weather,2026-03-30,2026-03-30,SAW,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+midwest_spring_storms,midwest spring storms,2026-04-02,2026-04-02,ORD,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storm_dave,Storm Dave,2026-04-06,2026-04-06,KEF,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storm_dave,Storm Dave,2026-04-07,2026-04-07,KEF,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+nationwide_airport_strike,Nationwide Airport Strike,2026-04-08,2026-04-08,,,DE,country,,ReFly EoC DB (workbook import),unverified_lead,0
+aviation_strike,Aviation Strike,2026-04-10,2026-04-10,BGY,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2026-04-10,2026-04-10,BLQ,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+aviation_strike,Aviation Strike,2026-04-10,2026-04-10,BRI,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+aviation_strike,Aviation Strike,2026-04-10,2026-04-10,CTA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+aviation_strike,Aviation Strike,2026-04-10,2026-04-10,FCO,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_italian_atc,national Italian ATC,2026-04-10,2026-04-10,FLR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+aviation_strike,Aviation Strike,2026-04-10,2026-04-10,MXP,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+aviation_strike,Aviation Strike,2026-04-10,2026-04-10,NAP,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+aviation_strike,Aviation Strike,2026-04-10,2026-04-10,PSA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+strike,Strike,2026-04-10,2026-04-10,SUF,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2026-04-10,2026-04-10,TRN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2026-04-10,2026-04-10,VRN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ipma_strike,IPMA strike,2026-04-17,2026-04-17,FLW,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ipma_strike,IPMA strike,2026-04-17,2026-04-17,PDL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+runway_clousre,Runway Clousre,2026-04-29,2026-04-29,BSL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_wide_strike,National Wide Strike,2026-05-11,2026-05-11,,,IT,country,,ReFly EoC DB (workbook import),unverified_lead,0
+strike,Strike,2026-05-12,2026-05-12,BRU,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunder_storm,Thunder Storm,2026-05-13,2026-05-13,LHR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunder_storm,Thunder Storm,2026-05-14,2026-05-14,LHR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+dust_storm,dust storm,2026-05-16,2026-05-16,ORD,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+nationalwide_strike,Nationalwide Strike,2026-05-29,2026-05-29,,,IT,country,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2026-06-02,2026-06-02,BRU,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+industrial_action_by_belgian_air_traffic_controllers,industrial action by Belgian air traffic controllers,2026-06-02,2026-06-02,CRL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+nationwide_general_strike,Nationwide general strike,2026-06-02,2026-06-02,,,PT,country,,ReFly EoC DB (workbook import),unverified_lead,0
+strike,Strike,2026-06-03,2026-06-03,FNC,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2026-06-03,2026-06-03,LIS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+strike,Strike,2026-06-03,2026-06-03,OPO,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+nationwide_general_strike,Nationwide general strike,2026-06-03,2026-06-03,,,PT,country,,ReFly EoC DB (workbook import),unverified_lead,0
+nationwide_general_strike,Nationwide general strike,2026-06-04,2026-06-04,,,PT,country,,ReFly EoC DB (workbook import),unverified_lead,0
+strike,Strike,2026-06-13,2026-06-13,CAG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+strike,Strike,2026-06-13,2026-06-13,LIN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+strike,Strike,2026-06-13,2026-06-13,VRN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+storm,Storm,2026-06-20,2026-06-20,YUL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+atc,ATC,2026-06-21,2026-06-21,ZRH,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms,Thunderstorms,2026-06-27,2026-06-27,LGW,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms,Thunderstorms,2026-06-27,2026-06-27,LHR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+runway_clousre,Runway Clousre,2026-06-27,2026-06-27,PSA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+severe_weather_airspace_atc,"severe weather, airspace/ATC",2026-06-28,2026-06-28,,,DE,country,,ReFly EoC DB (workbook import),unverified_lead,0
+severe_weather_airspace_atc,"severe weather, airspace/ATC",2026-06-29,2026-06-29,,,DE,country,,ReFly EoC DB (workbook import),unverified_lead,0
+severe_thunderstorm_lightning_warning,severe thunderstorm/lightning warning,2026-07-01,2026-07-01,MUC,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunder_storms,Thunder Storms,2026-07-01,2026-07-01,ZRH,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+nats_air_traffic_control_technical_failure,NATS air‑traffic‑control technical failure,2026-07-02,2026-07-02,LGW,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+nats_air_traffic_control_technical_failure,NATS air‑traffic‑control technical failure,2026-07-02,2026-07-02,LHR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+nats_air_traffic_control_technical_failure,NATS air‑traffic‑control technical failure,2026-07-02,2026-07-02,MAN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms,thunderstorms,2026-07-04,2026-07-04,BWI,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunder_storms,Thunder Storms,2026-07-04,2026-07-04,IAD,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+major_weather_driven_disruption,major weather-driven disruption,2026-07-04,2026-07-04,ORD,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms,thunderstorms,2026-07-05,2026-07-05,BWI,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+volcanic_activity,Volcanic activity,2026-07-05,2026-07-05,CTA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunder_storms,Thunder Storms,2026-07-05,2026-07-05,IAD,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+strike,Strike,2026-07-05,2026-07-05,MXP,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike_proceed_for_easyjey_only_airline_strike,"National Strike [ Proceed for EasyJey only "" Airline strike "" ]",2026-07-05,2026-07-05,,,IT,country,,ReFly EoC DB (workbook import),unverified_lead,0
+nationwide_aviation_strike,nationwide aviation strike,2026-07-05,2026-07-05,,,IT,country,,ReFly EoC DB (workbook import),unverified_lead,0
+fuel_system_failure,fuel-system failure,2026-07-06,2026-07-06,BOS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+mount_etna_eruption,Mount Etna eruption,2026-07-06,2026-07-06,CTA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+nationwide_aviation_strike,nationwide aviation strike,2026-07-06,2026-07-06,,,IT,country,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms,thunderstorms,2026-07-07,2026-07-07,BOS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+mount_etna_eruption,Mount Etna eruption,2026-07-07,2026-07-07,CTA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms,Thunderstorms,2026-07-10,2026-07-10,EWR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms,Thunderstorms,2026-07-10,2026-07-10,HPN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms,Thunderstorms,2026-07-10,2026-07-10,JFK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms,Thunderstorms,2026-07-10,2026-07-10,LGA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms,Thunderstorms,2026-07-10,2026-07-10,PHL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+large_wildfire_near_the_airport,large wildfire near the airport,2026-07-11,2026-07-11,OLB,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+nats_air_traffic_control_technical_failure,NATS air‑traffic‑control technical failure,2026-07-12,2026-07-12,LGW,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+nats_air_traffic_control_technical_failure,NATS air‑traffic‑control technical failure,2026-07-12,2026-07-12,LHR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+nats_air_traffic_control_technical_failure,NATS air‑traffic‑control technical failure,2026-07-12,2026-07-12,MAN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms,thunderstorms,2026-07-16,2026-07-16,JFK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+severe_storms,severe storms,2026-07-16,2026-07-16,ORY,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms,thunderstorms,2026-07-17,2026-07-17,JFK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms,thunderstorms,2026-07-18,2026-07-18,EWR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms,thunderstorms,2026-07-18,2026-07-18,JFK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms,thunderstorms,2026-07-19,2026-07-19,EWR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms,thunderstorms,2026-07-19,2026-07-19,JFK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+typhoon_wipha,Typhoon Wipha,2026-07-20,2026-07-20,HKG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms,thunderstorms,2026-07-21,2026-07-21,BWI,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+strike,Strike,2026-07-21,2026-07-21,MXP,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_handling_strikes_adverse_weather_conditions,ground-handling strikes \ adverse  Weather Conditions,2026-07-26,2026-07-26,PMI,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunder_storms,Thunder Storms,2026-07-27,2026-07-27,ORD,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_handling_strikes_adverse_weather_conditions,ground-handling strikes \ adverse  Weather Conditions,2026-07-27,2026-07-27,PMI,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+severe_weather,Severe weather,2026-07-28,2026-07-28,BWI,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorm,Thunderstorm,2026-07-28,2026-07-28,EWR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+severe_weather,Severe weather,2026-07-28,2026-07-28,IAD,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms,thunderstorms,2026-07-28,2026-07-28,JFK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_handling_strikes_adverse_weather_conditions,ground-handling strikes \ adverse  Weather Conditions,2026-07-28,2026-07-28,PMI,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+flood,Flood,2026-07-29,2026-07-29,EWR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms,Thunderstorms,2026-08-03,2026-08-03,MIA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-08-04,2026-08-04,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-08-05,2026-08-05,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-08-06,2026-08-06,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms_flash_flood_risk,"thunderstorms, flash-flood risk",2026-08-06,2026-08-06,JFK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+fire_closes_heathrow_runway,fire closes Heathrow runway,2026-08-06,2026-08-06,LHR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-08-07,2026-08-07,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+runway_defect,runway defect,2026-08-07,2026-08-07,BRS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+mountain_euroption,Mountain Euroption,2026-08-07,2026-08-07,CTA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms,thunderstorms,2026-08-07,2026-08-07,EWR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_transport_strikes,national transport strikes,2026-08-07,2026-08-07,VCE,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-08-08,2026-08-08,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+runway_defect,runway defect,2026-08-08,2026-08-08,BRS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+mountain_euroption,Mountain Euroption,2026-08-08,2026-08-08,CTA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+atc_thunder_storm,ATC - Thunder Storm,2026-08-08,2026-08-08,EWR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_transport_strikes,national transport strikes,2026-08-08,2026-08-08,VCE,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-08-09,2026-08-09,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+mountain_euroption,Mountain Euroption,2026-08-09,2026-08-09,CTA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+severe_storms,Severe storms,2026-08-09,2026-08-09,JFK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-08-10,2026-08-10,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+mountain_euroption,Mountain Euroption,2026-08-10,2026-08-10,CTA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-08-11,2026-08-11,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+mountain_euroption,Mountain Euroption,2026-08-11,2026-08-11,CTA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+weather_typhoon_dolphin,Weather - Typhoon Dolphin,2026-08-11,2026-08-11,HGH,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+weather_typhoon_dolphin,Weather - Typhoon Dolphin,2026-08-11,2026-08-11,PEK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+weather_typhoon_dolphin,Weather - Typhoon Dolphin,2026-08-11,2026-08-11,PVG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+weather_typhoon_dolphin,Weather - Typhoon Dolphin,2026-08-11,2026-08-11,SHA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike_control_tower_electrical_failure,Ground Staff Strike +Control‑tower electrical failure,2026-08-12,2026-08-12,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+mountain_euroption,Mountain Euroption,2026-08-12,2026-08-12,CTA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-08-13,2026-08-13,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+mountain_euroption,Mountain Euroption,2026-08-13,2026-08-13,CTA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-08-14,2026-08-14,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+mountain_euroption,Mountain Euroption,2026-08-14,2026-08-14,CTA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-08-15,2026-08-15,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+mountain_euroption,Mountain Euroption,2026-08-15,2026-08-15,CTA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-08-16,2026-08-16,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-08-17,2026-08-17,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-08-18,2026-08-18,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+mount_etna_ash_related_disruption,Mount Etna ash‑related disruption,2026-08-18,2026-08-18,CTA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-08-19,2026-08-19,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-08-20,2026-08-20,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorm,ThunderStorm,2026-08-20,2026-08-20,JFK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-08-21,2026-08-21,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+atc_strike,ATC strike,2026-08-21,2026-08-21,BGO,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+atc_strike,ATC strike,2026-08-21,2026-08-21,,,NO,country,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-08-22,2026-08-22,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+atc_strike,ATC strike,2026-08-22,2026-08-22,BGO,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+atc_strike,ATC strike,2026-08-22,2026-08-22,,,NO,country,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-08-23,2026-08-23,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+atc_strike,ATC strike,2026-08-23,2026-08-23,BGO,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+extraordinary_circumstances,Extraordinary Circumstances,2026-08-23,2026-08-23,OSL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+atc_strike,ATC strike,2026-08-23,2026-08-23,,,NO,country,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-08-24,2026-08-24,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+atc_strike,ATC strike,2026-08-24,2026-08-24,BGO,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+atc_strike,ATC strike,2026-08-24,2026-08-24,,,NO,country,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-08-25,2026-08-25,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-08-26,2026-08-26,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-08-27,2026-08-27,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+cyber_incident,Cyber incident,2026-08-27,2026-08-27,EMA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorm,ThunderStorm,2026-08-27,2026-08-27,LTN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+cyber_incident,Cyber incident,2026-08-27,2026-08-27,MAN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+runway_limitaion_due_to_severe_weather_conditions,Runway limitaion due to severe Weather Conditions,2026-08-27,2026-08-27,OPO,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+cyber_incident,Cyber incident,2026-08-27,2026-08-27,STN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-08-28,2026-08-28,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorm,ThunderStorm,2026-08-28,2026-08-28,LTN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms,thunderstorms,2026-08-28,2026-08-28,ZRH,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms_or_associated_faa_traffic_management,thunderstorms or associated FAA traffic management,2026-08-29,2026-08-29,ATL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-08-29,2026-08-29,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-08-30,2026-08-30,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+airport_workers_strike,Airport workers' strike,2026-08-30,2026-08-30,NBO,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-08-31,2026-08-31,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+airport_workers_strike,Airport workers' strike,2026-08-31,2026-08-31,NBO,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-01,2026-09-01,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+airport_workers_strike,Airport workers' strike,2026-09-01,2026-09-01,NBO,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-02,2026-09-02,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-03,2026-09-03,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+security_scare,security scare,2026-09-03,2026-09-03,BER,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-04,2026-09-04,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms,Thunderstorms,2026-09-04,2026-09-04,BWI,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms,Thunderstorms,2026-09-04,2026-09-04,IAD,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-05,2026-09-05,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-06,2026-09-06,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-07,2026-09-07,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-08,2026-09-08,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2026-09-08,2026-09-08,BHX,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2026-09-08,2026-09-08,BRS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+software_system_failure,software System failure,2026-09-08,2026-09-08,DUB,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2026-09-08,2026-09-08,LGW,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2026-09-08,2026-09-08,LHR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2026-09-08,2026-09-08,LPA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2026-09-08,2026-09-08,LPL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2026-09-08,2026-09-08,LTN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2026-09-08,2026-09-08,MAN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2026-09-08,2026-09-08,STN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+software_system_failure,software System failure,2026-09-08,2026-09-08,,,GB,country,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-09,2026-09-09,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2026-09-09,2026-09-09,BHX,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2026-09-09,2026-09-09,BRS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2026-09-09,2026-09-09,LGW,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2026-09-09,2026-09-09,LHR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2026-09-09,2026-09-09,LPA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2026-09-09,2026-09-09,LPL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2026-09-09,2026-09-09,LTN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2026-09-09,2026-09-09,MAN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2026-09-09,2026-09-09,STN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-10,2026-09-10,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+thunderstorms,Thunderstorms,2026-09-10,2026-09-10,FCO,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-11,2026-09-11,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-12,2026-09-12,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-13,2026-09-13,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-14,2026-09-14,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+mountain_euroption,Mountain Euroption,2026-09-14,2026-09-14,CTA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-15,2026-09-15,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+the_release_of_volcanic_ash_into_the_atmosphere,the release of volcanic ash into the atmosphere,2026-09-15,2026-09-15,CTA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-16,2026-09-16,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+airport_strike,Airport strike,2026-09-16,2026-09-16,CRL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+mountain_euroption,Mountain Euroption,2026-09-16,2026-09-16,CTA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-17,2026-09-17,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+airport_strike,Airport strike,2026-09-17,2026-09-17,CRL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-18,2026-09-18,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+drone_activity,Drone Activity,2026-09-18,2026-09-18,FRA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+due_to_cost_of_living_strike,due to cost-of-living strike,2026-09-18,2026-09-18,,,BE,country,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-19,2026-09-19,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+atc_strike,ATC strike,2026-09-19,2026-09-19,CRL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-20,2026-09-20,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+atc_strike,ATC strike,2026-09-20,2026-09-20,CRL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+weather_related_traffic_management_measures,weather-related traffic-management measures,2026-09-20,2026-09-20,ORD,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-21,2026-09-21,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+technical_telecommunications_outage,Technical/telecommunications outage,2026-09-21,2026-09-21,BOS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+industrial_action,Industrial action,2026-09-21,2026-09-21,CRL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+technical_telecommunications_outage,Technical/telecommunications outage,2026-09-21,2026-09-21,EWR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+technical_telecommunications_outage,Technical/telecommunications outage,2026-09-21,2026-09-21,HPN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+technical_telecommunications_outage,Technical/telecommunications outage,2026-09-21,2026-09-21,JFK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+technical_telecommunications_outage,Technical/telecommunications outage,2026-09-21,2026-09-21,PHL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+technical_telecommunications_outage,Technical/telecommunications outage,2026-09-21,2026-09-21,TEB,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-22,2026-09-22,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+cyber_attack,Cyber attack,2026-09-22,2026-09-22,BRU,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+airport_strike,Airport strike,2026-09-22,2026-09-22,CRL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-23,2026-09-23,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+atc_strike,ATC Strike,2026-09-23,2026-09-23,CRL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-24,2026-09-24,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-25,2026-09-25,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-26,2026-09-26,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+volcano_activity,Volcano Activity,2026-09-26,2026-09-26,CTA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-27,2026-09-27,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+severe_bangkok_flooding,Severe Bangkok flooding,2026-09-27,2026-09-27,BKK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+volcano_activity,Volcano Activity,2026-09-27,2026-09-27,CTA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-28,2026-09-28,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+volcano_activity,Volcano Activity,2026-09-28,2026-09-28,CTA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-29,2026-09-29,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+civil_servants_strike,civil servants strike,2026-09-29,2026-09-29,CDG,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+mountain_euroption,Mountain Euroption,2026-09-29,2026-09-29,CTA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+civil_servants_strike,civil servants strike,2026-09-29,2026-09-29,MRS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-09-30,2026-09-30,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+airport_staff_strike,airport staff strike,2026-09-30,2026-09-30,NBO,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+air_traffic_controllers_strike_nationwide,Air Traffic Controllers Strike Nationwide,2026-09-30,2026-09-30,,,IT,country,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-10-01,2026-10-01,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-10-02,2026-10-02,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-10-03,2026-10-03,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-10-04,2026-10-04,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-10-05,2026-10-05,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+false_bomb_security_check,False bomb - Security check,2026-10-05,2026-10-05,STR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-10-06,2026-10-06,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-10-07,2026-10-07,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-10-08,2026-10-08,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-10-09,2026-10-09,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+national_strike,National Strike,2026-10-09,2026-10-09,BRU,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-10-10,2026-10-10,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-10-11,2026-10-11,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-10-12,2026-10-12,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-10-13,2026-10-13,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-10-14,2026-10-14,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-10-15,2026-10-15,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-10-16,2026-10-16,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+enav_nationwide_data_network_fault,ENAV nationwide data-network fault,2026-10-16,2026-10-16,,,IT,country,,ReFly EoC DB (workbook import),unverified_lead,0
+ground_staff_strike,Ground Staff Strike,2026-10-17,2026-10-17,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+severr_fog,Severr Fog,2026-10-17,2026-10-17,KRK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+severr_fog,Severr Fog,2026-10-17,2026-10-17,KTW,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+severr_fog,Severr Fog,2026-10-17,2026-10-17,WRO,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+severe_weather_conditions_thunder_storm,Severe Weather conditions \ Thunder Storm,2026-10-18,2026-10-18,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+severe_weather_conditions_thunder_storm,Severe Weather conditions \ Thunder Storm,2026-10-19,2026-10-19,BCN,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+spain_general_strike,Spain general strike,2026-11-11,2026-11-11,,,ES,country,,ReFly EoC DB (workbook import),unverified_lead,0
+storm_charles,Storm Charles,2026-11-11,2026-11-11,,,PT,country,,ReFly EoC DB (workbook import),unverified_lead,0
+heavy_thunderstorms,Heavy thunderstorms,2026-11-12,2026-11-12,BOS,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+heavy_thunderstorms,Heavy thunderstorms,2026-11-12,2026-11-12,EWR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+heavy_thunderstorms,Heavy thunderstorms,2026-11-12,2026-11-12,IAD,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+heavy_thunderstorms,Heavy thunderstorms,2026-11-12,2026-11-12,JFK,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+heavy_thunderstorms,Heavy thunderstorms,2026-11-12,2026-11-12,LGA,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+snow_storm,Snow Storm,2026-11-12,2026-11-12,OSL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+heavy_thunderstorms,Heavy thunderstorms,2026-11-12,2026-11-12,PHL,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+atc_telecom_outage,ATC telecom outage,2026-11-13,2026-11-13,,,US,country,,ReFly EoC DB (workbook import),unverified_lead,0
+faa_nationwide_ground_stop,FAA nationwide ground stop,2026-11-14,2026-11-14,,,US,country,,ReFly EoC DB (workbook import),unverified_lead,0
+weather_condition,Weather condition,2026-11-16,2026-11-16,CAI,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+operational_problems_and_aircraft_rotation_issues,operational problems and aircraft rotation issues,2026-11-20,2026-11-20,BLQ,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+strike,Strike,2026-11-22,2026-11-22,MXP,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+belgium_national_strike,Belgium national strike,2026-11-23,2026-11-23,,,BE,country,,ReFly EoC DB (workbook import),unverified_lead,0
+nationwide_union_strike,nationwide union strike,2026-11-23,2026-11-23,,,BE,country,,ReFly EoC DB (workbook import),unverified_lead,0
+snowstorm_disrupts,Snowstorm disrupts,2026-11-26,2026-11-26,VIE,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+airport_closure_due_to_snow_storm,Airport Closure due to snow storm,2026-11-29,2026-11-29,SOF,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0
+severe_weather_conditions,Severe Weather Conditions,2026-11-30,2026-11-30,ORY,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0

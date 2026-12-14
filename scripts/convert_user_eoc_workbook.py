@@ -14,7 +14,7 @@ from datetime import datetime
 
 import openpyxl
 
-SRC = sys.argv[1] if len(sys.argv) > 1 else r"C:\D\Kiro\Project\EOC data.xlsx"
+SRC = sys.argv[1] if len(sys.argv) > 1 else r"C:\Users\ACER\OneDrive - refly.org\Desktop\EOC data.xlsx"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "database", "seeders", "data", "eoc_events_user.csv")
 
@@ -135,6 +135,32 @@ if "New EoC" in wb.sheetnames:
         loc = str(vals[1]).strip()
         scope = "airport" if loc.upper() in AIRPORTS else "country"
         add(scope, vals[2], vals[2], loc, vals[3])
+
+# EOC DB sheet: wide layout with side-by-side blocks. Parsed after the
+# tidy sheets above; the shared `seen` set dedupes exact repeats
+# (scope + date + location + event), so anything already imported from
+# New EOC DB / New EoC is not added twice.
+if "EOC DB" in wb.sheetnames:
+    ws = wb["EOC DB"]
+    for row in ws.iter_rows(values_only=True):
+        vals = ["" if c is None else c for c in row]
+
+        def g(i):
+            return vals[i] if i < len(vals) else ""
+
+        # Ongoing issues block: Date | EVENT | DECISION (global)
+        if str(g(1)).strip() and str(g(0)).strip():
+            add("global", g(0), g(0), "", g(1))
+        # Country-wide block 1: Start Date | Country Affected | EVENT | DECISION
+        if str(g(5)).strip() and str(g(3)).strip():
+            add("country", g(3), g(3), g(4), g(5))
+        # Country-wide block 2: DATEAirport (serial+country) | Country | DATE | EVENT | DECISION
+        if str(g(10)).strip() and str(g(9)).strip():
+            loc = str(g(8)).strip() or re.sub(r"^\d+", "", str(g(7)).strip())
+            add("country", g(9), g(9), loc, g(10))
+        # Airport block: DATEAirport (serial+code) | Airport | DATE | EVENT | DECISION
+        if str(g(15)).strip() and str(g(14)).strip():
+            add("airport", g(14), g(14), g(13), g(15))
 
 rows.sort(key=lambda r: (r["start_date"], r["scope"], r["airport_code"], r["country_code"], r["event_type"]))
 os.makedirs(os.path.dirname(OUT), exist_ok=True)

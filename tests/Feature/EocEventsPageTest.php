@@ -57,6 +57,36 @@ class EocEventsPageTest extends TestCase
             ->assertDontSee('Frankfurt storm event for page test');
     }
 
+    public function test_all_iad_events_from_workbook_are_searchable(): void
+    {
+        // The EOC DB workbook sheet holds six IAD events; all of them must
+        // survive conversion + import and be findable on the EoC page.
+        $us = Country::create(['name' => 'United States', 'code' => 'US']);
+        Airport::create(['iata_code' => 'IAD', 'name' => 'Washington Dulles International Airport', 'country_id' => $us->id]);
+
+        $result = (new \App\Services\EoC\EocCsvImportService())->import(
+            file_get_contents(database_path('seeders/data/eoc_events_user.csv'))
+        );
+        $this->assertGreaterThanOrEqual(6, $result['imported']);
+        $this->assertEquals(6, EocEvent::whereHas('airport', fn ($q) => $q->where('iata_code', 'IAD'))->count());
+
+        $user = User::create([
+            'name' => 'Tester',
+            'email' => 'eocpage3@example.com',
+            'password' => 'password',
+            'role' => 'Admin',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($user)
+            ->get('/eoc?airport=IAD')
+            ->assertOk()
+            ->assertSee('Ground Stop')
+            ->assertSee('Thunder Storms')
+            ->assertSee('Severe weather')
+            ->assertSee('Heavy thunderstorms');
+    }
+
     public function test_eoc_page_shows_all_events_without_filters(): void
     {
         $user = User::create([
