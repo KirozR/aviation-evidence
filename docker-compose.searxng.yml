@@ -1,0 +1,32 @@
+# Self-hosted SearXNG metasearch for Aviation Evidence Live Search.
+#
+# Start it (machine with Docker, or a GitHub Codespace):
+#   docker compose -f docker-compose.searxng.yml up -d
+# Then open http://127.0.0.1:8080 to check the instance.
+#
+# The Laravel app reads SEARXNG_URL from .env (default http://127.0.0.1:8080).
+# Settings (including the JSON API Live Search needs) live in
+# deploy/searxng/settings.yml — change its secret_key before production use.
+services:
+  searxng:
+    image: searxng/searxng:latest
+    container_name: aviation-searxng
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./deploy/searxng:/etc/searxng:rw
+    environment:
+      - SEARXNG_BASE_URL=http://127.0.0.1:8080/
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+      - DAC_OVERRIDE
+    logging:
+      driver: json-file
+      options:
+        max-size: "1m"
+        max-file: "1"

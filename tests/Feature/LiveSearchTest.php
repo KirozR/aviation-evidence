@@ -14,6 +14,15 @@ class LiveSearchTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // The local .env enables a real SearXNG instance; tests must opt in
+        // explicitly (the dedicated SearXNG test sets its own URL).
+        config(['services.searxng.url' => null]);
+    }
+
     private function fakeEngines(): void
     {
         $googleRss = <<<XML
@@ -77,6 +86,7 @@ class LiveSearchTest extends TestCase
         $response->assertOk();
         $response->assertSee('Live Event Search');
         $response->assertSee('Analytical Report');
+        $response->assertSee('Same-country airports checked');
         $response->assertSee('Heathrow Airport strike disruption hits travel');
         $response->assertSee('FRA');
         $response->assertSee('nationwide');
@@ -343,5 +353,34 @@ class LiveSearchTest extends TestCase
             ->assertOk()
             ->assertSee('Heathrow Airport strike disruption hits travel')
             ->assertSee('Brave Search');
+    }
+
+    public function test_unverified_source_is_kept_when_location_date_and_circumstances_match(): void
+    {
+        $country = Country::create(['name' => 'United Kingdom', 'code' => 'GB']);
+        Airport::create(['iata_code' => 'LHR', 'name' => 'London Heathrow Airport', 'country_id' => $country->id]);
+
+        $googleRss = <<<XML
+        <?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0"><channel>
+          <item>
+            <title>Unknown publisher reports Heathrow Airport strike disruption</title>
+            <link>https://unknown-travel-news.example.com/lhr-strike</link>
+            <pubDate>Thu, 14 May 2026 09:00:00 GMT</pubDate>
+            <source url="https://unknown-travel-news.example.com">Unknown Travel News</source>
+            <description>Flights at LHR cancelled and delayed amid a Heathrow Airport staff strike on 14 May 2026</description>
+          </item>
+        </channel></rss>
+        XML;
+
+        Http::fake(['news.google.com/*' => Http::response($googleRss, 200)]);
+
+        $this->actingAs($this->makeUser('unverified@example.com'))
+            ->get('/search/live?airport=LHR&date=2026-05-14')
+            ->assertOk()
+            ->assertSee('Potential unverified sources')
+            ->assertSee('Unknown publisher reports Heathrow Airport strike disruption')
+            ->assertSee('Unverified')
+            ->assertSee('Add as Unverified Lead');
     }
 }
