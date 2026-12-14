@@ -40,6 +40,11 @@ class Claim extends Model
         return $this->hasMany(ClaimAttachment::class)->orderByDesc('created_at');
     }
 
+    public function submissionDrafts(): HasMany
+    {
+        return $this->hasMany(ClaimSubmissionDraft::class)->orderByDesc('created_at');
+    }
+
     public function assignedAgent(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_to');

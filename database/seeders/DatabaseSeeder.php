@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             RoleAndPermissionSeeder::class,
             UserSeeder::class,
             ReferenceDataSeeder::class,
+            AirlineSubmissionProfilesSeeder::class,
             EocEventsSeeder::class,
             CourtDecisionsSeeder::class,
         ]);

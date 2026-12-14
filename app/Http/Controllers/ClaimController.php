@@ -6,6 +6,7 @@ use App\Models\Claim;
 use App\Models\ClaimLeg;
 use App\Models\User;
 use App\Services\Claims\CsvImportService;
+use App\Services\Claims\AirlineSubmissionDraftService;
 use App\Services\Claims\ClaimAssessmentService;
 use App\Services\Claims\RetroMatchingService;
 use App\Services\Claims\NotificationService;
@@ -20,9 +21,12 @@ class ClaimController extends Controller
 
     private ClaimAssessmentService $assessmentService;
 
-    public function __construct(ClaimAssessmentService $assessmentService)
+    private AirlineSubmissionDraftService $submissionDraftService;
+
+    public function __construct(ClaimAssessmentService $assessmentService, AirlineSubmissionDraftService $submissionDraftService)
     {
         $this->assessmentService = $assessmentService;
+        $this->submissionDraftService = $submissionDraftService;
     }
 
     public function index(Request $request)
@@ -50,9 +54,10 @@ class ClaimController extends Controller
     public function show(Claim $claim)
     {
         $this->authorize('view', $claim);
-        $claim->load(['legs.eocEvent', 'assignedAgent', 'assessor', 'attachments.uploader']);
+        $claim->load(['legs.eocEvent', 'assignedAgent', 'assessor', 'attachments.uploader', 'submissionDrafts.preparedBy', 'submissionDrafts.approvedBy']);
+        $submissionProfile = $this->submissionDraftService->profileForClaim($claim);
 
-        return view('pages.claims.show', compact('claim'));
+        return view('pages.claims.show', compact('claim', 'submissionProfile'));
     }
 
     public function create()

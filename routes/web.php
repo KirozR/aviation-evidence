@@ -10,6 +10,7 @@ use App\Http\Controllers\CourtDecisionController;
 use App\Http\Controllers\LiveSearchController;
 use App\Http\Controllers\EocEventController;
 use App\Http\Controllers\ClaimAttachmentController;
+use App\Http\Controllers\ClaimSubmissionDraftController;
 use App\Http\Controllers\EocImportController;
 use App\Http\Controllers\DataController;
 use App\Models\EocEvent;
@@ -63,6 +64,11 @@ Route::middleware('auth')->group(function () {
     Route::post('claims/{claim}/attachments', [ClaimAttachmentController::class, 'store'])->name('claims.attachments.store');
     Route::get('claims/{claim}/attachments/{attachment}/download', [ClaimAttachmentController::class, 'download'])->name('claims.attachments.download');
     Route::delete('claims/{claim}/attachments/{attachment}', [ClaimAttachmentController::class, 'destroy'])->name('claims.attachments.destroy');
+
+    // Airline submission drafts: prepared by the tool, approved and sent
+    // manually by a human — the tool never contacts airlines.
+    Route::post('claims/{claim}/submission-draft', [ClaimSubmissionDraftController::class, 'store'])->name('claims.submission-draft.store');
+    Route::post('claims/{claim}/submission-drafts/{draft}/approve', [ClaimSubmissionDraftController::class, 'approve'])->name('claims.submission-draft.approve');
 
     // Data Coverage
     Route::get('data/coverage', [DataController::class, 'coverage'])->name('data.coverage');

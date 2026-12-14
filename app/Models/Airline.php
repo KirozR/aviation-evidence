@@ -26,4 +26,9 @@ class Airline extends Model
     {
         return $this->hasMany(EocEvent::class);
     }
+
+    public function submissionProfiles(): HasMany
+    {
+        return $this->hasMany(AirlineSubmissionProfile::class);
+    }
 }

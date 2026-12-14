@@ -40,6 +40,12 @@
         </div>
     @endif
 
+    @if(session('error'))
+        <div class="bg-red-50 border border-red-200 rounded-md p-4 mb-6">
+            <p class="text-red-800">{{ session('error') }}</p>
+        </div>
+    @endif
+
     <!-- Booking info -->
     <div class="bg-white rounded-lg shadow p-6 mb-6">
         <h3 class="font-semibold text-lg mb-4">Booking Details</h3>
@@ -181,6 +187,87 @@
                 <li class="text-sm text-gray-500">No attachments yet.</li>
             @endforelse
         </ul>
+    </div>
+
+    <!-- Airline submission draft: prepared by the tool, sent manually by a human -->
+    <div class="bg-white rounded-lg shadow p-6 mb-6">
+        <h3 class="font-semibold text-lg mb-2">Airline Submission Draft</h3>
+        <p class="text-sm text-gray-500 mb-4">The tool prepares a draft using the airline's recorded channel. <span class="font-medium text-red-600">Nothing is ever sent by the tool</span> — a person reviews, approves, then sends it manually via email/webform.</p>
+
+        @if($submissionProfile ?? null)
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm mb-4">
+                <div>
+                    <span class="text-gray-500">Airline</span>
+                    <p class="font-medium">{{ $submissionProfile->airline?->name ?? $submissionProfile->airline_name_bare ?? $submissionProfile->airline_name_raw }}{{ $submissionProfile->iata_code ? ' ('.$submissionProfile->iata_code.')' : '' }}</p>
+                </div>
+                <div>
+                    <span class="text-gray-500">Channel (human sends)</span>
+                    <p class="font-medium">{{ $submissionProfile->methodLabel() }}</p>
+                </div>
+                <div>
+                    <span class="text-gray-500">PNR / Ticket</span>
+                    <p class="font-medium">{{ $submissionProfile->requires_pnr ? 'PNR mandatory' : 'PNR not flagged' }} · {{ $submissionProfile->requires_ticket ? 'Ticket mandatory' : 'Ticket not flagged' }}</p>
+                </div>
+                <div>
+                    <span class="text-gray-500">Destination</span>
+                    <p class="font-medium break-all">
+                        @if($submissionProfile->submission_method === 'email' && $submissionProfile->main_email)
+                            <a href="mailto:{{ $submissionProfile->main_email }}" class="text-blue-600 hover:underline">{{ $submissionProfile->main_email }}</a>
+                        @elseif($submissionProfile->webform_url)
+                            <a href="{{ $submissionProfile->webform_url }}" target="_blank" rel="noopener" class="text-blue-600 hover:underline">{{ \Illuminate\Support\Str::limit($submissionProfile->webform_url, 48) }}</a>
+                        @elseif($submissionProfile->submission_link)
+                            {{ \Illuminate\Support\Str::limit($submissionProfile->submission_link, 80) }}
+                        @else
+                            —
+                        @endif
+                    </p>
+                </div>
+            </div>
+            @if($submissionProfile->requirements)
+                <p class="text-sm text-gray-600 mb-4"><span class="text-gray-500">Airline requirements:</span> {{ $submissionProfile->requirements }}</p>
+            @endif
+            @if($submissionProfile->other_links)
+                <p class="text-sm text-gray-600 mb-4"><span class="text-gray-500">Other links / fallback:</span> {{ \Illuminate\Support\Str::limit($submissionProfile->other_links, 300) }}</p>
+            @endif
+
+            @can('update', $claim)
+                <form method="POST" action="{{ route('claims.submission-draft.store', $claim) }}" class="mb-4">
+                    @csrf
+                    <button type="submit" class="bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 text-sm font-medium">Prepare Submission Draft</button>
+                </form>
+            @endcan
+        @else
+            <p class="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-md p-3">No submission profile matches this claim's airline yet (matched by airline name or flight-number prefix). Profiles awaiting review are seeded from the Airline DB.</p>
+        @endif
+
+        @php $latestDraft = $claim->submissionDrafts->first(); @endphp
+        @if($latestDraft)
+            <div class="border rounded-lg p-4 text-gray-800 {{ $latestDraft->isApproved() ? 'border-green-300 bg-green-50' : 'border-yellow-300 bg-yellow-50' }}">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="font-medium" style="color:#1f2937">
+                        {{ $latestDraft->isApproved() ? '✅ Approved for human sending' : '✏️ Draft — awaiting approval' }}
+                        <span class="text-xs font-normal text-gray-500">(not sent)</span>
+                    </span>
+                    <span class="text-xs text-gray-500">via {{ $latestDraft->channel_snapshot }}</span>
+                </div>
+                <p class="text-xs text-gray-500 mb-3">
+                    Prepared by {{ $latestDraft->preparedBy?->name ?? '—' }} · {{ $latestDraft->created_at->format('d/m/Y H:i') }}
+                    @if($latestDraft->isApproved()) · Approved by {{ $latestDraft->approvedBy?->name ?? '—' }} · {{ $latestDraft->approved_at?->format('d/m/Y H:i') }} @endif
+                </p>
+                <p class="text-sm"><span class="text-gray-500">Subject:</span> <span class="font-medium">{{ $latestDraft->subject }}</span></p>
+                <pre class="text-sm whitespace-pre-wrap bg-white border border-gray-200 rounded-md p-3 mt-2">{{ $latestDraft->body }}</pre>
+                @if(!$latestDraft->isApproved())
+                    @can('update', $claim)
+                        <form method="POST" action="{{ route('claims.submission-draft.approve', [$claim, $latestDraft]) }}" class="mt-3">
+                            @csrf
+                            <button type="submit" class="bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700 text-sm font-medium" onclick="return confirm('Approve this draft? It will still NOT be sent automatically — a person sends it manually afterwards.')">Approve Draft (still not sent)</button>
+                        </form>
+                    @endcan
+                @else
+                    <p class="text-sm text-green-800 mt-3">Approved. A person now sends this manually via: <span class="font-medium">{{ $latestDraft->channel_snapshot }}</span></p>
+                @endif
+            </div>
+        @endif
     </div>
 
     <!-- EoC Summary -->
