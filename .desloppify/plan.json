@@ -1,7 +1,7 @@
 {
   "version": 8,
   "created": "2026-12-14T02:21:21+00:00",
-  "updated": "2026-12-14T02:26:02+00:00",
+  "updated": "2026-12-14T02:26:16+00:00",
   "queue_order": [],
   "deferred": [],
   "skipped": {
@@ -441,8 +441,8 @@
     "test_coverage::app/Console/Kernel.php::untested_module": {
       "issue_id": "test_coverage::app/Console/Kernel.php::untested_module",
       "created_at": "2026-12-14T02:21:21+00:00",
-      "cluster": "auto/test_coverage-untested_module",
-      "updated_at": "2026-12-14T02:21:21+00:00"
+      "cluster": null,
+      "updated_at": "2026-12-14T02:26:16+00:00"
     },
     "test_coverage::app/Services/Search/LiveSearchService.php::untested_critical": {
       "issue_id": "test_coverage::app/Services/Search/LiveSearchService.php::untested_critical",
@@ -630,8 +630,7 @@
         "test_coverage::app/Console/Commands/SendDigestCommand.php::untested_module",
         "test_coverage::app/Http/Controllers/ClaimAttachmentController.php::untested_module",
         "test_coverage::app/Policies/ClaimPolicy.php::untested_module",
-        "test_coverage::database/seeders/UserSeeder.php::untested_module",
-        "test_coverage::app/Console/Kernel.php::untested_module"
+        "test_coverage::database/seeders/UserSeeder.php::untested_module"
       ],
       "created_at": "2026-12-14T02:21:21+00:00",
       "updated_at": "2026-12-14T02:21:21+00:00",
@@ -696,7 +695,18 @@
       "execution_policy": "planned_only"
     }
   },
-  "superseded": {},
+  "superseded": {
+    "test_coverage::app/Console/Kernel.php::untested_module": {
+      "original_id": "test_coverage::app/Console/Kernel.php::untested_module",
+      "original_detector": "test_coverage",
+      "original_file": "app/Console/Kernel.php",
+      "original_summary": "Untested module (27 LOC, 0 importers)",
+      "status": "superseded",
+      "superseded_at": "2026-12-14T02:26:16+00:00",
+      "remapped_to": null,
+      "candidates": []
+    }
+  },
   "promoted_ids": [],
   "plan_start_scores": {
     "strict": 19.9,
@@ -1111,6 +1121,36 @@
         "kind": "permanent",
         "reason": null
       }
+    },
+    {
+      "timestamp": "2026-12-14T02:26:03+00:00",
+      "action": "commit_record",
+      "issue_ids": [
+        "orphaned::app/Console/Kernel.php"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": null,
+      "detail": {
+        "sha": "fbe8cae3c09f",
+        "branch": "desloppify/code-health"
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:26:16+00:00",
+      "action": "reconcile",
+      "issue_ids": [
+        "test_coverage::app/Console/Kernel.php::untested_module"
+      ],
+      "cluster_name": null,
+      "actor": "system",
+      "note": null,
+      "detail": {
+        "superseded_count": 1,
+        "pruned_count": 0,
+        "resurfaced_count": 0,
+        "clusters_completed_count": 0
+      }
     }
   ],
   "epic_triage_meta": {},
@@ -1163,11 +1203,19 @@
       "recorded_at": "2026-12-14T02:24:31+00:00",
       "note": null,
       "cluster_name": null
+    },
+    {
+      "sha": "fbe8cae3c09f",
+      "branch": "desloppify/code-health",
+      "issue_ids": [
+        "orphaned::app/Console/Kernel.php"
+      ],
+      "recorded_at": "2026-12-14T02:26:03+00:00",
+      "note": null,
+      "cluster_name": null
     }
   ],
-  "uncommitted_issues": [
-    "orphaned::app/Console/Kernel.php"
-  ],
+  "uncommitted_issues": [],
   "commit_tracking_branch": null,
   "scan_count_at_plan_start": 1
 }
