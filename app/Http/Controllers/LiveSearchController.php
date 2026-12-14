@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ParsesFlexDates;
 use App\Models\Airport;
 use App\Models\EocEvent;
 use App\Services\Search\LiveSearchService;
@@ -10,6 +11,8 @@ use Illuminate\Http\Request;
 
 class LiveSearchController extends Controller
 {
+    use ParsesFlexDates;
+
     public function index(Request $request, LiveSearchService $liveSearch)
     {
         $airportRaw = trim((string) $request->query('airport', ''));
@@ -23,7 +26,7 @@ class LiveSearchController extends Controller
         }
 
         if ($dateRaw !== '') {
-            $date = $this->parseDate($dateRaw);
+            $date = $this->parseFlexDate($dateRaw);
             if ($date === null) {
                 $formError = trim($formError.' Enter the date as DD/MM/YYYY or DD-MM-YYYY (e.g. 14/05/2026).');
             }
@@ -116,24 +119,4 @@ class LiveSearchController extends Controller
         };
     }
 
-    /**
-     * Accepts European DD/MM/YYYY (and ISO YYYY-MM-DD for shared links).
-     * Returns a Y-m-d string, or null when the value is not a real date.
-     */
-    private function parseDate(string $value): ?string
-    {
-        if (preg_match('#^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$#', $value, $m)) {
-            return checkdate((int) $m[2], (int) $m[1], (int) $m[3])
-                ? sprintf('%04d-%02d-%02d', (int) $m[3], (int) $m[2], (int) $m[1])
-                : null;
-        }
-
-        if (preg_match('#^(\d{4})-(\d{1,2})-(\d{1,2})$#', $value, $m)) {
-            return checkdate((int) $m[2], (int) $m[3], (int) $m[1])
-                ? sprintf('%04d-%02d-%02d', (int) $m[1], (int) $m[2], (int) $m[3])
-                : null;
-        }
-
-        return null;
-    }
 }

@@ -1,7 +1,7 @@
 {
   "version": 8,
   "created": "2026-12-14T02:21:21+00:00",
-  "updated": "2026-12-14T02:22:42+00:00",
+  "updated": "2026-12-14T02:23:49+00:00",
   "queue_order": [],
   "deferred": [],
   "skipped": {},
@@ -734,31 +734,100 @@
       "detail": {
         "changes": true
       }
+    },
+    {
+      "timestamp": "2026-12-14T02:22:44+00:00",
+      "action": "commit_record",
+      "issue_ids": [
+        "unused::app/Console/Commands/SendDigestCommand.php::unused_import::6",
+        "unused::app/Http/Controllers/AdminController.php::unused_import::6",
+        "unused::app/Http/Controllers/ClaimController.php::unused_import::11",
+        "unused::app/Http/Controllers/ClaimController.php::unused_import::12",
+        "unused::app/Http/Controllers/ClaimController.php::unused_import::16",
+        "unused::app/Http/Controllers/DataController.php::unused_import::8",
+        "unused::app/Models/Country.php::unused_import::7",
+        "unused::app/Models/EocEvent.php::unused_import::7",
+        "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::7",
+        "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::10",
+        "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::12",
+        "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::13",
+        "unused::app/Services/Claims/CsvImportService.php::unused_import::8",
+        "unused::app/Services/Claims/NotificationService.php::unused_import::6",
+        "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::6",
+        "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::7",
+        "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::10",
+        "unused::database/seeders/RoleAndPermissionSeeder.php::unused_import::5",
+        "unused::tests/Feature/ClaimImportTest.php::unused_import::6",
+        "unused::tests/Feature/ClaimImportTest.php::unused_import::7"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": null,
+      "detail": {
+        "sha": "761a9f0c252a",
+        "branch": "desloppify/code-health"
+      }
+    },
+    {
+      "timestamp": "2026-12-14T02:23:49+00:00",
+      "action": "done",
+      "issue_ids": [
+        "dupes::app/Http/Controllers/EocEventController.php::parseFlexDate::app/Http/Controllers/EocExportController.php::parseFlexDate"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Extracted ParsesFlexDates trait; removed identical copies from EocEventController, EocExportController and LiveSearchController (parseDate renamed to parseFlexDate)",
+      "detail": {}
+    },
+    {
+      "timestamp": "2026-12-14T02:23:49+00:00",
+      "action": "resolve",
+      "issue_ids": [
+        "dupes::app/Http/Controllers/EocEventController.php::parseFlexDate::app/Http/Controllers/EocExportController.php::parseFlexDate"
+      ],
+      "cluster_name": null,
+      "actor": "user",
+      "note": "Extracted ParsesFlexDates trait; removed identical copies from EocEventController, EocExportController and LiveSearchController (parseDate renamed to parseFlexDate)",
+      "detail": {
+        "status": "fixed",
+        "attestation": "I have actually Extracted ParsesFlexDates trait; removed identical copies from EocEventController, EocExportController and LiveSearchController (parseDate renamed to parseFlexDate) and I am not gaming the score."
+      }
     }
   ],
   "epic_triage_meta": {},
-  "commit_log": [],
+  "commit_log": [
+    {
+      "sha": "761a9f0c252a",
+      "branch": "desloppify/code-health",
+      "issue_ids": [
+        "unused::app/Console/Commands/SendDigestCommand.php::unused_import::6",
+        "unused::app/Http/Controllers/AdminController.php::unused_import::6",
+        "unused::app/Http/Controllers/ClaimController.php::unused_import::11",
+        "unused::app/Http/Controllers/ClaimController.php::unused_import::12",
+        "unused::app/Http/Controllers/ClaimController.php::unused_import::16",
+        "unused::app/Http/Controllers/DataController.php::unused_import::8",
+        "unused::app/Models/Country.php::unused_import::7",
+        "unused::app/Models/EocEvent.php::unused_import::7",
+        "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::7",
+        "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::10",
+        "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::12",
+        "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::13",
+        "unused::app/Services/Claims/CsvImportService.php::unused_import::8",
+        "unused::app/Services/Claims/NotificationService.php::unused_import::6",
+        "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::6",
+        "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::7",
+        "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::10",
+        "unused::database/seeders/RoleAndPermissionSeeder.php::unused_import::5",
+        "unused::tests/Feature/ClaimImportTest.php::unused_import::6",
+        "unused::tests/Feature/ClaimImportTest.php::unused_import::7"
+      ],
+      "recorded_at": "2026-12-14T02:22:44+00:00",
+      "note": null,
+      "cluster_name": null
+    }
+  ],
   "uncommitted_issues": [
-    "unused::app/Console/Commands/SendDigestCommand.php::unused_import::6",
-    "unused::app/Http/Controllers/AdminController.php::unused_import::6",
-    "unused::app/Http/Controllers/ClaimController.php::unused_import::11",
-    "unused::app/Http/Controllers/ClaimController.php::unused_import::12",
-    "unused::app/Http/Controllers/ClaimController.php::unused_import::16",
-    "unused::app/Http/Controllers/DataController.php::unused_import::8",
-    "unused::app/Models/Country.php::unused_import::7",
-    "unused::app/Models/EocEvent.php::unused_import::7",
-    "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::7",
-    "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::10",
-    "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::12",
-    "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::13",
-    "unused::app/Services/Claims/CsvImportService.php::unused_import::8",
-    "unused::app/Services/Claims/NotificationService.php::unused_import::6",
-    "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::6",
-    "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::7",
-    "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::10",
-    "unused::database/seeders/RoleAndPermissionSeeder.php::unused_import::5",
-    "unused::tests/Feature/ClaimImportTest.php::unused_import::6",
-    "unused::tests/Feature/ClaimImportTest.php::unused_import::7"
+    "dupes::app/Http/Controllers/EocEventController.php::parseFlexDate::app/Http/Controllers/EocExportController.php::parseFlexDate"
   ],
   "commit_tracking_branch": null,
   "scan_count_at_plan_start": 1

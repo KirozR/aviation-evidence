@@ -4,7 +4,7 @@
   "last_scan": "2026-12-14T02:21:21+00:00",
   "scan_count": 1,
   "overall_score": 19.9,
-  "objective_score": 79.7,
+  "objective_score": 79.8,
   "strict_score": 19.9,
   "verified_strict_score": 79.7,
   "stats": {
@@ -12,8 +12,8 @@
     "auto_resolved": 0,
     "deferred": 0,
     "false_positive": 0,
-    "fixed": 20,
-    "open": 76,
+    "fixed": 21,
+    "open": 75,
     "triaged_out": 0,
     "wontfix": 0,
     "by_tier": {
@@ -21,8 +21,8 @@
         "auto_resolved": 0,
         "deferred": 0,
         "false_positive": 0,
-        "fixed": 0,
-        "open": 4,
+        "fixed": 1,
+        "open": 3,
         "triaged_out": 0,
         "wontfix": 0
       },
@@ -2909,11 +2909,11 @@
           }
         ]
       },
-      "status": "open",
-      "note": null,
+      "status": "fixed",
+      "note": "Extracted ParsesFlexDates trait; removed identical copies from EocEventController, EocExportController and LiveSearchController (parseDate renamed to parseFlexDate)",
       "first_seen": "2026-12-14T02:21:21+00:00",
       "last_seen": "2026-12-14T02:21:21+00:00",
-      "resolved_at": null,
+      "resolved_at": "2026-12-14T02:23:49+00:00",
       "reopen_count": 0,
       "work_item_kind": "mechanical_defect",
       "issue_kind": "mechanical_defect",
@@ -2922,7 +2922,13 @@
       "zone": "production",
       "suppressed": false,
       "suppressed_at": null,
-      "suppression_pattern": null
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually Extracted ParsesFlexDates trait; removed identical copies from EocEventController, EocExportController and LiveSearchController (parseDate renamed to parseFlexDate) and I am not gaming the score.",
+        "attested_at": "2026-12-14T02:23:49+00:00",
+        "scan_verified": false
+      }
     },
     "dupes::database/seeders/AirlineSubmissionProfilesSeeder.php::rows::database/seeders/ReferenceDataSeeder.php::rows": {
       "id": "dupes::database/seeders/AirlineSubmissionProfilesSeeder.php::rows::database/seeders/ReferenceDataSeeder.php::rows",
@@ -4693,18 +4699,18 @@
       }
     },
     "Duplication": {
-      "score": 92.4,
-      "strict": 92.4,
+      "score": 92.9,
+      "strict": 92.9,
       "verified_strict_score": 92.4,
       "checks": 173,
-      "failing": 18,
+      "failing": 17,
       "tier": 3,
       "detectors": {
         "dupes": {
           "potential": 155,
-          "pass_rate": 0.9870967741935484,
-          "failing": 2,
-          "weighted_failures": 2.0
+          "pass_rate": 0.9935483870967742,
+          "failing": 1,
+          "weighted_failures": 1.0
         },
         "boilerplate_duplication": {
           "potential": 18,

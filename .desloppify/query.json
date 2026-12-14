@@ -1,45 +1,26 @@
 {
   "command": "resolve",
   "patterns": [
-    "auto/unused"
+    "dupes::app/Http/Controllers/EocEventController.php::parseFlexDate::app/Http/Controllers/EocExportController.php::parseFlexDate"
   ],
   "status": "fixed",
   "resolved": [
-    "unused::app/Console/Commands/SendDigestCommand.php::unused_import::6",
-    "unused::app/Http/Controllers/AdminController.php::unused_import::6",
-    "unused::app/Http/Controllers/ClaimController.php::unused_import::11",
-    "unused::app/Http/Controllers/ClaimController.php::unused_import::12",
-    "unused::app/Http/Controllers/ClaimController.php::unused_import::16",
-    "unused::app/Http/Controllers/DataController.php::unused_import::8",
-    "unused::app/Models/Country.php::unused_import::7",
-    "unused::app/Models/EocEvent.php::unused_import::7",
-    "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::7",
-    "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::10",
-    "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::12",
-    "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::13",
-    "unused::app/Services/Claims/CsvImportService.php::unused_import::8",
-    "unused::app/Services/Claims/NotificationService.php::unused_import::6",
-    "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::6",
-    "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::7",
-    "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::10",
-    "unused::database/seeders/RoleAndPermissionSeeder.php::unused_import::5",
-    "unused::tests/Feature/ClaimImportTest.php::unused_import::6",
-    "unused::tests/Feature/ClaimImportTest.php::unused_import::7"
+    "dupes::app/Http/Controllers/EocEventController.php::parseFlexDate::app/Http/Controllers/EocExportController.php::parseFlexDate"
   ],
-  "count": 20,
+  "count": 1,
   "next_command": "desloppify next",
   "overall_score": 19.9,
-  "objective_score": 79.7,
+  "objective_score": 79.8,
   "strict_score": 19.9,
   "verified_strict_score": 79.7,
   "prev_overall_score": 19.9,
   "prev_objective_score": 79.7,
   "prev_strict_score": 19.9,
   "prev_verified_strict_score": 79.7,
-  "attestation": "I have actually Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed and I am not gaming the score.",
+  "attestation": "I have actually Extracted ParsesFlexDates trait; removed identical copies from EocEventController, EocExportController and LiveSearchController (parseDate renamed to parseFlexDate) and I am not gaming the score.",
   "narrative": {
     "phase": "first_scan",
-    "headline": "First scan complete. 76 open issues across 3 dimensions.",
+    "headline": "First scan complete. 75 open issues across 3 dimensions.",
     "dimensions": {
       "lowest_dimensions": [
         {
@@ -96,8 +77,8 @@
       {
         "type": "refactor",
         "detector": "dupes",
-        "count": 2,
-        "description": "2 dupes work items \u2014 extract shared utility or consolidate duplicates",
+        "count": 1,
+        "description": "1 dupes work items \u2014 extract shared utility or consolidate duplicates",
         "command": "desloppify show dupes --status open",
         "impact": 0.0,
         "dimension": "Duplication",
@@ -141,7 +122,7 @@
     "strategy": {
       "fixer_leverage": {
         "auto_fixable_count": 0,
-        "total_count": 76,
+        "total_count": 75,
         "coverage": 0.0,
         "impact_ratio": 0.0,
         "recommendation": "none"
