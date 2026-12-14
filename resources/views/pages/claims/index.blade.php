@@ -41,8 +41,8 @@
         <button type="submit" class="bg-gray-200 px-4 py-2 rounded-md text-sm hover:bg-gray-300">Filter</button>
     </form>
 
-    <div class="bg-white rounded-lg shadow overflow-hidden">
-        <table class="min-w-full divide-y divide-gray-200">
+    <div class="bg-white rounded-lg shadow overflow-x-auto">
+        <table class="min-w-[760px] w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
                     <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Internal ID</th>
@@ -57,8 +57,10 @@
             <tbody class="divide-y divide-gray-200">
                 @forelse($claims as $claim)
                     <tr class="hover:bg-gray-50">
-                        <td class="px-4 py-3 text-sm font-medium">{{ $claim->internal_id }}</td>
-                        <td class="px-4 py-3 text-sm">
+                        <td class="px-4 py-3 text-sm font-medium whitespace-nowrap">
+                            <a href="{{ route('claims.show', $claim) }}" class="text-blue-600 hover:text-blue-800 hover:underline" title="Open claim details">{{ $claim->internal_id }}</a>
+                        </td>
+                        <td class="px-4 py-3 text-sm whitespace-nowrap">
                             @foreach($claim->legs as $leg)
                                 {{ $leg->dep_airport }}→{{ $leg->arr_airport }}@if(!$loop->last), @endif
                             @endforeach
@@ -82,8 +84,8 @@
                                 <span class="text-gray-400">—</span>
                             @endif
                         </td>
-                        <td class="px-4 py-3 text-sm">{{ $claim->eoc_recommendation ?? '—' }}</td>
-                        <td class="px-4 py-3 text-sm">{{ $claim->assignedAgent?->name ?? 'Unassigned' }}</td>
+                        <td class="px-4 py-3 text-sm whitespace-nowrap">{{ $claim->eoc_recommendation ?? '—' }}</td>
+                        <td class="px-4 py-3 text-sm whitespace-nowrap">{{ $claim->assignedAgent?->name ?? 'Unassigned' }}</td>
                         <td class="px-4 py-3 text-sm">
                             <a href="{{ route('claims.show', $claim) }}" class="text-blue-600 hover:text-blue-800">View</a>
                         </td>
