@@ -9,6 +9,7 @@ use App\Http\Controllers\AuditController;
 use App\Http\Controllers\CourtDecisionController;
 use App\Http\Controllers\LiveSearchController;
 use App\Http\Controllers\EocEventController;
+use App\Http\Controllers\EocExportController;
 use App\Http\Controllers\ClaimAttachmentController;
 use App\Http\Controllers\ClaimSubmissionDraftController;
 use App\Http\Controllers\EocImportController;
@@ -66,6 +67,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/search/live', [LiveSearchController::class, 'index'])->name('search.live');
     Route::post('/search/live/save', [LiveSearchController::class, 'saveEoc'])->name('search.live.save');
     Route::get('/eoc', [EocEventController::class, 'index'])->name('eoc.index');
+    Route::get('/eoc/export', EocExportController::class)->name('eoc.export');
 
     // Claims import must come before the resource so `claims/import`
     // is not captured by `claims/{claim}`.

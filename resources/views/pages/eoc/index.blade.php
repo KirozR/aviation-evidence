@@ -57,12 +57,17 @@
             <input type="checkbox" name="verified" value="1" {{ $filters['verified'] ? 'checked' : '' }}> Verified only
         </label>
         <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">Search Events</button>
+        <button type="submit" formaction="{{ route('eoc.export') }}" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded inline-flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0 4-4m-4 4-4-4"/><path stroke-linecap="round" stroke-linejoin="round" d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            Export CSV
+        </button>
         <a href="{{ route('eoc.index') }}" class="text-sm text-gray-500 hover:underline pb-2">Clear</a>
+        <p class="w-full text-xs text-gray-500">Export downloads the filtered events as CSV — set From/To to choose a period, or export with no filters for the whole database. The file mirrors the EoC DB sheet (DATEAirport key, EVENT, DECISION) and re-imports cleanly.</p>
     </form>
 
-    @if(!empty($dateError))
+    @if(!empty($dateError) || session('error'))
         <div class="bg-red-50 border border-red-200 rounded-md p-4 mb-6">
-            <p class="text-red-700 text-sm">{{ $dateError }}</p>
+            <p class="text-red-700 text-sm">{{ $dateError ?: session('error') }}</p>
         </div>
     @endif
 

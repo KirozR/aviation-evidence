@@ -45,7 +45,8 @@
     <div class="bg-gray-50 rounded-lg p-4 text-sm text-gray-600">
         <h4 class="font-medium mb-2">Notes:</h4>
         <ul class="list-disc inside ml-4 space-y-1">
-            <li>Import is idempotent — re-importing the same file won't create duplicates.</li>
+            <li>Import is idempotent — re-importing the same file won't create duplicates. Re-importing an existing event with a new source link, higher grade or verified flag <strong>updates</strong> that event instead of skipping it (see the Updated count above).</li>
+            <li>Need a copy of the current database first? <a href="{{ route('eoc.index') }}" class="text-blue-600 hover:underline">Open the EoC Events page</a>, choose a period, and click <strong>Export CSV</strong> — the downloaded file uses the same columns and re-imports cleanly.</li>
             <li>Errors are reported per row (unknown airport/airline/country codes, bad dates), not the whole batch.</li>
             <li>Only import events you have verified against the linked source; set <code>is_verified=1</code> only for checked rows.</li>
         </ul>
