@@ -1,43 +1,58 @@
 @extends('layouts.app')
 
 @section('content')
-    <section class="rounded-2xl shadow-lg px-6 py-8 sm:px-10 sm:py-10 mb-8 text-white" style="background:linear-gradient(135deg,#0f2b46 0%,#1d4ed8 100%)">
+    <section class="relative overflow-hidden rounded-3xl shadow-xl px-6 py-10 sm:px-10 sm:py-12 mb-8 text-white" style="background:linear-gradient(120deg,#0f2b46 0%,#123e6b 45%,#1d6fdc 100%)">
+        {{-- Sky decorations (DESIGN.md §7): contour rings, ambient glows, dotted flight path --}}
+        <svg class="absolute -top-28 -right-28 w-[420px] h-[420px] opacity-25 pointer-events-none" viewBox="0 0 420 420" fill="none" aria-hidden="true">
+            <circle cx="210" cy="210" r="60" stroke="white" stroke-width="1"/>
+            <circle cx="210" cy="210" r="110" stroke="white" stroke-width="1"/>
+            <circle cx="210" cy="210" r="160" stroke="white" stroke-width="1"/>
+            <circle cx="210" cy="210" r="205" stroke="white" stroke-width="1"/>
+        </svg>
+        <div class="absolute -left-20 top-10 w-64 h-64 rounded-full blur-3xl pointer-events-none" style="background:rgba(56,189,248,.35)" aria-hidden="true"></div>
+        <div class="absolute -bottom-24 right-24 w-80 h-80 rounded-full blur-3xl pointer-events-none" style="background:rgba(0,195,137,.35)" aria-hidden="true"></div>
+        <svg class="absolute bottom-4 left-0 w-full opacity-50 pointer-events-none" viewBox="0 0 1200 120" fill="none" aria-hidden="true" preserveAspectRatio="none">
+            <path d="M-10 95 C 300 10, 650 130, 1210 35" stroke="white" stroke-width="2" stroke-dasharray="1 10" stroke-linecap="round"/>
+        </svg>
+        <svg class="absolute right-14 bottom-10 w-7 h-7 rotate-12 pointer-events-none" style="color:#2bd69f" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M22 2 11 13"/><path stroke-linecap="round" stroke-linejoin="round" d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
+        <div class="relative z-10">
         <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-sky-200 mb-3">EC261 · UK261 claim assessment</p>
-        <h2 class="text-2xl sm:text-3xl font-bold leading-tight mb-3">Assess every claim with evidence you can cite.</h2>
-        <p class="text-sky-100 text-sm sm:text-base max-w-2xl mb-6">Search the verified extraordinary-circumstances database, run a live source check for any airport, then decide — the system recommends, you decide.</p>
+        <h2 class="text-2xl sm:text-4xl font-bold leading-tight mb-3">Assess every claim with evidence you can cite.</h2>
+        <p class="text-sky-100 text-sm sm:text-base max-w-2xl mb-7">Search the verified extraordinary-circumstances database, run a live source check for any airport, then decide — the system recommends, you decide.</p>
         <div class="flex flex-wrap gap-3">
-            <a href="{{ route('search.live') }}" class="ae-hero-primary inline-flex items-center gap-2 bg-white text-blue-800 font-semibold px-5 py-2.5 rounded-lg shadow hover:bg-sky-50">
+            <a href="{{ route('search.live') }}" class="ae-hero-primary inline-flex items-center gap-2 font-semibold px-6 py-3 rounded-full shadow-lg hover:-translate-y-0.5">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
                 Live Event Search
             </a>
-            <a href="{{ route('eoc.index') }}" class="inline-flex items-center gap-2 border border-white/50 text-white font-semibold px-5 py-2.5 rounded-lg hover:bg-white/10">
+            <a href="{{ route('eoc.index') }}" class="inline-flex items-center gap-2 border border-white/60 text-white font-semibold px-6 py-3 rounded-full hover:bg-white/10 hover:-translate-y-0.5">
                 Search EoC Events
             </a>
         </div>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-8">
-            <div class="rounded-xl bg-white/10 px-4 py-3">
+            <div class="rounded-2xl bg-white/10 border border-white/15 backdrop-blur px-5 py-4">
                 <p class="text-2xl font-bold">{{ $eocTotal ?? 0 }}</p>
                 <p class="text-xs text-sky-200 uppercase tracking-wide">EoC events recorded</p>
             </div>
-            <div class="rounded-xl bg-white/10 px-4 py-3">
+            <div class="rounded-2xl bg-white/10 border border-white/15 backdrop-blur px-5 py-4">
                 <p class="text-2xl font-bold">{{ $openClaims ?? 0 }}</p>
                 <p class="text-xs text-sky-200 uppercase tracking-wide">Open claims</p>
             </div>
-            <div class="rounded-xl bg-white/10 px-4 py-3">
+            <div class="rounded-2xl bg-white/10 border border-white/15 backdrop-blur px-5 py-4">
                 <p class="text-2xl font-bold">{{ $trustedDomains ?? 0 }}</p>
                 <p class="text-xs text-sky-200 uppercase tracking-wide">Trusted sources learned</p>
             </div>
-            <div class="rounded-xl bg-white/10 px-4 py-3">
+            <div class="rounded-2xl bg-white/10 border border-white/15 backdrop-blur px-5 py-4">
                 <p class="text-2xl font-bold">{{ $courtDecisions ?? 0 }}</p>
                 <p class="text-xs text-sky-200 uppercase tracking-wide">Court decisions</p>
             </div>
+        </div>
         </div>
     </section>
 
     <h2 class="text-2xl font-bold mb-6">Dashboard</h2>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <a href="{{ route('eoc.index') }}" class="ae-card bg-white rounded-xl border border-gray-200 shadow p-6 border-l-4 border-red-500 group">
-            <span class="inline-flex w-10 h-10 rounded-lg bg-red-50 text-red-600 items-center justify-center mb-3">
+            <span class="inline-flex w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 to-rose-400 text-white shadow items-center justify-center mb-3">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l2.5 2.5"/><circle cx="12" cy="12" r="9"/></svg>
             </span>
             <h3 class="font-semibold text-lg mb-2">EOC Events</h3>
@@ -69,7 +84,7 @@
             <span class="text-sm font-medium text-blue-600 group-hover:underline">Read judgments →</span>
         </a>
         <a href="{{ route('search.live') }}" class="ae-card bg-white rounded-xl border border-gray-200 shadow p-6 border-l-4 border-blue-500 group">
-            <span class="inline-flex w-10 h-10 rounded-lg bg-blue-50 text-blue-600 items-center justify-center mb-3">
+            <span class="inline-flex w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 text-white shadow items-center justify-center mb-3">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
             </span>
             <h3 class="font-semibold text-lg mb-2">Live Event Search</h3>

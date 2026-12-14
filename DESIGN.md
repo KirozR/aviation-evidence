@@ -47,6 +47,15 @@ never shouts; evidence, dates and source links carry the weight.
 - **Panel Slate** (#1E293B) – Cards and inputs on dark.
 - **Muted Steel** (#64748B / #94A3B8) – Secondary text and borders on dark.
 
+### Takeoff Accents (AirHelp / Refly inspired, backgrounds only)
+- **Takeoff Mint** (#00C389) – The single upbeat accent: hero primary CTA
+  pill ("Live Event Search", "Sign In"), live-search gradient chips. Used
+  sparingly so it keeps its "go" energy; never for legal-status meaning.
+- **Horizon Sky** (#38BDF8) and **Sky Wash** (#EAF3FF) – Background-only
+  tints: gradient stops in heroes, the sky-wash page fade behind content
+  in light mode, decorative contour arcs and glow blobs. Decoration lives
+  behind marketing/hero surfaces only — never behind evidence text.
+
 ### Functional States (reserved semantics — never decorative)
 - **EoC Alert Red** (#EF4444) – Extraordinary-circumstance confirmed,
   EoC Events accents, destructive actions. Red always means "the event
@@ -169,3 +178,25 @@ When creating new screens for Aviation Evidence, reference this language:
 
 Incremental iteration: change ONE component family at a time (nav, then
 cards, then forms), keep texts/routes stable, and verify in both themes.
+
+## 7. Sky Backgrounds (AirHelp / Refly-inspired)
+
+Consumer flight-compensation brands (AirHelp, and our own Refly) pair deep
+navy skies with bright mint calls to action, soft contour arcs, dotted
+flight paths and airy photography-free gradients. We borrow the *grammar*,
+not the assets — everything is CSS/SVG, self-hostable, no external images:
+
+- **Hero sky:** Deep Flight Navy → Signal Sky gradient at 120°, with
+  low-opacity white contour circles (radar/route rings), one Takeoff Mint
+  ambient glow, and a dashed flight-path arc ending in a paper-plane mark.
+- **Page sky-wash (light mode):** Horizon Sky fading into Cloud Paper
+  within the first viewport height, so content sits under open sky;
+  Night Ops keeps its flat ink background with the navy header.
+- **Pill hero CTAs:** Fully rounded Takeoff Mint pill with deep-green text
+  for the single most important action per screen; secondary actions are
+  white-outline pills on navy, Signal Sky pills on light surfaces.
+- **Icon chips:** Small rounded squares with soft two-stop gradients
+  (semantic hue per destination), white glyphs.
+- **Restraint rule:** decoration opacity stays low (≤35%), sits behind
+  content (`aria-hidden`, `pointer-events-none`), and disappears
+  gracefully — evidence tables and claim documents remain flat and quiet.

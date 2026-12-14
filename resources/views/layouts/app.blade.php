@@ -8,7 +8,8 @@
     <script>try{var t=localStorage.getItem('aviation-theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}</script>
     <style>
         /* Design tokens — see DESIGN.md (Stitch design-md skill) */
-        html.dark body{background-color:#0f172a !important;color:#e2e8f0}
+        body{background:linear-gradient(180deg,#dbeafe 0%,#eaf3ff 180px,#f3f4f6 420px)}
+        html.dark body{background-color:#0f172a !important;background-image:none !important;color:#e2e8f0}
         html.dark .bg-white{background-color:#1e293b !important}
         html.dark .bg-gray-50,html.dark .bg-gray-100{background-color:#1e293b !important}
         html.dark .text-gray-800,html.dark .text-gray-700,html.dark .text-gray-600{color:#e2e8f0 !important}
@@ -22,7 +23,9 @@
         html.dark .text-green-800,html.dark .text-green-600{color:#86efac !important}
         html.dark .text-red-700,html.dark .text-red-600{color:#fca5a5 !important}
         html.dark .text-blue-600{color:#60a5fa !important}
-        html.dark .ae-hero-primary{background-color:#ffffff !important;color:#1e3a8a !important}
+        .ae-hero-primary{background-color:#00c389;color:#052e22}
+        .ae-hero-primary:hover{background-color:#2bd69f}
+        html.dark .ae-hero-primary{background-color:#00c389 !important;color:#052e22 !important}
 
         /* Interactive polish (DESIGN.md §4): whisper-soft lift on cards,
            smooth state changes on controls, visible keyboard focus. */
