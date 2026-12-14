@@ -3,8 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Claim;
-use App\Models\ClaimLeg;
-use App\Models\User;
 use App\Services\Claims\CsvImportService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

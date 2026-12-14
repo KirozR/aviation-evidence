@@ -3,7 +3,6 @@
 namespace App\Services\Claims;
 
 use App\Models\Notification;
-use App\Models\User;
 
 class NotificationService
 {

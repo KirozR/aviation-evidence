@@ -4,13 +4,9 @@ namespace App\Services\Claims;
 
 use App\Models\Airline;
 use App\Models\Claim;
-use App\Models\ClaimLeg;
 use App\Models\EocEvent;
 use App\Models\Airport;
-use App\Models\Country;
 use App\Services\EoC\EoCEngine;
-use App\Services\Search\ImpactSummaryService;
-use Illuminate\Support\Facades\DB;
 
 class ClaimAssessmentService
 {

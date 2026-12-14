@@ -3,7 +3,6 @@
 namespace App\Console\Commands;
 
 use App\Models\Notification;
-use App\Services\Claims\NotificationService;
 use Illuminate\Console\Command;
 
 class SendDigestCommand extends Command

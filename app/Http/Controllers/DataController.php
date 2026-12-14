@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Airport;
 use App\Models\Country;
 use App\Models\EocEvent;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class DataController extends Controller
