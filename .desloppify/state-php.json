@@ -1,0 +1,5158 @@
+{
+  "version": 3,
+  "created": "2026-12-14T02:21:09+00:00",
+  "last_scan": "2026-12-14T02:21:21+00:00",
+  "scan_count": 1,
+  "overall_score": 19.9,
+  "objective_score": 79.7,
+  "strict_score": 19.9,
+  "verified_strict_score": 79.7,
+  "stats": {
+    "total": 96,
+    "auto_resolved": 0,
+    "deferred": 0,
+    "false_positive": 0,
+    "fixed": 20,
+    "open": 76,
+    "triaged_out": 0,
+    "wontfix": 0,
+    "by_tier": {
+      "2": {
+        "auto_resolved": 0,
+        "deferred": 0,
+        "false_positive": 0,
+        "fixed": 0,
+        "open": 4,
+        "triaged_out": 0,
+        "wontfix": 0
+      },
+      "3": {
+        "auto_resolved": 0,
+        "deferred": 0,
+        "false_positive": 0,
+        "fixed": 20,
+        "open": 72,
+        "triaged_out": 0,
+        "wontfix": 0
+      }
+    }
+  },
+  "work_items": {
+    "structural::app/Services/Search/LiveSearchService.php": {
+      "id": "structural::app/Services/Search/LiveSearchService.php",
+      "detector": "structural",
+      "file": "app/Services/Search/LiveSearchService.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Large file: large (624 LOC) / complexity score 45",
+      "detail": {
+        "loc": 624,
+        "complexity_score": 45,
+        "complexity_signals": [
+          "nesting depth 2",
+          "longest function 89 LOC",
+          "cyclomatic complexity 24",
+          "6 params",
+          "callback depth 2"
+        ]
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "structural::app/Services/EoC/EocCsvImportService.php": {
+      "id": "structural::app/Services/EoC/EocCsvImportService.php",
+      "detector": "structural",
+      "file": "app/Services/EoC/EocCsvImportService.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Large file: complexity score 210",
+      "detail": {
+        "complexity_score": 210,
+        "complexity_signals": [
+          "nesting depth 3",
+          "longest function 140 LOC",
+          "cyclomatic complexity 30",
+          "2 params"
+        ],
+        "loc": 209
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "structural::database/seeders/EocEventsSeeder.php": {
+      "id": "structural::database/seeders/EocEventsSeeder.php",
+      "detector": "structural",
+      "file": "database/seeders/EocEventsSeeder.php",
+      "tier": 3,
+      "confidence": "low",
+      "summary": "Large file: complexity score 111",
+      "detail": {
+        "complexity_score": 111,
+        "complexity_signals": [
+          "nesting depth 2",
+          "longest function 117 LOC",
+          "cyclomatic complexity 7"
+        ],
+        "loc": 135
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "script",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "unused::app/Console/Commands/SendDigestCommand.php::unused_import::6": {
+      "id": "unused::app/Console/Commands/SendDigestCommand.php::unused_import::6",
+      "detector": "unused",
+      "file": "app/Console/Commands/SendDigestCommand.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Unused import: NotificationService",
+      "detail": {},
+      "status": "fixed",
+      "note": "Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed",
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": "2026-12-14T02:22:42+00:00",
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed and I am not gaming the score.",
+        "attested_at": "2026-12-14T02:22:42+00:00",
+        "scan_verified": false
+      }
+    },
+    "unused::app/Http/Controllers/AdminController.php::unused_import::6": {
+      "id": "unused::app/Http/Controllers/AdminController.php::unused_import::6",
+      "detector": "unused",
+      "file": "app/Http/Controllers/AdminController.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Unused import: AuditLog",
+      "detail": {},
+      "status": "fixed",
+      "note": "Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed",
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": "2026-12-14T02:22:42+00:00",
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed and I am not gaming the score.",
+        "attested_at": "2026-12-14T02:22:42+00:00",
+        "scan_verified": false
+      }
+    },
+    "unused::app/Http/Controllers/ClaimController.php::unused_import::11": {
+      "id": "unused::app/Http/Controllers/ClaimController.php::unused_import::11",
+      "detector": "unused",
+      "file": "app/Http/Controllers/ClaimController.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Unused import: RetroMatchingService",
+      "detail": {},
+      "status": "fixed",
+      "note": "Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed",
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": "2026-12-14T02:22:42+00:00",
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed and I am not gaming the score.",
+        "attested_at": "2026-12-14T02:22:42+00:00",
+        "scan_verified": false
+      }
+    },
+    "unused::app/Http/Controllers/ClaimController.php::unused_import::12": {
+      "id": "unused::app/Http/Controllers/ClaimController.php::unused_import::12",
+      "detector": "unused",
+      "file": "app/Http/Controllers/ClaimController.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Unused import: NotificationService",
+      "detail": {},
+      "status": "fixed",
+      "note": "Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed",
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": "2026-12-14T02:22:42+00:00",
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed and I am not gaming the score.",
+        "attested_at": "2026-12-14T02:22:42+00:00",
+        "scan_verified": false
+      }
+    },
+    "unused::app/Http/Controllers/ClaimController.php::unused_import::16": {
+      "id": "unused::app/Http/Controllers/ClaimController.php::unused_import::16",
+      "detector": "unused",
+      "file": "app/Http/Controllers/ClaimController.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Unused import: Gate",
+      "detail": {},
+      "status": "fixed",
+      "note": "Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed",
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": "2026-12-14T02:22:42+00:00",
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed and I am not gaming the score.",
+        "attested_at": "2026-12-14T02:22:42+00:00",
+        "scan_verified": false
+      }
+    },
+    "unused::app/Http/Controllers/DataController.php::unused_import::8": {
+      "id": "unused::app/Http/Controllers/DataController.php::unused_import::8",
+      "detector": "unused",
+      "file": "app/Http/Controllers/DataController.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Unused import: Request",
+      "detail": {},
+      "status": "fixed",
+      "note": "Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed",
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": "2026-12-14T02:22:42+00:00",
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed and I am not gaming the score.",
+        "attested_at": "2026-12-14T02:22:42+00:00",
+        "scan_verified": false
+      }
+    },
+    "unused::app/Models/Country.php::unused_import::7": {
+      "id": "unused::app/Models/Country.php::unused_import::7",
+      "detector": "unused",
+      "file": "app/Models/Country.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Unused import: BelongsTo",
+      "detail": {},
+      "status": "fixed",
+      "note": "Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed",
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": "2026-12-14T02:22:42+00:00",
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed and I am not gaming the score.",
+        "attested_at": "2026-12-14T02:22:42+00:00",
+        "scan_verified": false
+      }
+    },
+    "unused::app/Models/EocEvent.php::unused_import::7": {
+      "id": "unused::app/Models/EocEvent.php::unused_import::7",
+      "detector": "unused",
+      "file": "app/Models/EocEvent.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Unused import: HasMany",
+      "detail": {},
+      "status": "fixed",
+      "note": "Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed",
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": "2026-12-14T02:22:42+00:00",
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed and I am not gaming the score.",
+        "attested_at": "2026-12-14T02:22:42+00:00",
+        "scan_verified": false
+      }
+    },
+    "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::7": {
+      "id": "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::7",
+      "detector": "unused",
+      "file": "app/Services/Claims/ClaimAssessmentService.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Unused import: ClaimLeg",
+      "detail": {},
+      "status": "fixed",
+      "note": "Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed",
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": "2026-12-14T02:22:42+00:00",
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed and I am not gaming the score.",
+        "attested_at": "2026-12-14T02:22:42+00:00",
+        "scan_verified": false
+      }
+    },
+    "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::10": {
+      "id": "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::10",
+      "detector": "unused",
+      "file": "app/Services/Claims/ClaimAssessmentService.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Unused import: Country",
+      "detail": {},
+      "status": "fixed",
+      "note": "Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed",
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": "2026-12-14T02:22:42+00:00",
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed and I am not gaming the score.",
+        "attested_at": "2026-12-14T02:22:42+00:00",
+        "scan_verified": false
+      }
+    },
+    "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::12": {
+      "id": "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::12",
+      "detector": "unused",
+      "file": "app/Services/Claims/ClaimAssessmentService.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Unused import: ImpactSummaryService",
+      "detail": {},
+      "status": "fixed",
+      "note": "Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed",
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": "2026-12-14T02:22:42+00:00",
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed and I am not gaming the score.",
+        "attested_at": "2026-12-14T02:22:42+00:00",
+        "scan_verified": false
+      }
+    },
+    "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::13": {
+      "id": "unused::app/Services/Claims/ClaimAssessmentService.php::unused_import::13",
+      "detector": "unused",
+      "file": "app/Services/Claims/ClaimAssessmentService.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Unused import: DB",
+      "detail": {},
+      "status": "fixed",
+      "note": "Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed",
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": "2026-12-14T02:22:42+00:00",
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed and I am not gaming the score.",
+        "attested_at": "2026-12-14T02:22:42+00:00",
+        "scan_verified": false
+      }
+    },
+    "unused::app/Services/Claims/CsvImportService.php::unused_import::8": {
+      "id": "unused::app/Services/Claims/CsvImportService.php::unused_import::8",
+      "detector": "unused",
+      "file": "app/Services/Claims/CsvImportService.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Unused import: Str",
+      "detail": {},
+      "status": "fixed",
+      "note": "Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed",
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": "2026-12-14T02:22:42+00:00",
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed and I am not gaming the score.",
+        "attested_at": "2026-12-14T02:22:42+00:00",
+        "scan_verified": false
+      }
+    },
+    "unused::app/Services/Claims/NotificationService.php::unused_import::6": {
+      "id": "unused::app/Services/Claims/NotificationService.php::unused_import::6",
+      "detector": "unused",
+      "file": "app/Services/Claims/NotificationService.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Unused import: User",
+      "detail": {},
+      "status": "fixed",
+      "note": "Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed",
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": "2026-12-14T02:22:42+00:00",
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed and I am not gaming the score.",
+        "attested_at": "2026-12-14T02:22:42+00:00",
+        "scan_verified": false
+      }
+    },
+    "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::6": {
+      "id": "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::6",
+      "detector": "unused",
+      "file": "app/Services/Evidence/EvidenceReportService.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Unused import: ClaimLeg",
+      "detail": {},
+      "status": "fixed",
+      "note": "Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed",
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": "2026-12-14T02:22:42+00:00",
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed and I am not gaming the score.",
+        "attested_at": "2026-12-14T02:22:42+00:00",
+        "scan_verified": false
+      }
+    },
+    "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::7": {
+      "id": "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::7",
+      "detector": "unused",
+      "file": "app/Services/Evidence/EvidenceReportService.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Unused import: EocEvent",
+      "detail": {},
+      "status": "fixed",
+      "note": "Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed",
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": "2026-12-14T02:22:42+00:00",
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed and I am not gaming the score.",
+        "attested_at": "2026-12-14T02:22:42+00:00",
+        "scan_verified": false
+      }
+    },
+    "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::10": {
+      "id": "unused::app/Services/Evidence/EvidenceReportService.php::unused_import::10",
+      "detector": "unused",
+      "file": "app/Services/Evidence/EvidenceReportService.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Unused import: Str",
+      "detail": {},
+      "status": "fixed",
+      "note": "Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed",
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": "2026-12-14T02:22:42+00:00",
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed and I am not gaming the score.",
+        "attested_at": "2026-12-14T02:22:42+00:00",
+        "scan_verified": false
+      }
+    },
+    "unused::database/seeders/RoleAndPermissionSeeder.php::unused_import::5": {
+      "id": "unused::database/seeders/RoleAndPermissionSeeder.php::unused_import::5",
+      "detector": "unused",
+      "file": "database/seeders/RoleAndPermissionSeeder.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Unused import: User",
+      "detail": {},
+      "status": "fixed",
+      "note": "Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed",
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": "2026-12-14T02:22:42+00:00",
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "script",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed and I am not gaming the score.",
+        "attested_at": "2026-12-14T02:22:42+00:00",
+        "scan_verified": false
+      }
+    },
+    "unused::tests/Feature/ClaimImportTest.php::unused_import::6": {
+      "id": "unused::tests/Feature/ClaimImportTest.php::unused_import::6",
+      "detector": "unused",
+      "file": "tests/Feature/ClaimImportTest.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Unused import: ClaimLeg",
+      "detail": {},
+      "status": "fixed",
+      "note": "Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed",
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": "2026-12-14T02:22:42+00:00",
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "test",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed and I am not gaming the score.",
+        "attested_at": "2026-12-14T02:22:42+00:00",
+        "scan_verified": false
+      }
+    },
+    "unused::tests/Feature/ClaimImportTest.php::unused_import::7": {
+      "id": "unused::tests/Feature/ClaimImportTest.php::unused_import::7",
+      "detector": "unused",
+      "file": "tests/Feature/ClaimImportTest.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Unused import: User",
+      "detail": {},
+      "status": "fixed",
+      "note": "Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed",
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": "2026-12-14T02:22:42+00:00",
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "test",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null,
+      "resolution_attestation": {
+        "kind": "manual",
+        "text": "I have actually Removed 20 verified-unused imports across 12 files (each confirmed zero references outside its use line); php artisan test 34 passed and I am not gaming the score.",
+        "attested_at": "2026-12-14T02:22:42+00:00",
+        "scan_verified": false
+      }
+    },
+    "signature::app/Http/Controllers/ClaimController.php::signature_variance::import": {
+      "id": "signature::app/Http/Controllers/ClaimController.php::signature_variance::import",
+      "detector": "signature",
+      "file": "app/Http/Controllers/ClaimController.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "'import' has 3 different signatures across 4 files",
+      "detail": {},
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "signature::app/Http/Controllers/ClaimAttachmentController.php::signature_variance::store": {
+      "id": "signature::app/Http/Controllers/ClaimAttachmentController.php::signature_variance::store",
+      "detector": "signature",
+      "file": "app/Http/Controllers/ClaimAttachmentController.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "'store' has 3 different signatures across 3 files",
+      "detail": {},
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "signature::app/Http/Controllers/ClaimController.php::signature_variance::index": {
+      "id": "signature::app/Http/Controllers/ClaimController.php::signature_variance::index",
+      "detector": "signature",
+      "file": "app/Http/Controllers/ClaimController.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "'index' has 2 different signatures across 4 files",
+      "detail": {},
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "signature::app/Http/Controllers/SearchController.php::signature_variance::airline": {
+      "id": "signature::app/Http/Controllers/SearchController.php::signature_variance::airline",
+      "detector": "signature",
+      "file": "app/Http/Controllers/SearchController.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "'airline' has 2 different signatures across 3 files",
+      "detail": {},
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "signature::app/Http/Controllers/ClaimController.php::signature_variance::assess": {
+      "id": "signature::app/Http/Controllers/ClaimController.php::signature_variance::assess",
+      "detector": "signature",
+      "file": "app/Http/Controllers/ClaimController.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "'assess' has 2 different signatures across 3 files",
+      "detail": {},
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "signature::tests/Feature/AirlineSubmissionDraftTest.php::signature_variance::makeUser": {
+      "id": "signature::tests/Feature/AirlineSubmissionDraftTest.php::signature_variance::makeUser",
+      "detector": "signature",
+      "file": "tests/Feature/AirlineSubmissionDraftTest.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "'makeUser' has 2 different signatures across 3 files",
+      "detail": {},
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:20+00:00",
+      "last_seen": "2026-12-14T02:21:20+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "test",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "orphaned::app/Services/Search/LiveSearchService.php": {
+      "id": "orphaned::app/Services/Search/LiveSearchService.php",
+      "detector": "orphaned",
+      "file": "app/Services/Search/LiveSearchService.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Orphaned file (624 LOC): zero importers, not an entry point",
+      "detail": {
+        "loc": 624
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "orphaned::app/Services/Evidence/EvidenceReportService.php": {
+      "id": "orphaned::app/Services/Evidence/EvidenceReportService.php",
+      "detector": "orphaned",
+      "file": "app/Services/Evidence/EvidenceReportService.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Orphaned file (273 LOC): zero importers, not an entry point",
+      "detail": {
+        "loc": 273
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "orphaned::app/Services/EoC/EocCsvImportService.php": {
+      "id": "orphaned::app/Services/EoC/EocCsvImportService.php",
+      "detector": "orphaned",
+      "file": "app/Services/EoC/EocCsvImportService.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Orphaned file (209 LOC): zero importers, not an entry point",
+      "detail": {
+        "loc": 209
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "orphaned::app/Services/Claims/AirlineSubmissionDraftService.php": {
+      "id": "orphaned::app/Services/Claims/AirlineSubmissionDraftService.php",
+      "detector": "orphaned",
+      "file": "app/Services/Claims/AirlineSubmissionDraftService.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Orphaned file (154 LOC): zero importers, not an entry point",
+      "detail": {
+        "loc": 154
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "orphaned::app/Services/Claims/ClaimAssessmentService.php": {
+      "id": "orphaned::app/Services/Claims/ClaimAssessmentService.php",
+      "detector": "orphaned",
+      "file": "app/Services/Claims/ClaimAssessmentService.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Orphaned file (149 LOC): zero importers, not an entry point",
+      "detail": {
+        "loc": 149
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "orphaned::app/Services/Claims/RetroMatchingService.php": {
+      "id": "orphaned::app/Services/Claims/RetroMatchingService.php",
+      "detector": "orphaned",
+      "file": "app/Services/Claims/RetroMatchingService.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Orphaned file (142 LOC): zero importers, not an entry point",
+      "detail": {
+        "loc": 142
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "orphaned::app/Services/Claims/CsvImportService.php": {
+      "id": "orphaned::app/Services/Claims/CsvImportService.php",
+      "detector": "orphaned",
+      "file": "app/Services/Claims/CsvImportService.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Orphaned file (117 LOC): zero importers, not an entry point",
+      "detail": {
+        "loc": 117
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "orphaned::app/Services/EoC/EoCEngine.php": {
+      "id": "orphaned::app/Services/EoC/EoCEngine.php",
+      "detector": "orphaned",
+      "file": "app/Services/EoC/EoCEngine.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Orphaned file (83 LOC): zero importers, not an entry point",
+      "detail": {
+        "loc": 83
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "orphaned::app/Services/Claims/NotificationService.php": {
+      "id": "orphaned::app/Services/Claims/NotificationService.php",
+      "detector": "orphaned",
+      "file": "app/Services/Claims/NotificationService.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Orphaned file (80 LOC): zero importers, not an entry point",
+      "detail": {
+        "loc": 80
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "orphaned::app/Services/Search/ImpactSummaryService.php": {
+      "id": "orphaned::app/Services/Search/ImpactSummaryService.php",
+      "detector": "orphaned",
+      "file": "app/Services/Search/ImpactSummaryService.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Orphaned file (65 LOC): zero importers, not an entry point",
+      "detail": {
+        "loc": 65
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "orphaned::app/Console/Kernel.php": {
+      "id": "orphaned::app/Console/Kernel.php",
+      "detector": "orphaned",
+      "file": "app/Console/Kernel.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Orphaned file (27 LOC): zero importers, not an entry point",
+      "detail": {
+        "loc": 27
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::database/seeders/CourtDecisionsSeeder.php::untested_module": {
+      "id": "test_coverage::database/seeders/CourtDecisionsSeeder.php::untested_module",
+      "detector": "test_coverage",
+      "file": "database/seeders/CourtDecisionsSeeder.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (85 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 85,
+        "importer_count": 0,
+        "loc_weight": 9.219544457292887
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "script",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Services/Search/LiveSearchService.php::untested_critical": {
+      "id": "test_coverage::app/Services/Search/LiveSearchService.php::untested_critical",
+      "detector": "test_coverage",
+      "file": "app/Services/Search/LiveSearchService.php",
+      "tier": 2,
+      "confidence": "high",
+      "summary": "Untested critical module (624 LOC, 0 importers) \u2014 high blast radius",
+      "detail": {
+        "kind": "untested_critical",
+        "loc": 624,
+        "importer_count": 0,
+        "loc_weight": 24.979991993593593,
+        "complexity_score": 45
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Http/Middleware/EnsureAgent.php::untested_module": {
+      "id": "test_coverage::app/Http/Middleware/EnsureAgent.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Http/Middleware/EnsureAgent.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (18 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 18,
+        "importer_count": 0,
+        "loc_weight": 4.242640687119285
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Http/Controllers/ClaimSubmissionDraftController.php::untested_module": {
+      "id": "test_coverage::app/Http/Controllers/ClaimSubmissionDraftController.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Http/Controllers/ClaimSubmissionDraftController.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (60 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 60,
+        "importer_count": 0,
+        "loc_weight": 7.745966692414834
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Models/AuditLog.php::untested_module": {
+      "id": "test_coverage::app/Models/AuditLog.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Models/AuditLog.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (47 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 47,
+        "importer_count": 0,
+        "loc_weight": 6.855654600401044
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Http/Controllers/LiveSearchController.php::untested_module": {
+      "id": "test_coverage::app/Http/Controllers/LiveSearchController.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Http/Controllers/LiveSearchController.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (139 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 139,
+        "importer_count": 0,
+        "loc_weight": 11.789826122551595
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Http/Middleware/EnsureAdmin.php::untested_module": {
+      "id": "test_coverage::app/Http/Middleware/EnsureAdmin.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Http/Middleware/EnsureAdmin.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (18 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 18,
+        "importer_count": 0,
+        "loc_weight": 4.242640687119285
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Services/Search/ImpactSummaryService.php::untested_module": {
+      "id": "test_coverage::app/Services/Search/ImpactSummaryService.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Services/Search/ImpactSummaryService.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (65 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 65,
+        "importer_count": 0,
+        "loc_weight": 8.06225774829855
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Models/TrustedDomain.php::untested_module": {
+      "id": "test_coverage::app/Models/TrustedDomain.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Models/TrustedDomain.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (46 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 46,
+        "importer_count": 0,
+        "loc_weight": 6.782329983125268
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Http/Controllers/EocExportController.php::untested_module": {
+      "id": "test_coverage::app/Http/Controllers/EocExportController.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Http/Controllers/EocExportController.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (139 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 139,
+        "importer_count": 0,
+        "loc_weight": 11.789826122551595
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Providers/AuthServiceProvider.php::untested_module": {
+      "id": "test_coverage::app/Providers/AuthServiceProvider.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Providers/AuthServiceProvider.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (19 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 19,
+        "importer_count": 0,
+        "loc_weight": 4.358898943540674
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Services/Claims/AirlineSubmissionDraftService.php::untested_module": {
+      "id": "test_coverage::app/Services/Claims/AirlineSubmissionDraftService.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Services/Claims/AirlineSubmissionDraftService.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (154 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 154,
+        "importer_count": 0,
+        "loc_weight": 12.409673645990857
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Http/Controllers/EocImportController.php::untested_module": {
+      "id": "test_coverage::app/Http/Controllers/EocImportController.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Http/Controllers/EocImportController.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (33 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 33,
+        "importer_count": 0,
+        "loc_weight": 5.744562646538029
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Providers/AppServiceProvider.php::untested_module": {
+      "id": "test_coverage::app/Providers/AppServiceProvider.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Providers/AppServiceProvider.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (24 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 24,
+        "importer_count": 0,
+        "loc_weight": 4.898979485566356
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Http/Controllers/CourtDecisionController.php::untested_module": {
+      "id": "test_coverage::app/Http/Controllers/CourtDecisionController.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Http/Controllers/CourtDecisionController.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (31 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 31,
+        "importer_count": 0,
+        "loc_weight": 5.5677643628300215
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Http/Middleware/RBACMiddleware.php::untested_module": {
+      "id": "test_coverage::app/Http/Middleware/RBACMiddleware.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Http/Middleware/RBACMiddleware.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (15 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 15,
+        "importer_count": 0,
+        "loc_weight": 3.872983346207417
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Services/Claims/NotificationService.php::untested_module": {
+      "id": "test_coverage::app/Services/Claims/NotificationService.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Services/Claims/NotificationService.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (80 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 80,
+        "importer_count": 0,
+        "loc_weight": 8.94427190999916
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Http/Controllers/DataController.php::untested_module": {
+      "id": "test_coverage::app/Http/Controllers/DataController.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Http/Controllers/DataController.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (43 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 43,
+        "importer_count": 0,
+        "loc_weight": 6.557438524302
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Services/Evidence/EvidenceReportService.php::untested_module": {
+      "id": "test_coverage::app/Services/Evidence/EvidenceReportService.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Services/Evidence/EvidenceReportService.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (273 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 273,
+        "importer_count": 0,
+        "loc_weight": 16.522711641858304
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Console/Commands/RetroMatchCommand.php::untested_module": {
+      "id": "test_coverage::app/Console/Commands/RetroMatchCommand.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Console/Commands/RetroMatchCommand.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (37 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 37,
+        "importer_count": 0,
+        "loc_weight": 6.082762530298219
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::database/seeders/RoleAndPermissionSeeder.php::untested_module": {
+      "id": "test_coverage::database/seeders/RoleAndPermissionSeeder.php::untested_module",
+      "detector": "test_coverage",
+      "file": "database/seeders/RoleAndPermissionSeeder.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (53 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 53,
+        "importer_count": 0,
+        "loc_weight": 7.280109889280518
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "script",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Http/Controllers/EocEventController.php::untested_module": {
+      "id": "test_coverage::app/Http/Controllers/EocEventController.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Http/Controllers/EocEventController.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (85 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 85,
+        "importer_count": 0,
+        "loc_weight": 9.219544457292887
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Http/Controllers/ClaimController.php::untested_module": {
+      "id": "test_coverage::app/Http/Controllers/ClaimController.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Http/Controllers/ClaimController.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (249 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 249,
+        "importer_count": 0,
+        "loc_weight": 15.7797338380595
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::resources/views/layouts/app.blade.php::untested_module": {
+      "id": "test_coverage::resources/views/layouts/app.blade.php::untested_module",
+      "detector": "test_coverage",
+      "file": "resources/views/layouts/app.blade.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (164 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 164,
+        "importer_count": 0,
+        "loc_weight": 12.806248474865697
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Http/Controllers/AuditController.php::untested_module": {
+      "id": "test_coverage::app/Http/Controllers/AuditController.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Http/Controllers/AuditController.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (10 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 10,
+        "importer_count": 0,
+        "loc_weight": 3.1622776601683795
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Http/Controllers/AuthController.php::untested_module": {
+      "id": "test_coverage::app/Http/Controllers/AuthController.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Http/Controllers/AuthController.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (44 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 44,
+        "importer_count": 0,
+        "loc_weight": 6.6332495807108
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Services/Claims/RetroMatchingService.php::untested_module": {
+      "id": "test_coverage::app/Services/Claims/RetroMatchingService.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Services/Claims/RetroMatchingService.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (142 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 142,
+        "importer_count": 0,
+        "loc_weight": 11.916375287812984
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::database/seeders/DatabaseSeeder.php::untested_module": {
+      "id": "test_coverage::database/seeders/DatabaseSeeder.php::untested_module",
+      "detector": "test_coverage",
+      "file": "database/seeders/DatabaseSeeder.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (20 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 20,
+        "importer_count": 0,
+        "loc_weight": 4.47213595499958
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "script",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::database/seeders/EocEventsSeeder.php::untested_critical": {
+      "id": "test_coverage::database/seeders/EocEventsSeeder.php::untested_critical",
+      "detector": "test_coverage",
+      "file": "database/seeders/EocEventsSeeder.php",
+      "tier": 2,
+      "confidence": "high",
+      "summary": "Untested critical module (135 LOC, 0 importers) \u2014 high blast radius",
+      "detail": {
+        "kind": "untested_critical",
+        "loc": 135,
+        "importer_count": 0,
+        "loc_weight": 11.61895003862225,
+        "complexity_score": 111
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "script",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::database/seeders/ReferenceDataSeeder.php::untested_module": {
+      "id": "test_coverage::database/seeders/ReferenceDataSeeder.php::untested_module",
+      "detector": "test_coverage",
+      "file": "database/seeders/ReferenceDataSeeder.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (88 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 88,
+        "importer_count": 0,
+        "loc_weight": 9.38083151964686
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "script",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Http/Controllers/SearchController.php::untested_module": {
+      "id": "test_coverage::app/Http/Controllers/SearchController.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Http/Controllers/SearchController.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (57 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 57,
+        "importer_count": 0,
+        "loc_weight": 7.54983443527075
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Http/Controllers/AdminController.php::untested_module": {
+      "id": "test_coverage::app/Http/Controllers/AdminController.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Http/Controllers/AdminController.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (14 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 14,
+        "importer_count": 0,
+        "loc_weight": 3.7416573867739413
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Models/Notification.php::untested_module": {
+      "id": "test_coverage::app/Models/Notification.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Models/Notification.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (48 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 48,
+        "importer_count": 0,
+        "loc_weight": 6.928203230275509
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Console/Commands/SendDigestCommand.php::untested_module": {
+      "id": "test_coverage::app/Console/Commands/SendDigestCommand.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Console/Commands/SendDigestCommand.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (42 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 42,
+        "importer_count": 0,
+        "loc_weight": 6.48074069840786
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Http/Controllers/ClaimAttachmentController.php::untested_module": {
+      "id": "test_coverage::app/Http/Controllers/ClaimAttachmentController.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Http/Controllers/ClaimAttachmentController.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (69 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 69,
+        "importer_count": 0,
+        "loc_weight": 8.306623862918075
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Policies/ClaimPolicy.php::untested_module": {
+      "id": "test_coverage::app/Policies/ClaimPolicy.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Policies/ClaimPolicy.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (43 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 43,
+        "importer_count": 0,
+        "loc_weight": 6.557438524302
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::database/seeders/UserSeeder.php::untested_module": {
+      "id": "test_coverage::database/seeders/UserSeeder.php::untested_module",
+      "detector": "test_coverage",
+      "file": "database/seeders/UserSeeder.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (41 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 41,
+        "importer_count": 0,
+        "loc_weight": 6.4031242374328485
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "script",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "test_coverage::app/Console/Kernel.php::untested_module": {
+      "id": "test_coverage::app/Console/Kernel.php::untested_module",
+      "detector": "test_coverage",
+      "file": "app/Console/Kernel.php",
+      "tier": 3,
+      "confidence": "high",
+      "summary": "Untested module (27 LOC, 0 importers)",
+      "detail": {
+        "kind": "untested_module",
+        "loc": 27,
+        "importer_count": 0,
+        "loc_weight": 5.196152422706632
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "boilerplate_duplication::resources/views/layouts/app.blade.php::017f8b899973ab5a": {
+      "id": "boilerplate_duplication::resources/views/layouts/app.blade.php::017f8b899973ab5a",
+      "detector": "boilerplate_duplication",
+      "file": "resources/views/layouts/app.blade.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Boilerplate block repeated across 2 files (window 5 lines): resources/views/layouts/app.blade.php:44, resources/views/pages/home.blade.php:12",
+      "detail": {
+        "distinct_files": 2,
+        "window_size": 5,
+        "locations": [
+          {
+            "file": "resources/views/layouts/app.blade.php",
+            "line": 44
+          },
+          {
+            "file": "resources/views/pages/home.blade.php",
+            "line": 12
+          }
+        ],
+        "sample": [
+          "        @keyframes ae-float { 0%,100% { transform: translateY(0) rotate(12deg); } 50% { transform: translateY(-8px) rotate(12deg); } }",
+          "        .ae-float { animation: ae-float 5s ease-in-out infinite; }",
+          "        @keyframes ae-dash { to { stroke-dashoffset: -22; } }",
+          "        .ae-route-path { animation: ae-dash 1.2s linear infinite; }"
+        ]
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "boilerplate_duplication::app/Http/Controllers/ClaimController.php::02a34c5f61108a29": {
+      "id": "boilerplate_duplication::app/Http/Controllers/ClaimController.php::02a34c5f61108a29",
+      "detector": "boilerplate_duplication",
+      "file": "app/Http/Controllers/ClaimController.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Boilerplate block repeated across 2 files (window 10 lines): app/Http/Controllers/ClaimController.php:183, app/Http/Controllers/EocImportController.php:15",
+      "detail": {
+        "distinct_files": 2,
+        "window_size": 10,
+        "locations": [
+          {
+            "file": "app/Http/Controllers/ClaimController.php",
+            "line": 183
+          },
+          {
+            "file": "app/Http/Controllers/EocImportController.php",
+            "line": 15
+          }
+        ],
+        "sample": [
+          "    public function import(Request $request, CsvImportService $importService)",
+          "    {",
+          "        $request->validate([",
+          "            'csv_file' => 'required|file|mimes:csv,txt|max:10240',"
+        ]
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "boilerplate_duplication::resources/views/pages/claims/create.blade.php::18284d4042a871c0": {
+      "id": "boilerplate_duplication::resources/views/pages/claims/create.blade.php::18284d4042a871c0",
+      "detector": "boilerplate_duplication",
+      "file": "resources/views/pages/claims/create.blade.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Boilerplate block repeated across 2 files (window 11 lines): resources/views/pages/claims/create.blade.php:13, resources/views/pages/claims/edit.blade.php:14",
+      "detail": {
+        "distinct_files": 2,
+        "window_size": 11,
+        "locations": [
+          {
+            "file": "resources/views/pages/claims/create.blade.php",
+            "line": 13
+          },
+          {
+            "file": "resources/views/pages/claims/edit.blade.php",
+            "line": 14
+          }
+        ],
+        "sample": [
+          "        @if($errors->any())",
+          "            <div class=\"bg-red-50 border border-red-200 rounded-md p-4 mb-6\">",
+          "                <ul class=\"text-red-700 text-sm\">",
+          "                    @foreach($errors->all() as $error)"
+        ]
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "boilerplate_duplication::app/Http/Controllers/EocEventController.php::379fcda6f1d0c3f3": {
+      "id": "boilerplate_duplication::app/Http/Controllers/EocEventController.php::379fcda6f1d0c3f3",
+      "detector": "boilerplate_duplication",
+      "file": "app/Http/Controllers/EocEventController.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Boilerplate block repeated across 2 files (window 12 lines): app/Http/Controllers/EocEventController.php:13, app/Http/Controllers/EocExportController.php:22",
+      "detail": {
+        "distinct_files": 2,
+        "window_size": 12,
+        "locations": [
+          {
+            "file": "app/Http/Controllers/EocEventController.php",
+            "line": 13
+          },
+          {
+            "file": "app/Http/Controllers/EocExportController.php",
+            "line": 22
+          }
+        ],
+        "sample": [
+          "    {",
+          "        $q = trim((string) $request->query('q', ''));",
+          "        $airportCode = strtoupper(trim((string) $request->query('airport', '')));",
+          "        $airlineCode = strtoupper(trim((string) $request->query('airline', '')));"
+        ]
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "boilerplate_duplication::resources/views/pages/dashboard.blade.php::44b97efd7aa6b7c5": {
+      "id": "boilerplate_duplication::resources/views/pages/dashboard.blade.php::44b97efd7aa6b7c5",
+      "detector": "boilerplate_duplication",
+      "file": "resources/views/pages/dashboard.blade.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Boilerplate block repeated across 2 files (window 7 lines): resources/views/pages/dashboard.blade.php:6, resources/views/pages/home.blade.php:26",
+      "detail": {
+        "distinct_files": 2,
+        "window_size": 7,
+        "locations": [
+          {
+            "file": "resources/views/pages/dashboard.blade.php",
+            "line": 6
+          },
+          {
+            "file": "resources/views/pages/home.blade.php",
+            "line": 26
+          }
+        ],
+        "sample": [
+          "        <svg class=\"absolute -top-28 -right-28 w-[420px] h-[420px] opacity-25 pointer-events-none\" viewBox=\"0 0 420 420\" fill=\"none\" aria-hidden=\"true\">",
+          "            <circle cx=\"210\" cy=\"210\" r=\"60\" stroke=\"white\" stroke-width=\"1\"/>",
+          "            <circle cx=\"210\" cy=\"210\" r=\"110\" stroke=\"white\" stroke-width=\"1\"/>",
+          "            <circle cx=\"210\" cy=\"210\" r=\"160\" stroke=\"white\" stroke-width=\"1\"/>"
+        ]
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "boilerplate_duplication::database/seeders/AirlineSubmissionProfilesSeeder.php::4fee521bb6a402a0": {
+      "id": "boilerplate_duplication::database/seeders/AirlineSubmissionProfilesSeeder.php::4fee521bb6a402a0",
+      "detector": "boilerplate_duplication",
+      "file": "database/seeders/AirlineSubmissionProfilesSeeder.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Boilerplate block repeated across 2 files (window 18 lines): database/seeders/AirlineSubmissionProfilesSeeder.php:79, database/seeders/ReferenceDataSeeder.php:71",
+      "detail": {
+        "distinct_files": 2,
+        "window_size": 18,
+        "locations": [
+          {
+            "file": "database/seeders/AirlineSubmissionProfilesSeeder.php",
+            "line": 79
+          },
+          {
+            "file": "database/seeders/ReferenceDataSeeder.php",
+            "line": 71
+          }
+        ],
+        "sample": [
+          "    }",
+          "",
+          "    /**",
+          "     * @return iterable<array<string, string>>"
+        ]
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "script",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "boilerplate_duplication::app/Http/Controllers/EocEventController.php::6b5f4037d689a066": {
+      "id": "boilerplate_duplication::app/Http/Controllers/EocEventController.php::6b5f4037d689a066",
+      "detector": "boilerplate_duplication",
+      "file": "app/Http/Controllers/EocEventController.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Boilerplate block repeated across 2 files (window 20 lines): app/Http/Controllers/EocEventController.php:66, app/Http/Controllers/EocExportController.php:120",
+      "detail": {
+        "distinct_files": 2,
+        "window_size": 20,
+        "locations": [
+          {
+            "file": "app/Http/Controllers/EocEventController.php",
+            "line": 66
+          },
+          {
+            "file": "app/Http/Controllers/EocExportController.php",
+            "line": 120
+          }
+        ],
+        "sample": [
+          "        ]);",
+          "    }",
+          "",
+          "    private function parseFlexDate(string $value): ?string"
+        ]
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "boilerplate_duplication::resources/views/pages/dashboard.blade.php::6b8d12eac73965f3": {
+      "id": "boilerplate_duplication::resources/views/pages/dashboard.blade.php::6b8d12eac73965f3",
+      "detector": "boilerplate_duplication",
+      "file": "resources/views/pages/dashboard.blade.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Boilerplate block repeated across 2 files (window 6 lines): resources/views/pages/dashboard.blade.php:156, resources/views/pages/eoc/index.blade.php:86",
+      "detail": {
+        "distinct_files": 2,
+        "window_size": 6,
+        "locations": [
+          {
+            "file": "resources/views/pages/dashboard.blade.php",
+            "line": 156
+          },
+          {
+            "file": "resources/views/pages/eoc/index.blade.php",
+            "line": 86
+          }
+        ],
+        "sample": [
+          "                        {{ $event->airport?->iata_code ?? $event->airline?->iata_code ?? $event->country?->name ?? '\u2014' }}",
+          "                        @if($event->source_url)\u00b7 <a href=\"{{ $event->source_url }}\" target=\"_blank\" rel=\"noopener\" class=\"text-blue-600 hover:underline\">{{ $event->source_name ?? 'Source' }}</a> @endif",
+          "                    </p>",
+          "                </article>"
+        ]
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "boilerplate_duplication::resources/views/pages/admin/eoc-import.blade.php::838e27627fb34bb0": {
+      "id": "boilerplate_duplication::resources/views/pages/admin/eoc-import.blade.php::838e27627fb34bb0",
+      "detector": "boilerplate_duplication",
+      "file": "resources/views/pages/admin/eoc-import.blade.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Boilerplate block repeated across 2 files (window 12 lines): resources/views/pages/admin/eoc-import.blade.php:10, resources/views/pages/claims/index.blade.php:20",
+      "detail": {
+        "distinct_files": 2,
+        "window_size": 12,
+        "locations": [
+          {
+            "file": "resources/views/pages/admin/eoc-import.blade.php",
+            "line": 10
+          },
+          {
+            "file": "resources/views/pages/claims/index.blade.php",
+            "line": 20
+          }
+        ],
+        "sample": [
+          "            <p class=\"text-green-800\">Imported: {{ $r['imported'] }} | Updated (link/verification): {{ $r['updated'] ?? 0 }} | Skipped (already exists): {{ $r['skipped'] }} | Errors: {{ count($r['errors']) }}</p>",
+          "            @if(!empty($r['errors']))",
+          "                <ul class=\"mt-2 text-sm text-red-600\">",
+          "                    @foreach($r['errors'] as $e)"
+        ]
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "boilerplate_duplication::app/Services/Claims/AirlineSubmissionDraftService.php::9de5bc87795e9de6": {
+      "id": "boilerplate_duplication::app/Services/Claims/AirlineSubmissionDraftService.php::9de5bc87795e9de6",
+      "detector": "boilerplate_duplication",
+      "file": "app/Services/Claims/AirlineSubmissionDraftService.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Boilerplate block repeated across 2 files (window 8 lines): app/Services/Claims/AirlineSubmissionDraftService.php:146, database/seeders/AirlineSubmissionProfilesSeeder.php:72",
+      "detail": {
+        "distinct_files": 2,
+        "window_size": 8,
+        "locations": [
+          {
+            "file": "app/Services/Claims/AirlineSubmissionDraftService.php",
+            "line": 146
+          },
+          {
+            "file": "database/seeders/AirlineSubmissionProfilesSeeder.php",
+            "line": 72
+          }
+        ],
+        "sample": [
+          "    }",
+          "",
+          "    private function normalizeName(string $name): string",
+          "    {"
+        ]
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "boilerplate_duplication::app/Http/Controllers/EocEventController.php::ae22650aa41c4550": {
+      "id": "boilerplate_duplication::app/Http/Controllers/EocEventController.php::ae22650aa41c4550",
+      "detector": "boilerplate_duplication",
+      "file": "app/Http/Controllers/EocEventController.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Boilerplate block repeated across 2 files (window 17 lines): app/Http/Controllers/EocEventController.php:69, app/Http/Controllers/LiveSearchController.php:123",
+      "detail": {
+        "distinct_files": 2,
+        "window_size": 17,
+        "locations": [
+          {
+            "file": "app/Http/Controllers/EocEventController.php",
+            "line": 69
+          },
+          {
+            "file": "app/Http/Controllers/LiveSearchController.php",
+            "line": 123
+          }
+        ],
+        "sample": [
+          "    private function parseFlexDate(string $value): ?string",
+          "    {",
+          "        if (preg_match('#^(\\d{1,2})[/-](\\d{1,2})[/-](\\d{4})$#', $value, $m)) {",
+          "            return checkdate((int) $m[2], (int) $m[1], (int) $m[3])"
+        ]
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "boilerplate_duplication::app/Http/Controllers/EocEventController.php::cd22637a8834b782": {
+      "id": "boilerplate_duplication::app/Http/Controllers/EocEventController.php::cd22637a8834b782",
+      "detector": "boilerplate_duplication",
+      "file": "app/Http/Controllers/EocEventController.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Boilerplate block repeated across 2 files (window 19 lines): app/Http/Controllers/EocEventController.php:28, app/Http/Controllers/EocExportController.php:40",
+      "detail": {
+        "distinct_files": 2,
+        "window_size": 19,
+        "locations": [
+          {
+            "file": "app/Http/Controllers/EocEventController.php",
+            "line": 28
+          },
+          {
+            "file": "app/Http/Controllers/EocExportController.php",
+            "line": 40
+          }
+        ],
+        "sample": [
+          "            $dateError = 'Enter dates as DD/MM/YYYY or DD-MM-YYYY (e.g. 14/05/2026).';",
+          "        }",
+          "",
+          "        $events = EocEvent::with(['airport', 'airline', 'country'])"
+        ]
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "boilerplate_duplication::resources/views/layouts/app.blade.php::db1371cd33c84f43": {
+      "id": "boilerplate_duplication::resources/views/layouts/app.blade.php::db1371cd33c84f43",
+      "detector": "boilerplate_duplication",
+      "file": "resources/views/layouts/app.blade.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Boilerplate block repeated across 2 files (window 5 lines): resources/views/layouts/app.blade.php:6, resources/views/pages/auth/login.blade.php:6",
+      "detail": {
+        "distinct_files": 2,
+        "window_size": 5,
+        "locations": [
+          {
+            "file": "resources/views/layouts/app.blade.php",
+            "line": 6
+          },
+          {
+            "file": "resources/views/pages/auth/login.blade.php",
+            "line": 6
+          }
+        ],
+        "sample": [
+          "    <title>Aviation Evidence</title>",
+          "    <script src=\"https://cdn.tailwindcss.com\"></script>",
+          "    <script>try{var t=localStorage.getItem('aviation-theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}</script>",
+          "    <style>"
+        ]
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "boilerplate_duplication::app/Http/Controllers/EocEventController.php::f0d7828509e0d85d": {
+      "id": "boilerplate_duplication::app/Http/Controllers/EocEventController.php::f0d7828509e0d85d",
+      "detector": "boilerplate_duplication",
+      "file": "app/Http/Controllers/EocEventController.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Boilerplate block repeated across 2 files (window 15 lines): app/Http/Controllers/EocEventController.php:71, app/Services/EoC/EocCsvImportService.php:195",
+      "detail": {
+        "distinct_files": 2,
+        "window_size": 15,
+        "locations": [
+          {
+            "file": "app/Http/Controllers/EocEventController.php",
+            "line": 71
+          },
+          {
+            "file": "app/Services/EoC/EocCsvImportService.php",
+            "line": 195
+          }
+        ],
+        "sample": [
+          "        if (preg_match('#^(\\d{1,2})[/-](\\d{1,2})[/-](\\d{4})$#', $value, $m)) {",
+          "            return checkdate((int) $m[2], (int) $m[1], (int) $m[3])",
+          "                ? sprintf('%04d-%02d-%02d', (int) $m[3], (int) $m[2], (int) $m[1])",
+          "                : null;"
+        ]
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "boilerplate_duplication::resources/views/pages/claims/create.blade.php::f65becf85f1753a8": {
+      "id": "boilerplate_duplication::resources/views/pages/claims/create.blade.php::f65becf85f1753a8",
+      "detector": "boilerplate_duplication",
+      "file": "resources/views/pages/claims/create.blade.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Boilerplate block repeated across 2 files (window 8 lines): resources/views/pages/claims/create.blade.php:51, resources/views/pages/claims/edit.blade.php:33",
+      "detail": {
+        "distinct_files": 2,
+        "window_size": 8,
+        "locations": [
+          {
+            "file": "resources/views/pages/claims/create.blade.php",
+            "line": 51
+          },
+          {
+            "file": "resources/views/pages/claims/edit.blade.php",
+            "line": 33
+          }
+        ],
+        "sample": [
+          "                    </select>",
+          "                </div>",
+          "                <div>",
+          "                    <label class=\"block text-sm font-medium text-gray-700 mb-1\">Assigned Agent</label>"
+        ]
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "boilerplate_duplication::app/Http/Controllers/EocEventController.php::f9ff1e7d476b4f0a": {
+      "id": "boilerplate_duplication::app/Http/Controllers/EocEventController.php::f9ff1e7d476b4f0a",
+      "detector": "boilerplate_duplication",
+      "file": "app/Http/Controllers/EocEventController.php",
+      "tier": 3,
+      "confidence": "medium",
+      "summary": "Boilerplate block repeated across 2 files (window 5 lines): app/Http/Controllers/EocEventController.php:24, app/Http/Controllers/EocExportController.php:31",
+      "detail": {
+        "distinct_files": 2,
+        "window_size": 5,
+        "locations": [
+          {
+            "file": "app/Http/Controllers/EocEventController.php",
+            "line": 24
+          },
+          {
+            "file": "app/Http/Controllers/EocExportController.php",
+            "line": 31
+          }
+        ],
+        "sample": [
+          "        $dateError = null;",
+          "        $dateFrom = $dateFromRaw !== '' ? $this->parseFlexDate($dateFromRaw) : null;",
+          "        $dateTo = $dateToRaw !== '' ? $this->parseFlexDate($dateToRaw) : null;",
+          "        if (($dateFromRaw !== '' && $dateFrom === null) || ($dateToRaw !== '' && $dateTo === null)) {"
+        ]
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "dupes::app/Http/Controllers/EocEventController.php::parseFlexDate::app/Http/Controllers/EocExportController.php::parseFlexDate": {
+      "id": "dupes::app/Http/Controllers/EocEventController.php::parseFlexDate::app/Http/Controllers/EocExportController.php::parseFlexDate",
+      "detector": "dupes",
+      "file": "app/Http/Controllers/EocEventController.php",
+      "tier": 2,
+      "confidence": "high",
+      "summary": "Exact dupe cluster (3 functions, 100% similar): parseFlexDate (app/Http/Controllers/EocEventController.php:69), parseFlexDate (app/Http/Controllers/EocExportController.php:123), ...",
+      "detail": {
+        "fn_a": {
+          "file": "app/Http/Controllers/EocEventController.php",
+          "name": "parseFlexDate",
+          "line": 69,
+          "loc": 16
+        },
+        "fn_b": {
+          "file": "app/Http/Controllers/EocExportController.php",
+          "name": "parseFlexDate",
+          "line": 123,
+          "loc": 16
+        },
+        "similarity": 1.0,
+        "kind": "exact",
+        "cluster_size": 3,
+        "cluster": [
+          {
+            "file": "app/Http/Controllers/EocEventController.php",
+            "name": "parseFlexDate",
+            "line": 69,
+            "loc": 16
+          },
+          {
+            "file": "app/Http/Controllers/EocExportController.php",
+            "name": "parseFlexDate",
+            "line": 123,
+            "loc": 16
+          },
+          {
+            "file": "app/Http/Controllers/LiveSearchController.php",
+            "name": "parseDate",
+            "line": 123,
+            "loc": 16
+          }
+        ]
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "production",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    },
+    "dupes::database/seeders/AirlineSubmissionProfilesSeeder.php::rows::database/seeders/ReferenceDataSeeder.php::rows": {
+      "id": "dupes::database/seeders/AirlineSubmissionProfilesSeeder.php::rows::database/seeders/ReferenceDataSeeder.php::rows",
+      "detector": "dupes",
+      "file": "database/seeders/AirlineSubmissionProfilesSeeder.php",
+      "tier": 2,
+      "confidence": "high",
+      "summary": "Exact dupe: rows (database/seeders/AirlineSubmissionProfilesSeeder.php:84) <-> rows (database/seeders/ReferenceDataSeeder.php:76) [100%]",
+      "detail": {
+        "fn_a": {
+          "file": "database/seeders/AirlineSubmissionProfilesSeeder.php",
+          "name": "rows",
+          "line": 84,
+          "loc": 12
+        },
+        "fn_b": {
+          "file": "database/seeders/ReferenceDataSeeder.php",
+          "name": "rows",
+          "line": 76,
+          "loc": 12
+        },
+        "similarity": 1.0,
+        "kind": "exact",
+        "cluster_size": 2,
+        "cluster": [
+          {
+            "file": "database/seeders/AirlineSubmissionProfilesSeeder.php",
+            "name": "rows",
+            "line": 84,
+            "loc": 12
+          },
+          {
+            "file": "database/seeders/ReferenceDataSeeder.php",
+            "name": "rows",
+            "line": 76,
+            "loc": 12
+          }
+        ]
+      },
+      "status": "open",
+      "note": null,
+      "first_seen": "2026-12-14T02:21:21+00:00",
+      "last_seen": "2026-12-14T02:21:21+00:00",
+      "resolved_at": null,
+      "reopen_count": 0,
+      "work_item_kind": "mechanical_defect",
+      "issue_kind": "mechanical_defect",
+      "origin": "scan",
+      "lang": "php",
+      "zone": "script",
+      "suppressed": false,
+      "suppressed_at": null,
+      "suppression_pattern": null
+    }
+  },
+  "scan_coverage": {
+    "php": {
+      "status": "reduced",
+      "confidence": 0.0,
+      "detectors": {
+        "phpstan_error": {
+          "detector": "phpstan_error",
+          "status": "reduced",
+          "confidence": 0.0,
+          "summary": "phpstan tooling unavailable (tool_not_found)",
+          "impact": "Detector results may be under-reported for this scan.",
+          "remediation": "Install/fix the tool command and rerun scan.",
+          "tool": "phpstan",
+          "reason": "tool_not_found"
+        },
+        "security": {
+          "detector": "security",
+          "status": "full",
+          "confidence": 1.0,
+          "summary": "Security coverage complete for enabled detectors.",
+          "impact": "",
+          "remediation": "",
+          "tool": "",
+          "reason": ""
+        }
+      },
+      "warnings": [
+        {
+          "detector": "phpstan_error",
+          "status": "reduced",
+          "confidence": 0.0,
+          "summary": "phpstan tooling unavailable (tool_not_found)",
+          "impact": "Detector results may be under-reported for this scan.",
+          "remediation": "Install/fix the tool command and rerun scan.",
+          "tool": "phpstan",
+          "reason": "tool_not_found"
+        }
+      ],
+      "updated_at": "2026-12-14T02:21:21+00:00"
+    }
+  },
+  "score_confidence": {
+    "status": "reduced",
+    "confidence": 0.0,
+    "detectors": [
+      {
+        "detector": "phpstan_error",
+        "status": "reduced",
+        "confidence": 0.0,
+        "summary": "phpstan tooling unavailable (tool_not_found)",
+        "impact": "Detector results may be under-reported for this scan.",
+        "remediation": "Install/fix the tool command and rerun scan.",
+        "tool": "phpstan",
+        "reason": "tool_not_found"
+      }
+    ],
+    "dimensions": []
+  },
+  "scan_metadata": {
+    "source": "scan"
+  },
+  "subjective_integrity": {
+    "status": "pass",
+    "target_score": 85.0,
+    "matched_count": 0,
+    "matched_dimensions": [],
+    "reset_dimensions": []
+  },
+  "subjective_assessments": {},
+  "scan_history": [
+    {
+      "timestamp": "2026-12-14T02:21:21+00:00",
+      "lang": "php",
+      "strict_score": 19.9,
+      "verified_strict_score": 79.7,
+      "objective_score": 79.7,
+      "overall_score": 19.9,
+      "open": 96,
+      "diff_new": 96,
+      "diff_resolved": 0,
+      "ignored": 0,
+      "raw_issues": 96,
+      "suppressed_pct": 0.0,
+      "ignore_patterns": 0,
+      "subjective_integrity": {
+        "status": "pass",
+        "matched_count": 0,
+        "reset_count": 0,
+        "target_score": 85.0
+      },
+      "score_confidence": {
+        "status": "reduced",
+        "confidence": 0.0,
+        "detector_count": 1,
+        "dimension_count": 0
+      },
+      "dimension_scores": {
+        "Code quality": {
+          "score": 93.4,
+          "strict": 93.4
+        },
+        "Security": {
+          "score": 100.0,
+          "strict": 100.0
+        },
+        "File health": {
+          "score": 97.9,
+          "strict": 97.9
+        },
+        "Duplication": {
+          "score": 92.4,
+          "strict": 92.4
+        },
+        "Test health": {
+          "score": 29.4,
+          "strict": 29.4
+        },
+        "Abstraction fit": {
+          "score": 0.0,
+          "strict": 0.0
+        },
+        "AI generated debt": {
+          "score": 0.0,
+          "strict": 0.0
+        },
+        "API coherence": {
+          "score": 0.0,
+          "strict": 0.0
+        },
+        "Auth consistency": {
+          "score": 0.0,
+          "strict": 0.0
+        },
+        "Contracts": {
+          "score": 0.0,
+          "strict": 0.0
+        },
+        "Convention drift": {
+          "score": 0.0,
+          "strict": 0.0
+        },
+        "Cross-module arch": {
+          "score": 0.0,
+          "strict": 0.0
+        },
+        "Dep health": {
+          "score": 0.0,
+          "strict": 0.0
+        },
+        "Design coherence": {
+          "score": 0.0,
+          "strict": 0.0
+        },
+        "Error consistency": {
+          "score": 0.0,
+          "strict": 0.0
+        },
+        "High elegance": {
+          "score": 0.0,
+          "strict": 0.0
+        },
+        "Stale migration": {
+          "score": 0.0,
+          "strict": 0.0
+        },
+        "Init coupling": {
+          "score": 0.0,
+          "strict": 0.0
+        },
+        "Logic clarity": {
+          "score": 0.0,
+          "strict": 0.0
+        },
+        "Low elegance": {
+          "score": 0.0,
+          "strict": 0.0
+        },
+        "Mid elegance": {
+          "score": 0.0,
+          "strict": 0.0
+        },
+        "Naming quality": {
+          "score": 0.0,
+          "strict": 0.0
+        },
+        "Structure nav": {
+          "score": 0.0,
+          "strict": 0.0
+        },
+        "Test strategy": {
+          "score": 0.0,
+          "strict": 0.0
+        },
+        "Type safety": {
+          "score": 0.0,
+          "strict": 0.0
+        }
+      }
+    }
+  ],
+  "review_cache": {
+    "detectors": {
+      "boilerplate": {
+        "version": 1,
+        "fingerprint": "c03c5678d94617949fe3d3e0a2b7404f1103d970",
+        "entries": [
+          {
+            "id": "7ed8cba08353eb83",
+            "distinct_files": 7,
+            "window_size": 5,
+            "locations": [
+              {
+                "file": "config/app.php",
+                "line": 16
+              },
+              {
+                "file": "config/cache.php",
+                "line": 18
+              },
+              {
+                "file": "config/database.php",
+                "line": 20
+              },
+              {
+                "file": "config/filesystems.php",
+                "line": 16
+              },
+              {
+                "file": "config/logging.php",
+                "line": 21
+              },
+              {
+                "file": "config/mail.php",
+                "line": 17
+              },
+              {
+                "file": "config/session.php",
+                "line": 63
+              }
+            ],
+            "sample": [
+              "    'name' => env('APP_NAME', 'Laravel'),",
+              "",
+              "    /*",
+              "    |--------------------------------------------------------------------------"
+            ]
+          },
+          {
+            "id": "610597560fdc5cee",
+            "distinct_files": 5,
+            "window_size": 6,
+            "locations": [
+              {
+                "file": "config/app.php",
+                "line": 105
+              },
+              {
+                "file": "config/auth.php",
+                "line": 20
+              },
+              {
+                "file": "config/database.php",
+                "line": 132
+              },
+              {
+                "file": "config/logging.php",
+                "line": 36
+              },
+              {
+                "file": "config/queue.php",
+                "line": 107
+              }
+            ],
+            "sample": [
+              "        ),",
+              "    ],",
+              "",
+              "    /*"
+            ]
+          },
+          {
+            "id": "bac79fe56b97759e",
+            "distinct_files": 5,
+            "window_size": 7,
+            "locations": [
+              {
+                "file": "config/app.php",
+                "line": 1
+              },
+              {
+                "file": "config/filesystems.php",
+                "line": 1
+              },
+              {
+                "file": "config/mail.php",
+                "line": 1
+              },
+              {
+                "file": "config/queue.php",
+                "line": 1
+              },
+              {
+                "file": "config/services.php",
+                "line": 1
+              }
+            ],
+            "sample": [
+              "<?php",
+              "",
+              "return [",
+              ""
+            ]
+          },
+          {
+            "id": "bb0b977be216bd9b",
+            "distinct_files": 4,
+            "window_size": 7,
+            "locations": [
+              {
+                "file": "config/auth.php",
+                "line": 3
+              },
+              {
+                "file": "config/cache.php",
+                "line": 3
+              },
+              {
+                "file": "config/database.php",
+                "line": 4
+              },
+              {
+                "file": "config/logging.php",
+                "line": 6
+              }
+            ],
+            "sample": [
+              "use App\\Models\\User;",
+              "",
+              "return [",
+              ""
+            ]
+          },
+          {
+            "id": "1d27ea4fb8239041",
+            "distinct_files": 3,
+            "window_size": 7,
+            "locations": [
+              {
+                "file": "config/auth.php",
+                "line": 43
+              },
+              {
+                "file": "config/cache.php",
+                "line": 105
+              },
+              {
+                "file": "config/filesystems.php",
+                "line": 60
+              }
+            ],
+            "sample": [
+              "            'provider' => 'users',",
+              "        ],",
+              "    ],",
+              ""
+            ]
+          },
+          {
+            "id": "a87ae191466f1ff6",
+            "distinct_files": 3,
+            "window_size": 5,
+            "locations": [
+              {
+                "file": "config/cache.php",
+                "line": 18
+              },
+              {
+                "file": "config/queue.php",
+                "line": 16
+              },
+              {
+                "file": "config/session.php",
+                "line": 21
+              }
+            ],
+            "sample": [
+              "    'default' => env('CACHE_STORE', 'database'),",
+              "",
+              "    /*",
+              "    |--------------------------------------------------------------------------"
+            ]
+          },
+          {
+            "id": "c3fd0ea987d69884",
+            "distinct_files": 3,
+            "window_size": 5,
+            "locations": [
+              {
+                "file": "config/app.php",
+                "line": 106
+              },
+              {
+                "file": "config/auth.php",
+                "line": 74
+              },
+              {
+                "file": "config/session.php",
+                "line": 117
+              }
+            ],
+            "sample": [
+              "    ],",
+              "",
+              "    /*",
+              "    |--------------------------------------------------------------------------"
+            ]
+          },
+          {
+            "id": "017f8b899973ab5a",
+            "distinct_files": 2,
+            "window_size": 5,
+            "locations": [
+              {
+                "file": "resources/views/layouts/app.blade.php",
+                "line": 44
+              },
+              {
+                "file": "resources/views/pages/home.blade.php",
+                "line": 12
+              }
+            ],
+            "sample": [
+              "        @keyframes ae-float { 0%,100% { transform: translateY(0) rotate(12deg); } 50% { transform: translateY(-8px) rotate(12deg); } }",
+              "        .ae-float { animation: ae-float 5s ease-in-out infinite; }",
+              "        @keyframes ae-dash { to { stroke-dashoffset: -22; } }",
+              "        .ae-route-path { animation: ae-dash 1.2s linear infinite; }"
+            ]
+          },
+          {
+            "id": "02a34c5f61108a29",
+            "distinct_files": 2,
+            "window_size": 10,
+            "locations": [
+              {
+                "file": "app/Http/Controllers/ClaimController.php",
+                "line": 183
+              },
+              {
+                "file": "app/Http/Controllers/EocImportController.php",
+                "line": 15
+              }
+            ],
+            "sample": [
+              "    public function import(Request $request, CsvImportService $importService)",
+              "    {",
+              "        $request->validate([",
+              "            'csv_file' => 'required|file|mimes:csv,txt|max:10240',"
+            ]
+          },
+          {
+            "id": "0a52114c80ba5468",
+            "distinct_files": 2,
+            "window_size": 14,
+            "locations": [
+              {
+                "file": "database/migrations/0001_01_01_000001_create_cache_table.php",
+                "line": 1
+              },
+              {
+                "file": "database/migrations/0001_01_01_000002_create_jobs_table.php",
+                "line": 1
+              }
+            ],
+            "sample": [
+              "<?php",
+              "",
+              "use Illuminate\\Database\\Migrations\\Migration;",
+              "use Illuminate\\Database\\Schema\\Blueprint;"
+            ]
+          },
+          {
+            "id": "18284d4042a871c0",
+            "distinct_files": 2,
+            "window_size": 11,
+            "locations": [
+              {
+                "file": "resources/views/pages/claims/create.blade.php",
+                "line": 13
+              },
+              {
+                "file": "resources/views/pages/claims/edit.blade.php",
+                "line": 14
+              }
+            ],
+            "sample": [
+              "        @if($errors->any())",
+              "            <div class=\"bg-red-50 border border-red-200 rounded-md p-4 mb-6\">",
+              "                <ul class=\"text-red-700 text-sm\">",
+              "                    @foreach($errors->all() as $error)"
+            ]
+          },
+          {
+            "id": "2b8f5ee2a94a92d3",
+            "distinct_files": 2,
+            "window_size": 9,
+            "locations": [
+              {
+                "file": "config/cache.php",
+                "line": 104
+              },
+              {
+                "file": "config/queue.php",
+                "line": 88
+              }
+            ],
+            "sample": [
+              "                'array',",
+              "            ],",
+              "        ],",
+              ""
+            ]
+          },
+          {
+            "id": "379fcda6f1d0c3f3",
+            "distinct_files": 2,
+            "window_size": 12,
+            "locations": [
+              {
+                "file": "app/Http/Controllers/EocEventController.php",
+                "line": 13
+              },
+              {
+                "file": "app/Http/Controllers/EocExportController.php",
+                "line": 22
+              }
+            ],
+            "sample": [
+              "    {",
+              "        $q = trim((string) $request->query('q', ''));",
+              "        $airportCode = strtoupper(trim((string) $request->query('airport', '')));",
+              "        $airlineCode = strtoupper(trim((string) $request->query('airline', '')));"
+            ]
+          },
+          {
+            "id": "37eec28c17537ff5",
+            "distinct_files": 2,
+            "window_size": 7,
+            "locations": [
+              {
+                "file": "config/auth.php",
+                "line": 100
+              },
+              {
+                "file": "config/mail.php",
+                "line": 97
+              }
+            ],
+            "sample": [
+              "            'throttle' => 60,",
+              "        ],",
+              "    ],",
+              ""
+            ]
+          },
+          {
+            "id": "44b97efd7aa6b7c5",
+            "distinct_files": 2,
+            "window_size": 7,
+            "locations": [
+              {
+                "file": "resources/views/pages/dashboard.blade.php",
+                "line": 6
+              },
+              {
+                "file": "resources/views/pages/home.blade.php",
+                "line": 26
+              }
+            ],
+            "sample": [
+              "        <svg class=\"absolute -top-28 -right-28 w-[420px] h-[420px] opacity-25 pointer-events-none\" viewBox=\"0 0 420 420\" fill=\"none\" aria-hidden=\"true\">",
+              "            <circle cx=\"210\" cy=\"210\" r=\"60\" stroke=\"white\" stroke-width=\"1\"/>",
+              "            <circle cx=\"210\" cy=\"210\" r=\"110\" stroke=\"white\" stroke-width=\"1\"/>",
+              "            <circle cx=\"210\" cy=\"210\" r=\"160\" stroke=\"white\" stroke-width=\"1\"/>"
+            ]
+          },
+          {
+            "id": "4fee521bb6a402a0",
+            "distinct_files": 2,
+            "window_size": 18,
+            "locations": [
+              {
+                "file": "database/seeders/AirlineSubmissionProfilesSeeder.php",
+                "line": 79
+              },
+              {
+                "file": "database/seeders/ReferenceDataSeeder.php",
+                "line": 71
+              }
+            ],
+            "sample": [
+              "    }",
+              "",
+              "    /**",
+              "     * @return iterable<array<string, string>>"
+            ]
+          },
+          {
+            "id": "6b5f4037d689a066",
+            "distinct_files": 2,
+            "window_size": 20,
+            "locations": [
+              {
+                "file": "app/Http/Controllers/EocEventController.php",
+                "line": 66
+              },
+              {
+                "file": "app/Http/Controllers/EocExportController.php",
+                "line": 120
+              }
+            ],
+            "sample": [
+              "        ]);",
+              "    }",
+              "",
+              "    private function parseFlexDate(string $value): ?string"
+            ]
+          },
+          {
+            "id": "6b8d12eac73965f3",
+            "distinct_files": 2,
+            "window_size": 6,
+            "locations": [
+              {
+                "file": "resources/views/pages/dashboard.blade.php",
+                "line": 156
+              },
+              {
+                "file": "resources/views/pages/eoc/index.blade.php",
+                "line": 86
+              }
+            ],
+            "sample": [
+              "                        {{ $event->airport?->iata_code ?? $event->airline?->iata_code ?? $event->country?->name ?? '\u2014' }}",
+              "                        @if($event->source_url)\u00b7 <a href=\"{{ $event->source_url }}\" target=\"_blank\" rel=\"noopener\" class=\"text-blue-600 hover:underline\">{{ $event->source_name ?? 'Source' }}</a> @endif",
+              "                    </p>",
+              "                </article>"
+            ]
+          },
+          {
+            "id": "838e27627fb34bb0",
+            "distinct_files": 2,
+            "window_size": 12,
+            "locations": [
+              {
+                "file": "resources/views/pages/admin/eoc-import.blade.php",
+                "line": 10
+              },
+              {
+                "file": "resources/views/pages/claims/index.blade.php",
+                "line": 20
+              }
+            ],
+            "sample": [
+              "            <p class=\"text-green-800\">Imported: {{ $r['imported'] }} | Updated (link/verification): {{ $r['updated'] ?? 0 }} | Skipped (already exists): {{ $r['skipped'] }} | Errors: {{ count($r['errors']) }}</p>",
+              "            @if(!empty($r['errors']))",
+              "                <ul class=\"mt-2 text-sm text-red-600\">",
+              "                    @foreach($r['errors'] as $e)"
+            ]
+          },
+          {
+            "id": "991530148af760eb",
+            "distinct_files": 2,
+            "window_size": 9,
+            "locations": [
+              {
+                "file": "config/cache.php",
+                "line": 1
+              },
+              {
+                "file": "config/session.php",
+                "line": 1
+              }
+            ],
+            "sample": [
+              "<?php",
+              "",
+              "use Illuminate\\Support\\Str;",
+              ""
+            ]
+          },
+          {
+            "id": "9de5bc87795e9de6",
+            "distinct_files": 2,
+            "window_size": 8,
+            "locations": [
+              {
+                "file": "app/Services/Claims/AirlineSubmissionDraftService.php",
+                "line": 146
+              },
+              {
+                "file": "database/seeders/AirlineSubmissionProfilesSeeder.php",
+                "line": 72
+              }
+            ],
+            "sample": [
+              "    }",
+              "",
+              "    private function normalizeName(string $name): string",
+              "    {"
+            ]
+          },
+          {
+            "id": "ae22650aa41c4550",
+            "distinct_files": 2,
+            "window_size": 17,
+            "locations": [
+              {
+                "file": "app/Http/Controllers/EocEventController.php",
+                "line": 69
+              },
+              {
+                "file": "app/Http/Controllers/LiveSearchController.php",
+                "line": 123
+              }
+            ],
+            "sample": [
+              "    private function parseFlexDate(string $value): ?string",
+              "    {",
+              "        if (preg_match('#^(\\d{1,2})[/-](\\d{1,2})[/-](\\d{4})$#', $value, $m)) {",
+              "            return checkdate((int) $m[2], (int) $m[1], (int) $m[3])"
+            ]
+          },
+          {
+            "id": "c41edab56b23351f",
+            "distinct_files": 2,
+            "window_size": 10,
+            "locations": [
+              {
+                "file": "database/migrations/0001_01_01_000001_create_cache_table.php",
+                "line": 23
+              },
+              {
+                "file": "database/migrations/0001_01_01_000002_create_jobs_table.php",
+                "line": 46
+              }
+            ],
+            "sample": [
+              "            $table->bigInteger('expiration')->index();",
+              "        });",
+              "    }",
+              ""
+            ]
+          },
+          {
+            "id": "cd22637a8834b782",
+            "distinct_files": 2,
+            "window_size": 19,
+            "locations": [
+              {
+                "file": "app/Http/Controllers/EocEventController.php",
+                "line": 28
+              },
+              {
+                "file": "app/Http/Controllers/EocExportController.php",
+                "line": 40
+              }
+            ],
+            "sample": [
+              "            $dateError = 'Enter dates as DD/MM/YYYY or DD-MM-YYYY (e.g. 14/05/2026).';",
+              "        }",
+              "",
+              "        $events = EocEvent::with(['airport', 'airline', 'country'])"
+            ]
+          },
+          {
+            "id": "d654ee4bc5be9e0d",
+            "distinct_files": 2,
+            "window_size": 5,
+            "locations": [
+              {
+                "file": "config/app.php",
+                "line": 3
+              },
+              {
+                "file": "config/auth.php",
+                "line": 5
+              }
+            ],
+            "sample": [
+              "return [",
+              "",
+              "    /*",
+              "    |--------------------------------------------------------------------------"
+            ]
+          },
+          {
+            "id": "db1371cd33c84f43",
+            "distinct_files": 2,
+            "window_size": 5,
+            "locations": [
+              {
+                "file": "resources/views/layouts/app.blade.php",
+                "line": 6
+              },
+              {
+                "file": "resources/views/pages/auth/login.blade.php",
+                "line": 6
+              }
+            ],
+            "sample": [
+              "    <title>Aviation Evidence</title>",
+              "    <script src=\"https://cdn.tailwindcss.com\"></script>",
+              "    <script>try{var t=localStorage.getItem('aviation-theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}</script>",
+              "    <style>"
+            ]
+          },
+          {
+            "id": "db242b72561a7331",
+            "distinct_files": 2,
+            "window_size": 5,
+            "locations": [
+              {
+                "file": "config/app.php",
+                "line": 42
+              },
+              {
+                "file": "config/session.php",
+                "line": 37
+              }
+            ],
+            "sample": [
+              "    'debug' => (bool) env('APP_DEBUG', false),",
+              "",
+              "    /*",
+              "    |--------------------------------------------------------------------------"
+            ]
+          },
+          {
+            "id": "e5cddd25498298a1",
+            "distinct_files": 2,
+            "window_size": 5,
+            "locations": [
+              {
+                "file": "scripts/convert_airline_db.py",
+                "line": 18
+              },
+              {
+                "file": "scripts/convert_user_eoc_workbook.py",
+                "line": 18
+              }
+            ],
+            "sample": [
+              "import openpyxl",
+              "",
+              "SRC = sys.argv[1] if len(sys.argv) > 1 else r\"C:\\Users\\ACER\\OneDrive - refly.org\\Desktop\\EOC data.xlsx\"",
+              "ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))"
+            ]
+          },
+          {
+            "id": "f0d7828509e0d85d",
+            "distinct_files": 2,
+            "window_size": 15,
+            "locations": [
+              {
+                "file": "app/Http/Controllers/EocEventController.php",
+                "line": 71
+              },
+              {
+                "file": "app/Services/EoC/EocCsvImportService.php",
+                "line": 195
+              }
+            ],
+            "sample": [
+              "        if (preg_match('#^(\\d{1,2})[/-](\\d{1,2})[/-](\\d{4})$#', $value, $m)) {",
+              "            return checkdate((int) $m[2], (int) $m[1], (int) $m[3])",
+              "                ? sprintf('%04d-%02d-%02d', (int) $m[3], (int) $m[2], (int) $m[1])",
+              "                : null;"
+            ]
+          },
+          {
+            "id": "f65becf85f1753a8",
+            "distinct_files": 2,
+            "window_size": 8,
+            "locations": [
+              {
+                "file": "resources/views/pages/claims/create.blade.php",
+                "line": 51
+              },
+              {
+                "file": "resources/views/pages/claims/edit.blade.php",
+                "line": 33
+              }
+            ],
+            "sample": [
+              "                    </select>",
+              "                </div>",
+              "                <div>",
+              "                    <label class=\"block text-sm font-medium text-gray-700 mb-1\">Assigned Agent</label>"
+            ]
+          },
+          {
+            "id": "f9ff1e7d476b4f0a",
+            "distinct_files": 2,
+            "window_size": 5,
+            "locations": [
+              {
+                "file": "app/Http/Controllers/EocEventController.php",
+                "line": 24
+              },
+              {
+                "file": "app/Http/Controllers/EocExportController.php",
+                "line": 31
+              }
+            ],
+            "sample": [
+              "        $dateError = null;",
+              "        $dateFrom = $dateFromRaw !== '' ? $this->parseFlexDate($dateFromRaw) : null;",
+              "        $dateTo = $dateToRaw !== '' ? $this->parseFlexDate($dateToRaw) : null;",
+              "        if (($dateFromRaw !== '' && $dateFrom === null) || ($dateToRaw !== '' && $dateTo === null)) {"
+            ]
+          },
+          {
+            "id": "ff7e7148056920b5",
+            "distinct_files": 2,
+            "window_size": 5,
+            "locations": [
+              {
+                "file": "tests/Feature/EocImportTest.php",
+                "line": 17
+              },
+              {
+                "file": "tests/Feature/LiveSearchTest.php",
+                "line": 119
+              }
+            ],
+            "sample": [
+              "    public function test_csv_import_creates_events_with_european_dates_and_dedupes(): void",
+              "    {",
+              "        $country = Country::create(['name' => 'United Kingdom', 'code' => 'GB']);",
+              "        Airport::create(['iata_code' => 'LHR', 'name' => 'London Heathrow Airport', 'country_id' => $country->id]);"
+            ]
+          },
+          {
+            "id": "ffe7de42452a3585",
+            "distinct_files": 2,
+            "window_size": 6,
+            "locations": [
+              {
+                "file": "config/auth.php",
+                "line": 44
+              },
+              {
+                "file": "config/database.php",
+                "line": 115
+              }
+            ],
+            "sample": [
+              "        ],",
+              "    ],",
+              "",
+              "    /*"
+            ]
+          }
+        ]
+      },
+      "security": {
+        "version": 1,
+        "fingerprint": "8cc7160ebe09a96373890148d8ab6aaeef9b7a52",
+        "entries": [],
+        "files_scanned": 0,
+        "coverage": null
+      },
+      "dupes": {
+        "version": 1,
+        "threshold": 0.9,
+        "functions": {
+          "app/Console/Commands/RetroMatchCommand.php:handle:14:36": {
+            "body_hash": "af570533154a47e72376b17379268e03",
+            "loc": 23
+          },
+          "app/Console/Commands/SendDigestCommand.php:handle:14:41": {
+            "body_hash": "724a7e557128e90197e7618e1ab0cdae",
+            "loc": 28
+          },
+          "app/Console/Kernel.php:schedule:10:20": {
+            "body_hash": "f022493dd45f8a5e144ad13ec2af4b77",
+            "loc": 11
+          },
+          "app/Console/Kernel.php:commands:22:26": {
+            "body_hash": "3d0fe139ae57d69357acb650fb5fd81c",
+            "loc": 5
+          },
+          "app/Http/Controllers/AuthController.php:showLogin:11:14": {
+            "body_hash": "787fce7e0254751ef69e37071927062e",
+            "loc": 4
+          },
+          "app/Http/Controllers/AuthController.php:login:16:33": {
+            "body_hash": "634df11fa6975e99105626fcd6eb5a43",
+            "loc": 18
+          },
+          "app/Http/Controllers/AuthController.php:logout:35:43": {
+            "body_hash": "d0c93d287082373ef33988a04a8aafd1",
+            "loc": 9
+          },
+          "app/Http/Controllers/ClaimAttachmentController.php:store:16:48": {
+            "body_hash": "ad1921cb95120ee28d1673613aaf63db",
+            "loc": 33
+          },
+          "app/Http/Controllers/ClaimAttachmentController.php:download:50:57": {
+            "body_hash": "2d4d1a1f6333e10a1387d6fba2a16e01",
+            "loc": 8
+          },
+          "app/Http/Controllers/ClaimAttachmentController.php:destroy:59:68": {
+            "body_hash": "b592ffad5699858d86c771e0298f8215",
+            "loc": 10
+          },
+          "app/Http/Controllers/ClaimController.php:__construct:26:30": {
+            "body_hash": "769260f5d2322c7fcd0b7e3f465d6a89",
+            "loc": 5
+          },
+          "app/Http/Controllers/ClaimController.php:index:32:52": {
+            "body_hash": "04e6ab762ba797a1ab4b2d18f665362e",
+            "loc": 21
+          },
+          "app/Http/Controllers/ClaimController.php:show:54:61": {
+            "body_hash": "0e41fd872a2e403354cf4afc7e5359cd",
+            "loc": 8
+          },
+          "app/Http/Controllers/ClaimController.php:create:63:67": {
+            "body_hash": "a8f5677c99226573e03c5366c8c0200a",
+            "loc": 5
+          },
+          "app/Http/Controllers/ClaimController.php:store:69:136": {
+            "body_hash": "00ac8f5d95939be401c60e542b677c95",
+            "loc": 68
+          },
+          "app/Http/Controllers/ClaimController.php:edit:138:145": {
+            "body_hash": "52e78320611f8764726edf1cb20b9eca",
+            "loc": 8
+          },
+          "app/Http/Controllers/ClaimController.php:update:147:163": {
+            "body_hash": "a40d6b9125dfcf7c172e6b5772479f4a",
+            "loc": 17
+          },
+          "app/Http/Controllers/ClaimController.php:destroy:165:173": {
+            "body_hash": "3f05a10242a67843ff087471348d50ae",
+            "loc": 9
+          },
+          "app/Http/Controllers/ClaimController.php:importForm:178:181": {
+            "body_hash": "8afa498f3ea4468039d006bf27e6d365",
+            "loc": 4
+          },
+          "app/Http/Controllers/ClaimController.php:import:183:195": {
+            "body_hash": "90c781b1c80f170583202863696f3991",
+            "loc": 13
+          },
+          "app/Http/Controllers/ClaimController.php:assess:200:207": {
+            "body_hash": "545d31b2c275e3c411303c3ccaf11280",
+            "loc": 8
+          },
+          "app/Http/Controllers/ClaimController.php:override:212:224": {
+            "body_hash": "3977b29206aca63e817ca22f40807eab",
+            "loc": 13
+          },
+          "app/Http/Controllers/ClaimController.php:downloadReport:229:234": {
+            "body_hash": "c2f2a187a4e15753011ad05dded28bf4",
+            "loc": 6
+          },
+          "app/Http/Controllers/ClaimController.php:agentQueue:239:248": {
+            "body_hash": "9d588f525a814b49ce51a5b7d11e8308",
+            "loc": 10
+          },
+          "app/Http/Controllers/ClaimSubmissionDraftController.php:store:22:40": {
+            "body_hash": "09deaeaf5b9dcaa57e4ec6a9b4afcfac",
+            "loc": 19
+          },
+          "app/Http/Controllers/ClaimSubmissionDraftController.php:approve:43:59": {
+            "body_hash": "af1abc030e928ca12143554b37d4ef06",
+            "loc": 17
+          },
+          "app/Http/Controllers/CourtDecisionController.php:index:10:30": {
+            "body_hash": "1cf76da8a91c450c97832d7b8b936deb",
+            "loc": 21
+          },
+          "app/Http/Controllers/DataController.php:coverage:16:42": {
+            "body_hash": "7ea8d91041c151f5bbf3f8f1f0bf9b50",
+            "loc": 27
+          },
+          "app/Http/Controllers/EocEventController.php:index:12:67": {
+            "body_hash": "ec03bcb3d62d4ef8dc9066ca454747e6",
+            "loc": 56
+          },
+          "app/Http/Controllers/EocEventController.php:parseFlexDate:69:84": {
+            "body_hash": "449a6aaec3b7f3cdef8256ccbd320b94",
+            "loc": 16
+          },
+          "app/Http/Controllers/EocExportController.php:__invoke:21:88": {
+            "body_hash": "6f9e88f2afff938f71405a213c8861d7",
+            "loc": 68
+          },
+          "app/Http/Controllers/EocExportController.php:rowFor:90:121": {
+            "body_hash": "4b8cb0aecce513da12f1fee268dc90ea",
+            "loc": 32
+          },
+          "app/Http/Controllers/EocExportController.php:parseFlexDate:123:138": {
+            "body_hash": "449a6aaec3b7f3cdef8256ccbd320b94",
+            "loc": 16
+          },
+          "app/Http/Controllers/EocImportController.php:form:10:13": {
+            "body_hash": "4c5e6de09f9b4610bb4e572e7ac5b0ef",
+            "loc": 4
+          },
+          "app/Http/Controllers/EocImportController.php:import:15:32": {
+            "body_hash": "f57943403204c5dee1ea3d3440a21a2a",
+            "loc": 18
+          },
+          "app/Http/Controllers/LiveSearchController.php:index:13:46": {
+            "body_hash": "e639f2e355c67f17c75c5aafa98b0346",
+            "loc": 34
+          },
+          "app/Http/Controllers/LiveSearchController.php:saveEoc:51:105": {
+            "body_hash": "b1dbc9567f5b82e3ac7d0cf148d2bc33",
+            "loc": 55
+          },
+          "app/Http/Controllers/LiveSearchController.php:inferEventType:107:117": {
+            "body_hash": "19400e018489b468f88b97c88273c5bb",
+            "loc": 11
+          },
+          "app/Http/Controllers/LiveSearchController.php:parseDate:123:138": {
+            "body_hash": "0068b6159bd4b14e2701bdf645fa5d4d",
+            "loc": 16
+          },
+          "app/Http/Controllers/SearchController.php:airport:13:36": {
+            "body_hash": "2b5545b85f9ac573e0eb1a5267e75e69",
+            "loc": 24
+          },
+          "app/Http/Controllers/SearchController.php:airline:38:56": {
+            "body_hash": "0b5b4d11b7b5ee38821f3ab054d12a16",
+            "loc": 19
+          },
+          "app/Http/Middleware/EnsureAdmin.php:handle:11:17": {
+            "body_hash": "1eb9aea1350b5b88bf97f98948f817ab",
+            "loc": 7
+          },
+          "app/Http/Middleware/EnsureAgent.php:handle:11:17": {
+            "body_hash": "c583e25040df010fd1d1abcbcccd2154",
+            "loc": 7
+          },
+          "app/Http/Middleware/RBACMiddleware.php:handle:11:14": {
+            "body_hash": "45ce2f0762f746301bce1335e2e6f9d1",
+            "loc": 4
+          },
+          "app/Models/Airline.php:country:20:23": {
+            "body_hash": "1de4d5933e8c129eff27b7d33166c666",
+            "loc": 4
+          },
+          "app/Models/Airline.php:eocEvents:25:28": {
+            "body_hash": "92be20891355d8638ae53b216e8a2ad5",
+            "loc": 4
+          },
+          "app/Models/Airline.php:submissionProfiles:30:33": {
+            "body_hash": "3fc01cdf14e0ee5669622394ef418c36",
+            "loc": 4
+          },
+          "app/Models/AirlineSubmissionProfile.php:airline:36:39": {
+            "body_hash": "b91971afc4aa88f5a8c2c5720a67b345",
+            "loc": 4
+          },
+          "app/Models/AirlineSubmissionProfile.php:submissionDrafts:41:44": {
+            "body_hash": "90508d6a904e9fb5f51539fa8e4dfa39",
+            "loc": 4
+          },
+          "app/Models/AirlineSubmissionProfile.php:methodLabel:46:57": {
+            "body_hash": "3a8985e5f39b3729b1405b7416a5ace9",
+            "loc": 12
+          },
+          "app/Models/AirlineSubmissionProfile.php:channelInstruction:60:73": {
+            "body_hash": "d6bb1754a8f222032393e9b55d09568c",
+            "loc": 14
+          },
+          "app/Models/Airport.php:country:28:31": {
+            "body_hash": "1de4d5933e8c129eff27b7d33166c666",
+            "loc": 4
+          },
+          "app/Models/Airport.php:eocEvents:33:36": {
+            "body_hash": "92be20891355d8638ae53b216e8a2ad5",
+            "loc": 4
+          },
+          "app/Models/AuditLog.php:user:29:32": {
+            "body_hash": "b859b3c96f5e145caa571ff94ccc7526",
+            "loc": 4
+          },
+          "app/Models/AuditLog.php:record:34:46": {
+            "body_hash": "bd650d2da6cdec160bb3eeed54b00d77",
+            "loc": 13
+          },
+          "app/Models/Claim.php:legs:33:36": {
+            "body_hash": "b0f34c84aee587a496bc68bc9b3fbfb0",
+            "loc": 4
+          },
+          "app/Models/Claim.php:attachments:38:41": {
+            "body_hash": "02bb9f407b6db5bdae8074908ea564b1",
+            "loc": 4
+          },
+          "app/Models/Claim.php:submissionDrafts:43:46": {
+            "body_hash": "dab397f9b20bc7edfdf89ba466924dcd",
+            "loc": 4
+          },
+          "app/Models/Claim.php:assignedAgent:48:51": {
+            "body_hash": "5b441b4ac1d2d5c6bbffa43b43531bf5",
+            "loc": 4
+          },
+          "app/Models/Claim.php:assessor:53:56": {
+            "body_hash": "e148b7762c6beeb1fa3c8a541642676b",
+            "loc": 4
+          },
+          "app/Models/Claim.php:notifications:58:61": {
+            "body_hash": "ceae7e6d1bf664f089ab57617455720f",
+            "loc": 4
+          },
+          "app/Models/Claim.php:scopeForAgent:63:69": {
+            "body_hash": "7bfd75af9ed1fe3ac7568d393cfc52ec",
+            "loc": 7
+          },
+          "app/Models/Claim.php:scopeByStatus:71:74": {
+            "body_hash": "d0672995f69faa2ea9a73c1e3fc3ef57",
+            "loc": 4
+          },
+          "app/Models/Claim.php:isEscalated:76:79": {
+            "body_hash": "846cd9a7f0e70b7367e5874ac3790e8c",
+            "loc": 4
+          },
+          "app/Models/Claim.php:hasEoc:81:84": {
+            "body_hash": "93a5d2cc4b370064acc7d4024048b57a",
+            "loc": 4
+          },
+          "app/Models/ClaimAttachment.php:claim:26:29": {
+            "body_hash": "2ede7da3fa2e9c502e335cee3c48f0dd",
+            "loc": 4
+          },
+          "app/Models/ClaimAttachment.php:uploader:31:34": {
+            "body_hash": "d07799ab9c1a158e585c0a2934ce45b8",
+            "loc": 4
+          },
+          "app/Models/ClaimLeg.php:claim:31:34": {
+            "body_hash": "2ede7da3fa2e9c502e335cee3c48f0dd",
+            "loc": 4
+          },
+          "app/Models/ClaimLeg.php:eocEvent:36:39": {
+            "body_hash": "b01872e9aa96789f43c0f3bbd086be68",
+            "loc": 4
+          },
+          "app/Models/ClaimSubmissionDraft.php:claim:27:30": {
+            "body_hash": "2ede7da3fa2e9c502e335cee3c48f0dd",
+            "loc": 4
+          },
+          "app/Models/ClaimSubmissionDraft.php:profile:32:35": {
+            "body_hash": "5821d7cb4a8d6434a730c7c433709ef5",
+            "loc": 4
+          },
+          "app/Models/ClaimSubmissionDraft.php:preparedBy:37:40": {
+            "body_hash": "eca6d76b2c95c97592aeec6a14106a57",
+            "loc": 4
+          },
+          "app/Models/ClaimSubmissionDraft.php:approvedBy:42:45": {
+            "body_hash": "946e092be454f517e77c20c6ed372a2f",
+            "loc": 4
+          },
+          "app/Models/ClaimSubmissionDraft.php:isApproved:47:50": {
+            "body_hash": "1c0cc785552e238a2a580f1c873b7da6",
+            "loc": 4
+          },
+          "app/Models/Country.php:airports:15:18": {
+            "body_hash": "c2e3350d227f9f43097ce244d7c1ef15",
+            "loc": 4
+          },
+          "app/Models/Country.php:airlines:20:23": {
+            "body_hash": "9c9e524e16d19a33eb1e9718cfcc8a1b",
+            "loc": 4
+          },
+          "app/Models/Country.php:eocEvents:25:28": {
+            "body_hash": "92be20891355d8638ae53b216e8a2ad5",
+            "loc": 4
+          },
+          "app/Models/CourtDecision.php:country:30:33": {
+            "body_hash": "1de4d5933e8c129eff27b7d33166c666",
+            "loc": 4
+          },
+          "app/Models/EocEvent.php:country:34:37": {
+            "body_hash": "1de4d5933e8c129eff27b7d33166c666",
+            "loc": 4
+          },
+          "app/Models/EocEvent.php:airport:39:42": {
+            "body_hash": "4b4ecca7c6eff936f53039a76c06f0b6",
+            "loc": 4
+          },
+          "app/Models/EocEvent.php:airline:44:47": {
+            "body_hash": "b91971afc4aa88f5a8c2c5720a67b345",
+            "loc": 4
+          },
+          "app/Models/Notification.php:user:24:27": {
+            "body_hash": "b859b3c96f5e145caa571ff94ccc7526",
+            "loc": 4
+          },
+          "app/Models/Notification.php:claim:29:32": {
+            "body_hash": "2ede7da3fa2e9c502e335cee3c48f0dd",
+            "loc": 4
+          },
+          "app/Models/Notification.php:eocEvent:34:37": {
+            "body_hash": "b01872e9aa96789f43c0f3bbd086be68",
+            "loc": 4
+          },
+          "app/Models/Notification.php:markAsRead:39:42": {
+            "body_hash": "3f836431fefb87bce9062e01c96aedf6",
+            "loc": 4
+          },
+          "app/Models/Notification.php:isUnread:44:47": {
+            "body_hash": "2304e61e8c01bb06f836992e8ffa3f6b",
+            "loc": 4
+          },
+          "app/Models/TrustedDomain.php:register:27:45": {
+            "body_hash": "9507c386b4222a08fcab31e5ec58c1bf",
+            "loc": 19
+          },
+          "app/Models/User.php:isAdmin:39:42": {
+            "body_hash": "bfffed0122bef5669282a1a8668a1914",
+            "loc": 4
+          },
+          "app/Models/User.php:isAgent:44:47": {
+            "body_hash": "a9eed99a4c3cf46558ccf1d6d10f2486",
+            "loc": 4
+          },
+          "app/Models/User.php:assignedClaims:49:52": {
+            "body_hash": "9c508daacf7322117d0fdb8b487143a6",
+            "loc": 4
+          },
+          "app/Policies/ClaimPolicy.php:view:10:18": {
+            "body_hash": "54c67ba8e473a2562365a06e2fe28d54",
+            "loc": 9
+          },
+          "app/Policies/ClaimPolicy.php:update:20:27": {
+            "body_hash": "dc09522f88ce9268ae0083d90285e1d9",
+            "loc": 8
+          },
+          "app/Policies/ClaimPolicy.php:delete:29:33": {
+            "body_hash": "31d8ed5f09debd1dcf99a9ec93e9acd1",
+            "loc": 5
+          },
+          "app/Policies/ClaimPolicy.php:assess:35:42": {
+            "body_hash": "7933f3beebb340ed85e4a9e63934e9f2",
+            "loc": 8
+          },
+          "app/Providers/AppServiceProvider.php:register:12:15": {
+            "body_hash": "965a4de28272e56bd9f1cc779990207d",
+            "loc": 4
+          },
+          "app/Providers/AppServiceProvider.php:boot:20:23": {
+            "body_hash": "7a57a95cec01f07eb31de08094d9c2c0",
+            "loc": 4
+          },
+          "app/Providers/AuthServiceProvider.php:boot:15:18": {
+            "body_hash": "fbe64c931f8493bdf010ae34a6f2b59a",
+            "loc": 4
+          },
+          "app/Services/Claims/AirlineSubmissionDraftService.php:profileForClaim:25:58": {
+            "body_hash": "e75c79e43d9a208adaf5196165c0f431",
+            "loc": 34
+          },
+          "app/Services/Claims/AirlineSubmissionDraftService.php:createDraft:60:79": {
+            "body_hash": "0967384c8c55b23302959f0d846d38c5",
+            "loc": 20
+          },
+          "app/Services/Claims/AirlineSubmissionDraftService.php:subjectFor:81:87": {
+            "body_hash": "e2f4b7375b379c9b44f346ec899d3136",
+            "loc": 7
+          },
+          "app/Services/Claims/AirlineSubmissionDraftService.php:bodyFor:89:141": {
+            "body_hash": "b56f76a2bdc006febcfe02eed4eeeed7",
+            "loc": 53
+          },
+          "app/Services/Claims/AirlineSubmissionDraftService.php:flightNumberCode:143:146": {
+            "body_hash": "a4096c7eb6c4ca126827982f1704f337",
+            "loc": 4
+          },
+          "app/Services/Claims/AirlineSubmissionDraftService.php:normalizeName:148:153": {
+            "body_hash": "008966a829c774fd36b392267e6998c3",
+            "loc": 6
+          },
+          "app/Services/Claims/ClaimAssessmentService.php:__construct:19:22": {
+            "body_hash": "549ba3a739c35ce7c15fd2407df49797",
+            "loc": 4
+          },
+          "app/Services/Claims/ClaimAssessmentService.php:assess:27:85": {
+            "body_hash": "0f0ffeb13ee55408128cb3d7d28b046b",
+            "loc": 59
+          },
+          "app/Services/Claims/ClaimAssessmentService.php:findEocEvent:93:127": {
+            "body_hash": "fde2f4f9e0714d3f65cdbd3abac5304d",
+            "loc": 35
+          },
+          "app/Services/Claims/ClaimAssessmentService.php:override:132:148": {
+            "body_hash": "278546f9c3cd17b9810219d78eb75429",
+            "loc": 17
+          },
+          "app/Services/Claims/CsvImportService.php:import:24:116": {
+            "body_hash": "eda174e8b59ae0147f9d243a7118fb29",
+            "loc": 93
+          },
+          "app/Services/Claims/NotificationService.php:sendImmediate:13:28": {
+            "body_hash": "e41658419eba605ee9deceb7f239c8c1",
+            "loc": 16
+          },
+          "app/Services/Claims/NotificationService.php:queueDigest:33:48": {
+            "body_hash": "69588dfd46b39c28342b582f2e85c9f9",
+            "loc": 16
+          },
+          "app/Services/Claims/NotificationService.php:getUnread:53:59": {
+            "body_hash": "44a210ba1444a71ee48f8b82f9f5ea5a",
+            "loc": 7
+          },
+          "app/Services/Claims/NotificationService.php:getUnreadCount:64:69": {
+            "body_hash": "57fde388bd49c7d2b2beca3bb9b852a2",
+            "loc": 6
+          },
+          "app/Services/Claims/NotificationService.php:markAllRead:74:79": {
+            "body_hash": "f7518f90b1912552d5d0f4fb44b35b95",
+            "loc": 6
+          },
+          "app/Services/Claims/RetroMatchingService.php:findAffectedClaims:18:44": {
+            "body_hash": "128f27d791851ecee46b89c7ddb5c616",
+            "loc": 27
+          },
+          "app/Services/Claims/RetroMatchingService.php:legMatchesEvent:49:92": {
+            "body_hash": "c1d935d1d1af0640b4960454855f45b6",
+            "loc": 44
+          },
+          "app/Services/Claims/RetroMatchingService.php:buildMatchReason:94:99": {
+            "body_hash": "a51d90ce81e17348c4b54f931f862415",
+            "loc": 6
+          },
+          "app/Services/Claims/RetroMatchingService.php:processEvent:105:141": {
+            "body_hash": "6986ec7e33968f9c7317603db4f6fcff",
+            "loc": 37
+          },
+          "app/Services/EoC/EoCEngine.php:evaluateLeg:14:42": {
+            "body_hash": "194a6f2a85b8ecd16b2edd6716aa0e7b",
+            "loc": 29
+          },
+          "app/Services/EoC/EoCEngine.php:evaluateBooking:51:82": {
+            "body_hash": "6ca6aa135b87d26772c7549f59f01a98",
+            "loc": 32
+          },
+          "app/Services/EoC/EocCsvImportService.php:import:29:168": {
+            "body_hash": "c18780866ac2d5bf93ac6199cec72af2",
+            "loc": 140
+          },
+          "app/Services/EoC/EocCsvImportService.php:learnDomain:174:186": {
+            "body_hash": "36b7bb043c73361535e1649cb6104096",
+            "loc": 13
+          },
+          "app/Services/EoC/EocCsvImportService.php:parseDate:188:208": {
+            "body_hash": "511fd7aed97979c3c23a74b249fbe179",
+            "loc": 21
+          },
+          "app/Services/Evidence/EvidenceReportService.php:generate:19:49": {
+            "body_hash": "d496e9248744d730874249a601c3ed64",
+            "loc": 31
+          },
+          "app/Services/Evidence/EvidenceReportService.php:buildTimeline:54:114": {
+            "body_hash": "ea7bde3bc8d7472cd272df66b4269b65",
+            "loc": 61
+          },
+          "app/Services/Evidence/EvidenceReportService.php:buildEocSummary:119:147": {
+            "body_hash": "a34a0c1fc15eb1cd448fa157df0ad42b",
+            "loc": 29
+          },
+          "app/Services/Evidence/EvidenceReportService.php:buildSourceGrades:152:186": {
+            "body_hash": "74647864e0eebcb78593f401d9c91c55",
+            "loc": 35
+          },
+          "app/Services/Evidence/EvidenceReportService.php:buildImpactSummary:191:213": {
+            "body_hash": "6e2fd413fe16e60c7d08fc789d1528bf",
+            "loc": 23
+          },
+          "app/Services/Evidence/EvidenceReportService.php:buildAssessmentRationale:218:239": {
+            "body_hash": "4e4ef9e7cdfde644c15a1349b60afc48",
+            "loc": 22
+          },
+          "app/Services/Evidence/EvidenceReportService.php:buildSnapshotHashes:244:259": {
+            "body_hash": "3b0f367ccb9cf0782baa4e5368d71c32",
+            "loc": 16
+          },
+          "app/Services/Evidence/EvidenceReportService.php:download:264:272": {
+            "body_hash": "0ca302053beedc2d37c8203350d590db",
+            "loc": 9
+          },
+          "app/Services/Search/ImpactSummaryService.php:build:15:64": {
+            "body_hash": "99cfb48a5e3d0a9b5fd01d251c27ebf2",
+            "loc": 50
+          },
+          "app/Services/Search/LiveSearchService.php:search:43:101": {
+            "body_hash": "bb5a78700424d5c882688685ec01d966",
+            "loc": 59
+          },
+          "app/Services/Search/LiveSearchService.php:localEvents:103:137": {
+            "body_hash": "924ff414adfb53033bf08e250847b07f",
+            "loc": 35
+          },
+          "app/Services/Search/LiveSearchService.php:corePhrase:144:157": {
+            "body_hash": "0129022b31fe809ffaf321fd9c949195",
+            "loc": 14
+          },
+          "app/Services/Search/LiveSearchService.php:googleNews:159:198": {
+            "body_hash": "3e75c78f0bb958b21f685f8653b1103b",
+            "loc": 40
+          },
+          "app/Services/Search/LiveSearchService.php:parseGoogleRss:200:229": {
+            "body_hash": "565d3621df5dadc238955afd1a45dcea",
+            "loc": 30
+          },
+          "app/Services/Search/LiveSearchService.php:wikipedia:231:260": {
+            "body_hash": "9db633a20f18f32cd87cd7a0459f2278",
+            "loc": 30
+          },
+          "app/Services/Search/LiveSearchService.php:dedupe:262:276": {
+            "body_hash": "e323cc25fe33389d2491fb5f74e1112c",
+            "loc": 15
+          },
+          "app/Services/Search/LiveSearchService.php:filterAndScore:283:361": {
+            "body_hash": "4cd93959ebaf25d9abef0cedde1d1a3f",
+            "loc": 79
+          },
+          "app/Services/Search/LiveSearchService.php:airportMention:366:397": {
+            "body_hash": "82ce3a5c076f039368565d6e9bcf042f",
+            "loc": 32
+          },
+          "app/Services/Search/LiveSearchService.php:eventCategories:402:423": {
+            "body_hash": "315455c9656e0fd34f140ea15298445a",
+            "loc": 22
+          },
+          "app/Services/Search/LiveSearchService.php:sourceTier:428:516": {
+            "body_hash": "3fce5e2c9d63e2596119a686b38ae26f",
+            "loc": 89
+          },
+          "app/Services/Search/LiveSearchService.php:domainToken:518:527": {
+            "body_hash": "e20492bf47b26584e4f53f43fbe074ea",
+            "loc": 10
+          },
+          "app/Services/Search/LiveSearchService.php:isNonEnglishScript:529:538": {
+            "body_hash": "296ce844d23dc9045c147c1915cce646",
+            "loc": 10
+          },
+          "app/Services/Search/LiveSearchService.php:analyse:546:623": {
+            "body_hash": "6e35b76fb240c54e7e5e78feaa52ae9c",
+            "loc": 78
+          },
+          "database/seeders/AirlineSubmissionProfilesSeeder.php:run:19:72": {
+            "body_hash": "dbb79fcab5ac6f21dfbd1702cfcb7006",
+            "loc": 54
+          },
+          "database/seeders/AirlineSubmissionProfilesSeeder.php:normalizeName:74:79": {
+            "body_hash": "008966a829c774fd36b392267e6998c3",
+            "loc": 6
+          },
+          "database/seeders/AirlineSubmissionProfilesSeeder.php:rows:84:95": {
+            "body_hash": "cff8851b9584b4e7acaeda14d08ade57",
+            "loc": 12
+          },
+          "database/seeders/CourtDecisionsSeeder.php:run:16:84": {
+            "body_hash": "d69e531954cc5a61334781d586e64e87",
+            "loc": 69
+          },
+          "database/seeders/DatabaseSeeder.php:run:9:19": {
+            "body_hash": "7755d792358fdb8bb9b956d39a3c625e",
+            "loc": 11
+          },
+          "database/seeders/EocEventsSeeder.php:run:18:134": {
+            "body_hash": "e8f16769cce6d7600aec9385cd524a18",
+            "loc": 117
+          },
+          "database/seeders/ReferenceDataSeeder.php:run:19:71": {
+            "body_hash": "0a39da2899817d148c0a753a8804f288",
+            "loc": 53
+          },
+          "database/seeders/ReferenceDataSeeder.php:rows:76:87": {
+            "body_hash": "cff8851b9584b4e7acaeda14d08ade57",
+            "loc": 12
+          },
+          "database/seeders/RoleAndPermissionSeeder.php:run:12:52": {
+            "body_hash": "5433046f2cd8d75c1ccdec8ff5b4eca4",
+            "loc": 41
+          },
+          "database/seeders/UserSeeder.php:run:10:40": {
+            "body_hash": "b977275da38444a6e8636be5c55188a0",
+            "loc": 31
+          }
+        },
+        "near_pairs": [
+          {
+            "a": "app/Http/Controllers/EocEventController.php:parseFlexDate:69:84",
+            "b": "app/Http/Controllers/LiveSearchController.php:parseDate:123:138",
+            "similarity": 0.928571
+          },
+          {
+            "a": "app/Http/Controllers/EocExportController.php:parseFlexDate:123:138",
+            "b": "app/Http/Controllers/LiveSearchController.php:parseDate:123:138",
+            "similarity": 0.928571
+          }
+        ]
+      }
+    }
+  },
+  "lang_capabilities": {
+    "php": {
+      "fixers": [],
+      "typecheck_cmd": ""
+    }
+  },
+  "zone_distribution": {
+    "production": 74,
+    "config": 10,
+    "test": 14,
+    "generated": 14,
+    "script": 7
+  },
+  "tool_hash": "f62aad694b9e",
+  "scan_path": ".",
+  "scan_completeness": {
+    "php": "full"
+  },
+  "potentials": {
+    "php": {
+      "structural": 81,
+      "flat_dirs": 36,
+      "unused_imports": 20,
+      "signature": 6,
+      "security": 81,
+      "single_use": 0,
+      "cycles": 81,
+      "orphaned": 81,
+      "test_coverage": 445,
+      "boilerplate_duplication": 18,
+      "dupes": 155,
+      "stale_wontfix": 0
+    }
+  },
+  "codebase_metrics": {
+    "php": {
+      "total_files": 119,
+      "total_loc": 9670,
+      "total_directories": 31
+    }
+  },
+  "dimension_scores": {
+    "Code quality": {
+      "score": 93.4,
+      "strict": 93.4,
+      "verified_strict_score": 93.4,
+      "checks": 117,
+      "failing": 11,
+      "tier": 3,
+      "detectors": {
+        "orphaned": {
+          "potential": 81,
+          "pass_rate": 0.9049382716049382,
+          "failing": 11,
+          "weighted_failures": 7.700000000000001
+        },
+        "flat_dirs": {
+          "potential": 36,
+          "pass_rate": 1.0,
+          "failing": 0,
+          "weighted_failures": 0.0
+        }
+      }
+    },
+    "Security": {
+      "score": 100.0,
+      "strict": 100.0,
+      "verified_strict_score": 100.0,
+      "checks": 162,
+      "failing": 0,
+      "tier": 4,
+      "detectors": {
+        "cycles": {
+          "potential": 81,
+          "pass_rate": 1.0,
+          "failing": 0,
+          "weighted_failures": 0.0
+        },
+        "security": {
+          "potential": 81,
+          "pass_rate": 1.0,
+          "failing": 0,
+          "weighted_failures": 0.0
+        }
+      }
+    },
+    "File health": {
+      "score": 97.9,
+      "strict": 97.9,
+      "verified_strict_score": 97.9,
+      "checks": 81,
+      "failing": 3,
+      "tier": 3,
+      "detectors": {
+        "structural": {
+          "potential": 81,
+          "pass_rate": 0.9790123456790123,
+          "failing": 3,
+          "weighted_failures": 1.7
+        }
+      }
+    },
+    "Duplication": {
+      "score": 92.4,
+      "strict": 92.4,
+      "verified_strict_score": 92.4,
+      "checks": 173,
+      "failing": 18,
+      "tier": 3,
+      "detectors": {
+        "dupes": {
+          "potential": 155,
+          "pass_rate": 0.9870967741935484,
+          "failing": 2,
+          "weighted_failures": 2.0
+        },
+        "boilerplate_duplication": {
+          "potential": 18,
+          "pass_rate": 0.37777777777777793,
+          "failing": 16,
+          "weighted_failures": 11.199999999999998
+        }
+      }
+    },
+    "Test health": {
+      "score": 29.4,
+      "strict": 29.4,
+      "verified_strict_score": 29.4,
+      "checks": 445,
+      "failing": 38,
+      "tier": 4,
+      "detectors": {
+        "test_coverage": {
+          "potential": 445,
+          "pass_rate": 0.29414840981764934,
+          "failing": 38,
+          "weighted_failures": 314.10395763114605
+        }
+      }
+    },
+    "Abstraction fit": {
+      "score": 0.0,
+      "strict": 0.0,
+      "verified_strict_score": 0.0,
+      "checks": 10,
+      "failing": 0,
+      "tier": 4,
+      "detectors": {
+        "subjective_assessment": {
+          "potential": 10,
+          "pass_rate": 0.0,
+          "failing": 0,
+          "weighted_failures": 10.0,
+          "assessment_score": 0.0,
+          "placeholder": true,
+          "dimension_key": "abstraction_fitness",
+          "configured_weight": 8.0,
+          "components": []
+        }
+      }
+    },
+    "AI generated debt": {
+      "score": 0.0,
+      "strict": 0.0,
+      "verified_strict_score": 0.0,
+      "checks": 10,
+      "failing": 0,
+      "tier": 4,
+      "detectors": {
+        "subjective_assessment": {
+          "potential": 10,
+          "pass_rate": 0.0,
+          "failing": 0,
+          "weighted_failures": 10.0,
+          "assessment_score": 0.0,
+          "placeholder": true,
+          "dimension_key": "ai_generated_debt",
+          "configured_weight": 1.0,
+          "components": []
+        }
+      }
+    },
+    "API coherence": {
+      "score": 0.0,
+      "strict": 0.0,
+      "verified_strict_score": 0.0,
+      "checks": 10,
+      "failing": 0,
+      "tier": 4,
+      "detectors": {
+        "subjective_assessment": {
+          "potential": 10,
+          "pass_rate": 0.0,
+          "failing": 0,
+          "weighted_failures": 10.0,
+          "assessment_score": 0.0,
+          "placeholder": true,
+          "dimension_key": "api_surface_coherence",
+          "configured_weight": 1.0,
+          "components": []
+        }
+      }
+    },
+    "Auth consistency": {
+      "score": 0.0,
+      "strict": 0.0,
+      "verified_strict_score": 0.0,
+      "checks": 10,
+      "failing": 0,
+      "tier": 4,
+      "detectors": {
+        "subjective_assessment": {
+          "potential": 10,
+          "pass_rate": 0.0,
+          "failing": 0,
+          "weighted_failures": 10.0,
+          "assessment_score": 0.0,
+          "placeholder": true,
+          "dimension_key": "authorization_consistency",
+          "configured_weight": 1.0,
+          "components": []
+        }
+      }
+    },
+    "Contracts": {
+      "score": 0.0,
+      "strict": 0.0,
+      "verified_strict_score": 0.0,
+      "checks": 10,
+      "failing": 0,
+      "tier": 4,
+      "detectors": {
+        "subjective_assessment": {
+          "potential": 10,
+          "pass_rate": 0.0,
+          "failing": 0,
+          "weighted_failures": 10.0,
+          "assessment_score": 0.0,
+          "placeholder": true,
+          "dimension_key": "contract_coherence",
+          "configured_weight": 12.0,
+          "components": []
+        }
+      }
+    },
+    "Convention drift": {
+      "score": 0.0,
+      "strict": 0.0,
+      "verified_strict_score": 0.0,
+      "checks": 10,
+      "failing": 0,
+      "tier": 4,
+      "detectors": {
+        "subjective_assessment": {
+          "potential": 10,
+          "pass_rate": 0.0,
+          "failing": 0,
+          "weighted_failures": 10.0,
+          "assessment_score": 0.0,
+          "placeholder": true,
+          "dimension_key": "convention_outlier",
+          "configured_weight": 1.0,
+          "components": []
+        }
+      }
+    },
+    "Cross-module arch": {
+      "score": 0.0,
+      "strict": 0.0,
+      "verified_strict_score": 0.0,
+      "checks": 10,
+      "failing": 0,
+      "tier": 4,
+      "detectors": {
+        "subjective_assessment": {
+          "potential": 10,
+          "pass_rate": 0.0,
+          "failing": 0,
+          "weighted_failures": 10.0,
+          "assessment_score": 0.0,
+          "placeholder": true,
+          "dimension_key": "cross_module_architecture",
+          "configured_weight": 1.0,
+          "components": []
+        }
+      }
+    },
+    "Dep health": {
+      "score": 0.0,
+      "strict": 0.0,
+      "verified_strict_score": 0.0,
+      "checks": 10,
+      "failing": 0,
+      "tier": 4,
+      "detectors": {
+        "subjective_assessment": {
+          "potential": 10,
+          "pass_rate": 0.0,
+          "failing": 0,
+          "weighted_failures": 10.0,
+          "assessment_score": 0.0,
+          "placeholder": true,
+          "dimension_key": "dependency_health",
+          "configured_weight": 1.0,
+          "components": []
+        }
+      }
+    },
+    "Design coherence": {
+      "score": 0.0,
+      "strict": 0.0,
+      "verified_strict_score": 0.0,
+      "checks": 10,
+      "failing": 0,
+      "tier": 4,
+      "detectors": {
+        "subjective_assessment": {
+          "potential": 10,
+          "pass_rate": 0.0,
+          "failing": 0,
+          "weighted_failures": 10.0,
+          "assessment_score": 0.0,
+          "placeholder": true,
+          "dimension_key": "design_coherence",
+          "configured_weight": 10.0,
+          "components": []
+        }
+      }
+    },
+    "Error consistency": {
+      "score": 0.0,
+      "strict": 0.0,
+      "verified_strict_score": 0.0,
+      "checks": 10,
+      "failing": 0,
+      "tier": 4,
+      "detectors": {
+        "subjective_assessment": {
+          "potential": 10,
+          "pass_rate": 0.0,
+          "failing": 0,
+          "weighted_failures": 10.0,
+          "assessment_score": 0.0,
+          "placeholder": true,
+          "dimension_key": "error_consistency",
+          "configured_weight": 3.0,
+          "components": []
+        }
+      }
+    },
+    "High elegance": {
+      "score": 0.0,
+      "strict": 0.0,
+      "verified_strict_score": 0.0,
+      "checks": 10,
+      "failing": 0,
+      "tier": 4,
+      "detectors": {
+        "subjective_assessment": {
+          "potential": 10,
+          "pass_rate": 0.0,
+          "failing": 0,
+          "weighted_failures": 10.0,
+          "assessment_score": 0.0,
+          "placeholder": true,
+          "dimension_key": "high_level_elegance",
+          "configured_weight": 22.0,
+          "components": []
+        }
+      }
+    },
+    "Stale migration": {
+      "score": 0.0,
+      "strict": 0.0,
+      "verified_strict_score": 0.0,
+      "checks": 10,
+      "failing": 0,
+      "tier": 4,
+      "detectors": {
+        "subjective_assessment": {
+          "potential": 10,
+          "pass_rate": 0.0,
+          "failing": 0,
+          "weighted_failures": 10.0,
+          "assessment_score": 0.0,
+          "placeholder": true,
+          "dimension_key": "incomplete_migration",
+          "configured_weight": 1.0,
+          "components": []
+        }
+      }
+    },
+    "Init coupling": {
+      "score": 0.0,
+      "strict": 0.0,
+      "verified_strict_score": 0.0,
+      "checks": 10,
+      "failing": 0,
+      "tier": 4,
+      "detectors": {
+        "subjective_assessment": {
+          "potential": 10,
+          "pass_rate": 0.0,
+          "failing": 0,
+          "weighted_failures": 10.0,
+          "assessment_score": 0.0,
+          "placeholder": true,
+          "dimension_key": "initialization_coupling",
+          "configured_weight": 1.0,
+          "components": []
+        }
+      }
+    },
+    "Logic clarity": {
+      "score": 0.0,
+      "strict": 0.0,
+      "verified_strict_score": 0.0,
+      "checks": 10,
+      "failing": 0,
+      "tier": 4,
+      "detectors": {
+        "subjective_assessment": {
+          "potential": 10,
+          "pass_rate": 0.0,
+          "failing": 0,
+          "weighted_failures": 10.0,
+          "assessment_score": 0.0,
+          "placeholder": true,
+          "dimension_key": "logic_clarity",
+          "configured_weight": 6.0,
+          "components": []
+        }
+      }
+    },
+    "Low elegance": {
+      "score": 0.0,
+      "strict": 0.0,
+      "verified_strict_score": 0.0,
+      "checks": 10,
+      "failing": 0,
+      "tier": 4,
+      "detectors": {
+        "subjective_assessment": {
+          "potential": 10,
+          "pass_rate": 0.0,
+          "failing": 0,
+          "weighted_failures": 10.0,
+          "assessment_score": 0.0,
+          "placeholder": true,
+          "dimension_key": "low_level_elegance",
+          "configured_weight": 12.0,
+          "components": []
+        }
+      }
+    },
+    "Mid elegance": {
+      "score": 0.0,
+      "strict": 0.0,
+      "verified_strict_score": 0.0,
+      "checks": 10,
+      "failing": 0,
+      "tier": 4,
+      "detectors": {
+        "subjective_assessment": {
+          "potential": 10,
+          "pass_rate": 0.0,
+          "failing": 0,
+          "weighted_failures": 10.0,
+          "assessment_score": 0.0,
+          "placeholder": true,
+          "dimension_key": "mid_level_elegance",
+          "configured_weight": 22.0,
+          "components": []
+        }
+      }
+    },
+    "Naming quality": {
+      "score": 0.0,
+      "strict": 0.0,
+      "verified_strict_score": 0.0,
+      "checks": 10,
+      "failing": 0,
+      "tier": 4,
+      "detectors": {
+        "subjective_assessment": {
+          "potential": 10,
+          "pass_rate": 0.0,
+          "failing": 0,
+          "weighted_failures": 10.0,
+          "assessment_score": 0.0,
+          "placeholder": true,
+          "dimension_key": "naming_quality",
+          "configured_weight": 2.0,
+          "components": []
+        }
+      }
+    },
+    "Structure nav": {
+      "score": 0.0,
+      "strict": 0.0,
+      "verified_strict_score": 0.0,
+      "checks": 10,
+      "failing": 0,
+      "tier": 4,
+      "detectors": {
+        "subjective_assessment": {
+          "potential": 10,
+          "pass_rate": 0.0,
+          "failing": 0,
+          "weighted_failures": 10.0,
+          "assessment_score": 0.0,
+          "placeholder": true,
+          "dimension_key": "package_organization",
+          "configured_weight": 5.0,
+          "components": []
+        }
+      }
+    },
+    "Test strategy": {
+      "score": 0.0,
+      "strict": 0.0,
+      "verified_strict_score": 0.0,
+      "checks": 10,
+      "failing": 0,
+      "tier": 4,
+      "detectors": {
+        "subjective_assessment": {
+          "potential": 10,
+          "pass_rate": 0.0,
+          "failing": 0,
+          "weighted_failures": 10.0,
+          "assessment_score": 0.0,
+          "placeholder": true,
+          "dimension_key": "test_strategy",
+          "configured_weight": 1.0,
+          "components": []
+        }
+      }
+    },
+    "Type safety": {
+      "score": 0.0,
+      "strict": 0.0,
+      "verified_strict_score": 0.0,
+      "checks": 10,
+      "failing": 0,
+      "tier": 4,
+      "detectors": {
+        "subjective_assessment": {
+          "potential": 10,
+          "pass_rate": 0.0,
+          "failing": 0,
+          "weighted_failures": 10.0,
+          "assessment_score": 0.0,
+          "placeholder": true,
+          "dimension_key": "type_safety",
+          "configured_weight": 12.0,
+          "components": []
+        }
+      }
+    }
+  },
+  "reminder_history": {
+    "zone_classification": 1,
+    "report_scores": 1
+  }
+}

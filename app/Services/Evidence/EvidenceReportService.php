@@ -3,11 +3,8 @@
 namespace App\Services\Evidence;
 
 use App\Models\Claim;
-use App\Models\ClaimLeg;
-use App\Models\EocEvent;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class EvidenceReportService
 {
