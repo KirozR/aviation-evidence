@@ -13,7 +13,10 @@ use App\Http\Controllers\ClaimAttachmentController;
 use App\Http\Controllers\ClaimSubmissionDraftController;
 use App\Http\Controllers\EocImportController;
 use App\Http\Controllers\DataController;
+use App\Models\Claim;
+use App\Models\CourtDecision;
 use App\Models\EocEvent;
+use App\Models\TrustedDomain;
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureAgent;
 
@@ -35,9 +38,17 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 // Shared routes (both roles)
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', function () {
+        $openClaims = Claim::query()->where('status', 'open');
+        if (auth()->user()->isAgent()) {
+            $openClaims->forAgent(auth()->id());
+        }
+
         return view('pages.dashboard', [
             'latestEocEvents' => EocEvent::with(['airport', 'airline', 'country'])->orderByDesc('start_date')->limit(5)->get(),
             'eocTotal' => EocEvent::count(),
+            'openClaims' => $openClaims->count(),
+            'trustedDomains' => TrustedDomain::count(),
+            'courtDecisions' => CourtDecision::count(),
         ]);
     })->name('dashboard');
 
