@@ -7,6 +7,7 @@ use App\Models\Country;
 use App\Models\CourtDecision;
 use App\Models\EocEvent;
 use App\Models\TrustedDomain;
+use App\Services\Research\PerplexityDecider;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -43,6 +44,14 @@ use Illuminate\Support\Facades\Http;
 class LiveSearchService
 {
     private const CACHE_MINUTES = 30;
+
+    public function __construct(
+        ?PerplexityDecider $decider = null
+    ) {
+        $this->decider = $decider ?? app(PerplexityDecider::class);
+    }
+
+    private PerplexityDecider $decider;
 
     /**
      * @return array<string, mixed>
@@ -125,7 +134,7 @@ class LiveSearchService
             'engineErrors' => $errors,
             'filteredOutCount' => $filteredOut,
             'localEvents' => $localEvents,
-            'analysis' => $this->analyse($results, $localEvents, $code, $date, $filteredOut),
+            'analysis' => $this->analyse($results, $localEvents, $code, $date, $filteredOut, $countryName, $countryMode),
             'searchedAt' => now()->toDateTimeString(),
         ];
 
@@ -458,13 +467,28 @@ class LiveSearchService
             fn ($t) => strlen($t) >= 4 && ! in_array($t, $generic, true) && ! in_array($t, $cityTokens, true)
         ));
 
-        $tierBonus = [1 => 40, 2 => 25, 3 => 15];
+        $tierBonus = [1 => 40, 2 => 25, 3 => 15, 4 => 5];
         $kept = [];
 
         foreach ($results as $result) {
             $tier = $this->sourceTier($result['domain'] ?? '', $distinctive);
+            $unverified = false;
             if ($tier === null) {
-                continue;
+                // Unknown publisher: keep only when location, date and
+                // circumstances all match, flagged as an unverified lead.
+                $text = trim(($result['title'] ?? '').' '.($result['snippet'] ?? ''));
+                $hasLocation = $code !== '' ? (stripos($text, $code) !== false || stripos($text, (string) $airportName) !== false) : true;
+                $hasDate = true;
+                if ($date && ! empty($result['date'])) {
+                    $days = (int) Carbon::parse($result['date'])->diffInDays(Carbon::parse($date), false);
+                    $hasDate = $days >= -7 && $days <= 30;
+                }
+                $hasCircumstances = $this->eventCategories($text) !== [];
+                if (! ($hasLocation && $hasDate && $hasCircumstances)) {
+                    continue;
+                }
+                $tier = [4, 'Unverified'];
+                $unverified = true;
             }
 
             $text = trim(($result['title'] ?? '').' '.($result['snippet'] ?? ''));
@@ -745,7 +769,7 @@ class LiveSearchService
      * suggested next step. Wording is evidence-bound ("sources mention...")
      * rather than asserting facts the snippets do not support.
      */
-    private function analyse(array $results, $localEvents, string $code, ?string $date, int $filteredOut = 0): array
+    private function analyse(array $results, $localEvents, string $code, ?string $date, int $filteredOut = 0, ?string $countryName = null, bool $countryMode = false): array
     {
         $combined = implode(' ', array_map(fn ($r) => ($r['title'] ?? '').' '.($r['snippet'] ?? ''), $results));
 
@@ -812,15 +836,120 @@ class LiveSearchService
             $recommendation = 'No live reports were found through the free engines searched. Treat this as a coverage gap, not as proof that nothing happened.';
         }
 
+        // Same-country airports cross-check: when an airport search finds other
+        // airports, note how many airports in the same country were mentioned.
+        $sameCountryAirports = [];
+        if ($code !== '' && $otherAirports !== []) {
+            $airport = Airport::where('iata_code', $code)->first();
+            $countryId = $airport?->country_id;
+            if ($countryId) {
+                $countryAirports = Airport::where('country_id', $countryId)
+                    ->whereIn('iata_code', array_keys($otherAirports))
+                    ->pluck('name', 'iata_code');
+                $sameCountryAirports = $countryAirports->all();
+            }
+        }
+
+        // AI-driven structured analysis for EoC events using PerplexityDecider.
+        $analysis = $this->decideAnalysis($combined, $code, $date, $countryName, $countryMode ?? false);
+
         return [
             'filteredOut' => $filteredOut,
             'earliestDate' => $dates[0] ?? null,
             'latestDate' => $dates[count($dates) - 1] ?? null,
             'otherAirports' => $otherAirports,
+            'sameCountryAirports' => $sameCountryAirports,
             'countryMentions' => array_values(array_unique($countryMentions)),
             'scopeSignals' => $scopeSignals,
             'courtMatches' => $courtMatches,
             'recommendation' => $recommendation,
+            'aiAnalysis' => $analysis,
         ];
+    }
+
+    /**
+     * Use PerplexityDecider to derive structured information from the live
+     * search results: disruption cause, airline attribution, and airport list.
+     */
+    private function decideAnalysis(string $combined, string $code, ?string $date, ?string $countryName, bool $countryMode): array
+    {
+        if (trim($combined) === '') {
+            return [
+                'status' => 'skipped',
+                'error' => 'No source text to analyse.',
+            ];
+        }
+
+        $questions = [];
+        if ($code !== '' || $countryMode) {
+            $questions['disruption_cause'] = [
+                'type' => 'choice',
+                'instructions' => 'Identify the primary cause of disruption for '.$this->targetName($code, $countryName, $countryMode).'. Choose one of the listed causes.',
+                'criteria' => [
+                    'strike' => 'Industrial action, walkout, labour dispute',
+                    'weather' => 'Storm, snow, fog, hurricane, flood, thunderstorm, severe weather',
+                    'technical' => 'Technical fault, equipment failure, bird strike',
+                    'atc' => 'Air traffic control issue, restriction, system outage',
+                    'security' => 'Security threat, drone, evacuation, bomb scare',
+                    'political' => 'Political instability, protest, civil unrest',
+                    'closure' => 'Airport closure, ground stop, regulatory restriction',
+                    'unknown' => 'Cause not clear from the sources',
+                ],
+            ];
+        }
+
+        $questions['affected_airlines'] = [
+            'type' => 'choice',
+            'instructions' => 'List airlines explicitly mentioned as affected by the disruption in the sources.',
+            'criteria' => [
+                'multiple' => 'Two or more airlines are explicitly named as affected',
+                'single' => 'One specific airline is named as affected',
+                'none' => 'No airline is explicitly named as affected',
+            ],
+        ];
+
+        $questions['affected_airports'] = [
+            'type' => 'noul',
+            'instructions' => 'Does the event affect multiple airports (country-wide or regional), or is it limited to a single airport?',
+        ];
+
+        $decision = $this->decider->decide($combined, $questions);
+
+        if ($decision['error'] !== null) {
+            return [
+                'status' => 'error',
+                'error' => $decision['error'],
+            ];
+        }
+
+        $answers = $decision['answers'] ?? [];
+        $cause = $answers['disruption_cause']['choice'] ?? null;
+        $airlines = $answers['affected_airlines']['choice'] ?? null;
+        $multipleAirports = $answers['affected_airports']['noul'] ?? null;
+
+        return [
+            'status' => 'ok',
+            'model' => $decision['model'] ?? null,
+            'cause' => $cause,
+            'airlinesScope' => $airlines,
+            'multipleAirports' => $multipleAirports,
+            'rawAnswers' => $answers,
+        ];
+    }
+
+    private function targetName(string $code, ?string $countryName, bool $countryMode): string
+    {
+        if ($countryMode) {
+            return 'the '.$countryName.' region';
+        }
+
+        if ($code !== '') {
+            $airport = Airport::where('iata_code', $code)->first();
+            if ($airport) {
+                return $airport->name.' ('.$code.')';
+            }
+        }
+
+        return $code !== '' ? 'airport '.$code : 'this location';
     }
 }

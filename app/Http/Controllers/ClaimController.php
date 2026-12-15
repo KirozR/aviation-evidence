@@ -7,6 +7,7 @@ use App\Models\ClaimLeg;
 use App\Models\User;
 use App\Services\Claims\CsvImportService;
 use App\Services\Claims\AirlineSubmissionDraftService;
+use App\Services\Claims\ClaimAiAssistant;
 use App\Services\Claims\ClaimAssessmentService;
 use App\Services\Claims\RetroMatchingService;
 use App\Services\Claims\NotificationService;
@@ -23,10 +24,13 @@ class ClaimController extends Controller
 
     private AirlineSubmissionDraftService $submissionDraftService;
 
-    public function __construct(ClaimAssessmentService $assessmentService, AirlineSubmissionDraftService $submissionDraftService)
+    private ClaimAiAssistant $aiAssistant;
+
+    public function __construct(ClaimAssessmentService $assessmentService, AirlineSubmissionDraftService $submissionDraftService, ClaimAiAssistant $aiAssistant)
     {
         $this->assessmentService = $assessmentService;
         $this->submissionDraftService = $submissionDraftService;
+        $this->aiAssistant = $aiAssistant;
     }
 
     public function index(Request $request)
@@ -245,5 +249,43 @@ class ClaimController extends Controller
             ->paginate(25);
 
         return view('pages.claims.queue', compact('claims'));
+    }
+
+    /**
+     * AI Triage - classify claim event category and airline attribution.
+     */
+    public function aiTriage(Request $request, Claim $claim)
+    {
+        $this->authorize('update', $claim);
+
+        $result = $this->aiAssistant->triage($claim);
+
+        $claim->update([
+            'ai_triage' => $result,
+            'ai_triaged_at' => now(),
+        ]);
+
+        \App\Models\AuditLog::record('ai_triage_claim', 'Claim', $claim->id);
+
+        return redirect()->route('claims.show', $claim);
+    }
+
+    /**
+     * AI Research - find relevant court decisions and evidence.
+     */
+    public function aiResearch(Request $request, Claim $claim)
+    {
+        $this->authorize('update', $claim);
+
+        $result = $this->aiAssistant->research($claim);
+
+        $claim->update([
+            'ai_research' => $result,
+            'ai_researched_at' => now(),
+        ]);
+
+        \App\Models\AuditLog::record('ai_research_claim', 'Claim', $claim->id);
+
+        return redirect()->route('claims.show', $claim);
     }
 }

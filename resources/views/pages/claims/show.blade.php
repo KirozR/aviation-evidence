@@ -274,6 +274,38 @@
         @endif
     </div>
 
+    <!-- AI Assistants -->
+    <div class="bg-white rounded-lg shadow p-6 mb-6">
+        <h3 class="font-semibold text-lg mb-4">AI Assistants</h3>
+        @if($claim->ai_triage)
+            <div class="text-sm space-y-2 mb-4">
+                <p><span class="text-gray-500">Category:</span> <span class="font-medium">{{ ucfirst($claim->ai_triage['category'] ?? '—') }}</span></p>
+                <p><span class="text-gray-500">Suggestion:</span> {{ $claim->ai_triage['suggestion'] ?? '—' }}</p>
+                <p><span class="text-gray-500">Confidence:</span> {{ number_format(($claim->ai_triage['answers']['airline_attributable']['noul'] ?? 0) * 100, 1) }}%</p>
+            </div>
+        @endif
+        @if($claim->ai_research)
+            <div class="text-sm space-y-2">
+                <p class="font-medium">Research Results</p>
+                @foreach($claim->ai_research['results'] ?? [] as $r)
+                    <p class="text-gray-700">{{ $r['content'] ?? $r['snippet'] ?? '' }}</p>
+                @endforeach
+            </div>
+        @endif
+        @can('update', $claim)
+            <div class="flex gap-3 mt-4">
+                <form method="POST" action="{{ route('claims.ai-triage', $claim) }}">
+                    @csrf
+                    <button type="submit" class="bg-purple-600 text-white py-2 px-4 rounded-md hover:bg-purple-700 text-sm font-medium">Run AI Triage</button>
+                </form>
+                <form method="POST" action="{{ route('claims.ai-research', $claim) }}">
+                    @csrf
+                    <button type="submit" class="bg-purple-600 text-white py-2 px-4 rounded-md hover:bg-purple-700 text-sm font-medium">Run AI Research</button>
+                </form>
+            </div>
+        @endcan
+    </div>
+
     <!-- EoC Summary -->
     @if($claim->eoc_status)
         <div class="bg-white rounded-lg shadow p-6 mb-6">

@@ -64,4 +64,24 @@ return [
         'base_url' => env('NVIDIA_BASE_URL', 'https://integrate.api.nvidia.com/v1'),
     ],
 
+    'nemotron_embed' => [
+        'key' => env('NVIDIA_API_KEY'),
+        'base_url' => env('NVIDIA_BASE_URL', 'https://integrate.api.nvidia.com/v1'),
+        'model' => env('NEMOTRON_EMBED_MODEL', 'nvidia/nemotron-3.5-embed-8b'),
+    ],
+
+    'nemotron_rerank' => [
+        'key' => env('NVIDIA_API_KEY'),
+        'endpoint' => env('NEMOTRON_RERANK_ENDPOINT', 'https://ai.api.nvidia.com/v1/retrieval/nvidia/nemotron-3.5-rerank-1b/reranking'),
+        'model' => env('NEMOTRON_RERANK_MODEL', 'nvidia/nemotron-3.5-rerank-1b'),
+    ],
+
+    // Perplexity Decider — structured decisions (noul, choice, score)
+    // Uses NVIDIA_DECISION_MODEL from .env (perplexity-ai/pplx-decider-v1.3)
+    'nemotron_decision' => [
+        'key' => env('NVIDIA_API_KEY'),
+        'base_url' => env('NVIDIA_BASE_URL', 'https://integrate.api.nvidia.com/v1'),
+        'model' => env('NVIDIA_DECISION_MODEL', 'perplexity-ai/pplx-decider-v1.3'),
+    ],
+
 ];

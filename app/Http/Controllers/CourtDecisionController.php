@@ -3,14 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Models\CourtDecision;
+use App\Services\Search\CourtDecisionSearchService;
 use Illuminate\Http\Request;
 
 class CourtDecisionController extends Controller
 {
+    public function __construct(private CourtDecisionSearchService $searchService) {}
+
     public function index(Request $request)
     {
         $queryText = $request->query('q');
         $jurisdiction = $request->query('jurisdiction');
+        $countryCode = $request->query('country');
 
         $decisions = CourtDecision::with('country')
             ->when($jurisdiction, fn ($query) => $query->where('jurisdiction', $jurisdiction))
@@ -26,6 +30,11 @@ class CourtDecisionController extends Controller
             ->orderByDesc('decision_date')
             ->paginate(25);
 
-        return view('pages.search.cases', compact('decisions', 'queryText', 'jurisdiction'));
+        $liveResults = null;
+        if ($request->query('live') === '1' && $queryText) {
+            $liveResults = $this->searchService->search($queryText, $jurisdiction, $countryCode);
+        }
+
+        return view('pages.search.cases', compact('decisions', 'queryText', 'jurisdiction', 'liveResults'));
     }
 }

@@ -94,6 +94,14 @@
                     @endforelse
                 </li>
                 <li>
+                    <span class="font-semibold">Same-country airports checked:</span>
+                    @if(!empty($a['sameCountryAirports'] ?? []))
+                        {{ implode(', ', array_map(fn ($name, $iata) => "$iata ($name)", array_values($a['sameCountryAirports']), array_keys($a['sameCountryAirports']))) }}
+                    @else
+                        none
+                    @endif
+                </li>
+                <li>
                     <span class="font-semibold">Country mentions:</span>
                     {{ $a['countryMentions'] ? implode(', ', $a['countryMentions']) : 'none beyond the airport itself' }}.
                     @if($a['scopeSignals'])
@@ -161,6 +169,37 @@
             @empty
                 <p class="text-gray-500 text-sm">No live results returned by the free engines for this search.</p>
             @endforelse
+        </section>
+
+        @if(collect($result['results'] ?? [])->where('tierLabel', 'Unverified')->isNotEmpty())
+        <section class="mb-6">
+            <h3 class="font-bold text-lg mb-3">Potential unverified sources</h3>
+            @foreach($result['results'] as $item)
+                @if(($item['tierLabel'] ?? '') === 'Unverified')
+                    <article class="bg-white p-4 rounded shadow mb-2">
+                        <p class="font-semibold">
+                            <a href="{{ $item['url'] }}" target="_blank" rel="noopener" class="text-blue-700 hover:underline">{{ $item['title'] }}</a>
+                        </p>
+                        <p class="text-xs text-gray-500 mt-1">
+                            {{ $item['engine'] }} · {{ $item['source'] }} · <span class="font-semibold">Unverified</span>
+                        </p>
+                        <form method="POST" action="{{ route('search.live.save') }}" class="mt-2">
+                            @csrf
+                            <input type="hidden" name="airport_code" value="{{ $result['airportCode'] }}">
+                            <input type="hidden" name="country_code" value="{{ $result['countryCode'] ?? '' }}">
+                            <input type="hidden" name="title" value="{{ $item['title'] }}">
+                            <input type="hidden" name="url" value="{{ $item['url'] }}">
+                            <input type="hidden" name="source" value="{{ $item['source'] }}">
+                            <input type="hidden" name="tier_label" value="Unverified">
+                            <input type="hidden" name="date" value="{{ $item['date'] ?? $result['date'] }}">
+                            <input type="hidden" name="snippet" value="{{ $item['snippet'] }}">
+                            <button type="submit" class="text-xs bg-amber-600 text-white px-2 py-1 rounded hover:bg-amber-700">Add as Unverified Lead</button>
+                        </form>
+                    </article>
+                @endif
+            @endforeach
+        </section>
+        @endif
         </section>
 
         @if($result['engineErrors'])

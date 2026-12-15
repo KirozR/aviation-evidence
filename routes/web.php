@@ -79,6 +79,8 @@ Route::middleware('auth')->group(function () {
     Route::post('claims/{claim}/assess', [ClaimController::class, 'assess'])->name('claims.assess');
     Route::post('claims/{claim}/override', [ClaimController::class, 'override'])->name('claims.override');
     Route::get('claims/{claim}/report', [ClaimController::class, 'downloadReport'])->name('claims.report');
+    Route::post('claims/{claim}/ai-triage', [ClaimController::class, 'aiTriage'])->name('claims.ai-triage');
+    Route::post('claims/{claim}/ai-research', [ClaimController::class, 'aiResearch'])->name('claims.ai-research');
 
     // Claim evidence attachments (PDFs and screenshots)
     Route::post('claims/{claim}/attachments', [ClaimAttachmentController::class, 'store'])->name('claims.attachments.store');
