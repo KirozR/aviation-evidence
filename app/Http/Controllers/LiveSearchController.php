@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Airport;
+use App\Models\AuditLog;
 use App\Models\Country;
 use App\Models\EocEvent;
+use App\Models\TrustedDomain;
 use App\Services\Search\LiveSearchService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -25,25 +27,31 @@ class LiveSearchController extends Controller
         }
 
         if ($countryRaw !== '' && ! preg_match('/^[A-Z]{2}$/', $countryRaw)) {
-            $formError = trim($formError.' Choose a country from the list.');
+            $formError = trim("{$formError} Choose a country from the list.");
         } elseif ($countryRaw !== '' && ! Country::where('code', $countryRaw)->exists()) {
-            $formError = trim($formError.' Unknown country — choose one from the list.');
+            $formError = trim("{$formError} Unknown country — choose one from the list.");
         }
 
         // Search by airport, or country-wide when only a country is chosen.
         // No error on the untouched form (initial page visit).
         if ($airportRaw === '' && $countryRaw === '' && $request->hasAny(['airport', 'country', 'date'])) {
-            $formError = trim($formError.' Enter an airport code or choose a country.');
+            $formError = trim("{$formError} Enter an airport code or choose a country.");
         }
 
         if ($dateRaw !== '') {
             $date = $this->parseDate($dateRaw);
             if ($date === null) {
-                $formError = trim($formError.' Enter the date as DD/MM/YYYY or DD-MM-YYYY (e.g. 14/05/2026).');
+                $formError = trim("{$formError} Enter the date as DD/MM/YYYY or DD-MM-YYYY (e.g. 14/05/2026).");
             }
         }
 
         if ($formError === null && ($airportRaw !== '' || $countryRaw !== '')) {
+            // A live search fans out to several engines plus the AI
+            // analysis call and routinely exceeds PHP's default 30s
+            // execution limit; hitting it mid-request is a fatal error
+            // that also prevents the result from being cached.
+            set_time_limit(300);
+
             $result = $liveSearch->search(
                 strtoupper($airportRaw),
                 $date,
@@ -73,8 +81,9 @@ class LiveSearchController extends Controller
             'title' => 'required|string|max:500',
             'url' => 'required|url|max:1000',
             'source' => 'nullable|string|max:255',
-            'tier_label' => 'nullable|in:Official,Reputable,Local news',
+            'tier_label' => 'nullable|in:Official,Reputable,Local news,Unverified',
             'date' => 'nullable|date',
+            'search_date' => 'nullable|date',
             'snippet' => 'nullable|string|max:1000',
         ]);
 
@@ -98,11 +107,23 @@ class LiveSearchController extends Controller
             default => 'unverified_lead',
         };
 
+        // Span the article date and the searched date: news reports are
+        // warnings/follow-ups published days around the disruption, and
+        // the claim checker only matches events covering the flight date.
+        $articleDate = ! empty($validated['date']) ? Carbon::parse($validated['date'])->toDateString() : null;
+        $searchDate = ! empty($validated['search_date']) ? Carbon::parse($validated['search_date'])->toDateString() : null;
+        $startDate = $articleDate ?? now()->toDateString();
+        $endDate = $articleDate;
+        if ($articleDate && $searchDate) {
+            $startDate = min($articleDate, $searchDate);
+            $endDate = max($articleDate, $searchDate);
+        }
+
         $event = EocEvent::create([
             'event_type' => $this->inferEventType($text),
             'description' => trim($validated['title'].(! empty($validated['snippet']) ? ' — '.$validated['snippet'] : '')),
-            'start_date' => $validated['date'] ?? now()->toDateString(),
-            'end_date' => $validated['date'] ?? null,
+            'start_date' => $startDate,
+            'end_date' => $endDate,
             'airport_id' => $airport?->id,
             'country_id' => $country?->id ?? $airport?->country_id,
             'scope' => $airport ? 'airport' : ($country ? 'country' : 'global'),
@@ -112,13 +133,13 @@ class LiveSearchController extends Controller
             'is_verified' => true,
         ]);
 
-        \App\Models\AuditLog::record('create_eoc_from_live_search', 'EocEvent', $event->id, ['source_url' => $validated['url']]);
+        AuditLog::record('create_eoc_from_live_search', 'EocEvent', $event->id, ['source_url' => $validated['url']]);
 
         // Learn: a human confirmed this publisher, so trust it in future
         // live searches at the tier the user saw.
         $host = parse_url($validated['url'], PHP_URL_HOST) ?: '';
         if ($host !== '' && ! empty($validated['tier_label'])) {
-            \App\Models\TrustedDomain::register($host, $validated['tier_label'], 'Confirmed in Live Event Search');
+            TrustedDomain::register($host, $validated['tier_label'], 'Confirmed in Live Event Search');
         }
 
         $dateParam = ! empty($validated['date']) ? Carbon::parse($validated['date'])->format('d/m/Y') : null;
@@ -146,15 +167,25 @@ class LiveSearchController extends Controller
     private function parseDate(string $value): ?string
     {
         if (preg_match('#^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$#', $value, $m)) {
-            return checkdate((int) $m[2], (int) $m[1], (int) $m[3])
-                ? sprintf('%04d-%02d-%02d', (int) $m[3], (int) $m[2], (int) $m[1])
-                : null;
+            if (! checkdate((int) $m[2], (int) $m[1], (int) $m[3])) {
+                return null;
+            }
+
+            $day = str_pad($m[1], 2, '0', STR_PAD_LEFT);
+            $month = str_pad($m[2], 2, '0', STR_PAD_LEFT);
+
+            return "{$m[3]}-{$month}-{$day}";
         }
 
         if (preg_match('#^(\d{4})-(\d{1,2})-(\d{1,2})$#', $value, $m)) {
-            return checkdate((int) $m[2], (int) $m[3], (int) $m[1])
-                ? sprintf('%04d-%02d-%02d', (int) $m[1], (int) $m[2], (int) $m[3])
-                : null;
+            if (! checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+                return null;
+            }
+
+            $month = str_pad($m[2], 2, '0', STR_PAD_LEFT);
+            $day = str_pad($m[3], 2, '0', STR_PAD_LEFT);
+
+            return "{$m[1]}-{$month}-{$day}";
         }
 
         return null;

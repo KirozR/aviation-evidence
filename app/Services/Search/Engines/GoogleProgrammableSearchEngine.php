@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Services\Search\Engines;
+
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Http;
+
+/**
+ * Google Programmable Search adapter (only when GOOGLE_SEARCH_API_KEY +
+ * GOOGLE_SEARCH_CX configured; free tier 100 queries/day).
+ */
+class GoogleProgrammableSearchEngine implements SearchEngineInterface
+{
+    public function __construct(
+        protected string $key,
+        protected string $cx
+    ) {}
+
+    public function getName(): string
+    {
+        return 'Google Search';
+    }
+
+    /**
+     * @return array<int, array{title: string, url: string, source: string, domain: string, snippet: string, date: string|null, engine: string}>
+     */
+    public function search(
+        string $corePhrase,
+        string $code,
+        ?string $date,
+        ?string $countryName,
+        bool $countryMode
+    ): array {
+        $query = $countryMode
+            ? "{$countryName} airports strike disruption closure news"
+            : "{$corePhrase} strike disruption closure weather news";
+
+        $response = Http::timeout(10)->connectTimeout(3)
+            ->withHeaders(['Accept-Language' => 'en-GB,en;q=0.9'])
+            ->get('https://www.googleapis.com/customsearch/v1', [
+                'key' => $this->key,
+                'cx' => $this->cx,
+                'q' => $query,
+                'num' => 10,
+                'hl' => 'en',
+                'safe' => 'off',
+            ]);
+
+        $response->throw();
+        $items = $response->json('items', []);
+        if (! is_array($items)) {
+            throw new \RuntimeException('Unexpected Google Search response');
+        }
+
+        $results = [];
+        foreach ($items as $item) {
+            $url = trim((string) ($item['link'] ?? ''));
+            if ($url === '') {
+                continue;
+            }
+            $host = parse_url($url, PHP_URL_HOST) ?: '';
+            $published = $item['pagemap']['metatags'][0]['article:published_time']
+                ?? $item['pagemap']['metatags'][0]['date']
+                ?? null;
+            $results[] = [
+                'title' => trim((string) ($item['title'] ?? '')),
+                'url' => $url,
+                'source' => $host !== '' ? $host : 'Google Search',
+                'domain' => $host,
+                'snippet' => trim(strip_tags((string) ($item['snippet'] ?? ''))),
+                'date' => $published ? Carbon::parse((string) $published)->toDateString() : null,
+                'engine' => 'Google Search',
+            ];
+        }
+
+        return $results;
+    }
+}

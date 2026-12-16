@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Airport;
+use App\Models\Claim;
+use App\Models\ClaimLeg;
 use App\Models\Country;
 use App\Models\CourtDecision;
 use App\Models\User;
@@ -382,5 +384,144 @@ class LiveSearchTest extends TestCase
             ->assertSee('Unknown publisher reports Heathrow Airport strike disruption')
             ->assertSee('Unverified')
             ->assertSee('Add as Unverified Lead');
+    }
+
+    public function test_live_search_rejects_malformed_airport_code_without_searching(): void
+    {
+        $this->actingAs($this->makeUser('bad-airport@example.com'))
+            ->get('/search/live?airport=LH&date=14/05/2026')
+            ->assertOk()
+            ->assertSee('Enter a 3-letter airport code')
+            ->assertDontSee('Analytical Report');
+    }
+
+    public function test_live_search_rejects_unknown_country_without_searching(): void
+    {
+        Country::create(['name' => 'United Kingdom', 'code' => 'GB']);
+
+        $this->actingAs($this->makeUser('bad-country@example.com'))
+            ->get('/search/live?country=ZZ&date=14/05/2026')
+            ->assertOk()
+            ->assertSee('Unknown country')
+            ->assertDontSee('Analytical Report');
+    }
+
+    public function test_live_result_saved_without_tier_label_becomes_unverified_lead(): void
+    {
+        $country = Country::create(['name' => 'United Kingdom', 'code' => 'GB']);
+        $airport = Airport::create(['iata_code' => 'LHR', 'name' => 'London Heathrow Airport', 'country_id' => $country->id]);
+        $user = $this->makeUser('unverified-save@example.com');
+
+        $payload = [
+            'airport_code' => 'LHR',
+            'title' => 'Airline staff strike halts flights at Heathrow Airport',
+            'url' => 'https://unknown-news.example/strike-1',
+            'source' => 'Unknown News',
+            'date' => '2026-05-14',
+            'snippet' => 'Flights cancelled amid a Heathrow Airport staff strike',
+        ];
+
+        $this->actingAs($user)
+            ->post('/search/live/save', $payload)
+            ->assertRedirect(route('search.live', ['airport' => 'LHR', 'date' => '14/05/2026']));
+
+        $this->assertDatabaseHas('eoc_events', [
+            'source_url' => 'https://unknown-news.example/strike-1',
+            'airport_id' => $airport->id,
+            'event_type' => 'airline_strike',
+            'grade' => 'unverified_lead',
+        ]);
+
+        // No tier label was confirmed, so the publisher is not learned as trusted.
+        $this->assertDatabaseMissing('trusted_domains', ['domain' => 'unknown-news.example']);
+    }
+
+    public function test_live_result_saved_with_search_date_spans_article_and_search_dates(): void
+    {
+        $country = Country::create(['name' => 'United Kingdom', 'code' => 'GB']);
+        $airport = Airport::create(['iata_code' => 'LHR', 'name' => 'London Heathrow Airport', 'country_id' => $country->id]);
+        $user = $this->makeUser('span-dates@example.com');
+
+        // Flight/search date 2026-08-09, article published 2026-08-11
+        // (follow-up coverage). The saved event must cover the flight
+        // date so the claim EOC checker can match it.
+        $payload = [
+            'airport_code' => 'LHR',
+            'title' => 'Severe weather triggers wave of flight delays at Heathrow Airport',
+            'url' => 'https://www.reuters.com/span-test-1',
+            'source' => 'Reuters',
+            'tier_label' => 'Reputable',
+            'date' => '2026-08-11',
+            'search_date' => '2026-08-09',
+            'snippet' => 'Flights delayed amid severe storms at Heathrow Airport',
+        ];
+
+        $this->actingAs($user)
+            ->post('/search/live/save', $payload)
+            ->assertRedirect(route('search.live', ['airport' => 'LHR', 'date' => '11/08/2026']));
+
+        $event = \App\Models\EocEvent::where('source_url', 'https://www.reuters.com/span-test-1')->firstOrFail();
+        $this->assertSame('2026-08-09', substr((string) $event->start_date, 0, 10));
+        $this->assertSame('2026-08-11', substr((string) $event->end_date, 0, 10));
+        $this->assertSame($airport->id, $event->airport_id);
+    }
+
+    public function test_claim_live_search_shows_results_for_departure_and_arrival_airports(): void
+    {
+        $gb = Country::create(['name' => 'United Kingdom', 'code' => 'GB']);
+        $de = Country::create(['name' => 'Germany', 'code' => 'DE']);
+        Airport::create(['iata_code' => 'LHR', 'name' => 'London Heathrow Airport', 'country_id' => $gb->id]);
+        Airport::create(['iata_code' => 'FRA', 'name' => 'Frankfurt Main Airport', 'country_id' => $de->id]);
+
+        $claim = Claim::create([
+            'internal_id' => 'CLM-BOTH-1',
+            'jurisdiction' => 'EC261',
+            'claim_type' => 'delay',
+            'status' => 'open',
+            'refusal_reason' => 'Strike action.',
+        ]);
+        ClaimLeg::create([
+            'claim_id' => $claim->id,
+            'leg_order' => 1,
+            'flight_number' => 'LH123',
+            'airline_name' => 'Lufthansa',
+            'dep_airport' => 'LHR',
+            'arr_airport' => 'FRA',
+            'dep_date' => '2026-05-14',
+        ]);
+
+        $googleRss = <<<XML
+        <?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0"><channel>
+          <item>
+            <title>Heathrow Airport strike disruption hits travel</title>
+            <link>https://www.reuters.com/both-1</link>
+            <pubDate>Thu, 14 May 2026 09:00:00 GMT</pubDate>
+            <source url="https://www.reuters.com">Reuters</source>
+            <description>Flights at LHR disrupted amid strike action at Heathrow Airport, also FRA Frankfurt Airport disrupted</description>
+          </item>
+        </channel></rss>
+        XML;
+
+        Http::fake([
+            'news.google.com/*' => Http::response($googleRss, 200),
+            '*integrate.api.nvidia.com/v1/decisions*' => Http::response([
+                'model' => 'pplx-decider-v1.3',
+                'answers' => [
+                    'disruption_cause' => ['type' => 'choice', 'choice' => 'strike', 'confidence' => 0.9],
+                    'affected_airlines' => ['type' => 'choice', 'choice' => 'single', 'confidence' => 0.9],
+                    'affected_airports' => ['type' => 'noul', 'noul' => 0.5],
+                ],
+                'usage' => ['input_tokens' => 10, 'output_tokens' => 3],
+            ], 200),
+        ]);
+
+        $this->actingAs($this->makeUser('both-airports@example.com'))
+            ->get(route('claims.live-search', $claim))
+            ->assertOk()
+            ->assertSee('Leg 1 departure: LHR')
+            ->assertSee('Leg 1 arrival: FRA')
+            ->assertSee('Heathrow Airport strike disruption hits travel')
+            ->assertSee('Add to EoC Database');
     }
 }
