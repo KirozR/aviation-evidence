@@ -76,4 +76,42 @@ class ClaimAssessmentTest extends TestCase
         $this->assertEquals('no_eoc', $result['booking_status']);
         $this->assertEquals('Pursue', $result['recommendation']);
     }
+
+    public function test_assessment_links_both_departure_and_arrival_events(): void
+    {
+        $claim = $this->makeClaim('VY1234', '2026-06-15');
+        $bcn = Airport::where('iata_code', 'BCN')->firstOrFail();
+        $mad = Airport::where('iata_code', 'MAD')->firstOrFail();
+
+        $depEvent = EocEvent::create([
+            'event_type' => 'airport_closure',
+            'description' => 'Barcelona airport closure (test event)',
+            'start_date' => '2026-06-15',
+            'end_date' => '2026-06-15',
+            'airport_id' => $bcn->id,
+            'scope' => 'airport',
+            'grade' => 'reputable_reporting',
+            'is_verified' => true,
+        ]);
+        $arrEvent = EocEvent::create([
+            'event_type' => 'weather',
+            'description' => 'Madrid airport weather closure (test event)',
+            'start_date' => '2026-06-15',
+            'end_date' => '2026-06-15',
+            'airport_id' => $mad->id,
+            'scope' => 'airport',
+            'grade' => 'reputable_reporting',
+            'is_verified' => true,
+        ]);
+
+        $result = app(ClaimAssessmentService::class)->assess($claim);
+
+        $leg = $claim->legs()->first()->fresh();
+        $this->assertEquals($depEvent->id, $leg->eoc_event_id);
+        $this->assertEquals($arrEvent->id, $leg->arr_eoc_event_id);
+        $this->assertEquals('eoc_confirmed', $result['booking_status']);
+        $this->assertEquals('both', $result['leg_results'][0]['affected_leg']);
+        $this->assertStringContainsString('Barcelona airport closure (test event)', $result['leg_results'][0]['message']);
+        $this->assertStringContainsString('Madrid airport weather closure (test event)', $result['leg_results'][0]['message']);
+    }
 }

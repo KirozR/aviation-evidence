@@ -54,12 +54,11 @@ class ClaimAssessmentService
                 'ac6' => $arrEvent ? 'reject' : '',
             ];
 
-            // Store per-leg EOC event link
-            if ($depEvent) {
-                $leg->update(['eoc_event_id' => $depEvent->id]);
-            } elseif ($arrEvent) {
-                $leg->update(['eoc_event_id' => $arrEvent->id]);
-            }
+            // Store per-leg EOC event links for BOTH airports.
+            $leg->update([
+                'eoc_event_id' => $depEvent?->id,
+                'arr_eoc_event_id' => $arrEvent?->id,
+            ]);
         }
 
         $result = $this->eocEngine->evaluateBooking($legData, $helpersPerLeg);

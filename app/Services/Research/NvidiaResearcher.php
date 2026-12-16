@@ -6,10 +6,15 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Http;
 
 /**
- * NVIDIA NIM researcher (Perplexity Decider / hosted model).
+ * Chat researcher (NVIDIA NIM by default; switchable via ChatProviderResolver).
  *
  * Retrieves live, cited research answers for open-source disruption evidence
- * queries. Requires NVIDIA_API_KEY in .env (read from config('services.nvidia.key')).
+ * queries. Provider/model come from config('services.ai.provider') /
+ * per-feature overrides (AI_PROVIDER, FREELLMAPI_MODEL, NVIDIA_MODEL in
+ * .env). Research prompts are generic, so when the selected provider has
+ * no key the other provider is tried (e.g. NVIDIA key missing -> local
+ * FreeLLMAPI gateway). The "fusion" gateway model gets a 240s timeout
+ * floor from the resolver instead of the usual fast-fail budget.
  *
  * Engine failures are reported, not hidden — callers get a plain array with
  * an 'error' key when the API is unreachable or misconfigured.
@@ -18,6 +23,12 @@ class NvidiaResearcher
 {
     private const TIMEOUT_SECONDS = 30;
 
+    private const DEFAULT_MODEL = 'nvidia/nemotron-3-ultra-550b-a55b';
+
+    public function __construct(
+        private ?ChatProviderResolver $resolver = null,
+    ) {}
+
     /**
      * Research a query and return cited results as plain arrays.
      *
@@ -25,20 +36,34 @@ class NvidiaResearcher
      */
     public function research(string $query): array
     {
-        $key = trim((string) config('services.nvidia.key', ''));
-        $baseUrl = rtrim((string) config('services.nvidia.base_url', 'https://integrate.api.nvidia.com/v1'), '/');
-        $model = config('services.nvidia.model', 'perplexity-ai/pplx-decider-v1-3');
+        // Pass query through feature config for complexity analysis
+        $featureConfig = ['query' => $query];
+        
+        $resolved = ($this->resolver ?? app(ChatProviderResolver::class))->resolve(
+            feature: 'nvidia',
+            defaultModel: trim((string) config('services.nvidia.model', '')) !== ''
+                ? (string) config('services.nvidia.model')
+                : self::DEFAULT_MODEL,
+            defaultTimeout: self::TIMEOUT_SECONDS,
+            allowFallback: true,
+            freellmapiModel: null,
+            featureConfig: $featureConfig,
+        );
+        $key = $resolved['key'];
+        $baseUrl = $resolved['base_url'];
+        $model = $resolved['model'];
+        $provider = $resolved['provider'];
 
         if ($key === '') {
             return [
                 'results' => [],
-                'error' => 'NVIDIA_API_KEY not configured — set it in .env',
+                'error' => 'NVIDIA_API_KEY not configured — set it in .env (or configure FREELLMAPI_API_KEY for the local gateway)',
                 'model' => $model,
             ];
         }
 
         try {
-            $response = Http::timeout(self::TIMEOUT_SECONDS)
+            $response = Http::timeout($resolved['timeout'])
                 ->withHeaders([
                     'Authorization' => 'Bearer '.$key,
                     'Accept' => 'application/json',
@@ -67,12 +92,12 @@ class NvidiaResearcher
                 $citations = $this->extractCitations($content);
 
                 $results[] = [
-                    'title' => 'NVIDIA Research — '.$query,
+                    'title' => 'Research — '.$query,
                     'content' => $content,
                     'snippet' => substr($content, 0, 300),
                     'citations' => $citations,
-                    'source' => 'NVIDIA NIM ('.$model.')',
-                    'engine' => 'nvidia',
+                    'source' => ($provider === ChatProviderResolver::PROVIDER_FREELLMAPI ? 'FreeLLMAPI ('.$model.')' : 'NVIDIA NIM ('.$model.')'),
+                    'engine' => $provider,
                     'date' => Carbon::now()->toDateString(),
                 ];
             }
