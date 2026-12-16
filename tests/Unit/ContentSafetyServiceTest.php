@@ -17,6 +17,7 @@ class ContentSafetyServiceTest extends TestCase
     {
         config([
             'services.nvidia_ai_enabled' => true,
+            'services.content_safety.enabled' => true,
             'services.content_safety.key' => 'test-content-safety-key',
             'services.content_safety.base_url' => 'https://integrate.api.nvidia.com/v1',
             'services.content_safety.model' => 'nvidia/nemotron-3.5-content-safety',
@@ -89,5 +90,24 @@ class ContentSafetyServiceTest extends TestCase
 
         Http::assertSent(fn ($request) => $request->hasHeader('Authorization', 'Bearer test-content-safety-key')
             && $request['model'] === 'nvidia/nemotron-3.5-content-safety');
+    }
+
+    public function test_content_safety_is_disabled_by_default(): void
+    {
+        config([
+            'services.nvidia_ai_enabled' => true,
+            'services.content_safety.enabled' => false,
+            'services.content_safety.key' => 'test-content-safety-key',
+        ]);
+
+        Http::fake();
+
+        $result = app(ContentSafetyService::class)->classify('Flight BA2490 cancelled at London Heathrow Airport.');
+
+        $this->assertSame('disabled', $result['status']);
+        $this->assertNull($result['verdict']);
+        $this->assertStringContainsString('disabled', $result['error']);
+
+        Http::assertNothingSent();
     }
 }

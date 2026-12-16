@@ -10,16 +10,20 @@ class CuOptRouting
     /**
      * Submit an optimized-routing job.
      *
-     * @param array<string, mixed> $payload NVIDIA cuOpt payload.
+     * @param  array<string, mixed>  $payload  NVIDIA cuOpt payload.
      * @return array{status: string, http_status: int|null, request_id: string|null, result: array<string, mixed>|null, error: string|null}
      */
     public function optimize(array $payload): array
     {
+        if (! (bool) config('services.cuopt.enabled', false)) {
+            return $this->failure('cuOpt disabled (CUOPT_ENABLED=false).', null, null, 'disabled');
+        }
+
         $key = trim((string) config('services.cuopt.key', ''));
         $invokeUrl = rtrim((string) config('services.cuopt.invoke_url', 'https://optimize.api.nvidia.com/v1/nvidia/cuopt'), '/');
 
         if ($key === '') {
-            return $this->failure('CUOPT_API_KEY not configured — set CUOPT_API_KEY or NVIDIA_API_KEY in .env.', null, null);
+            return $this->failure('CUOPT_API_KEY not configured — set CUOPT_API_KEY or NVIDIA_API_KEY in .env.', null, null, 'unavailable');
         }
 
         try {
@@ -141,6 +145,7 @@ class CuOptRouting
             if (is_array($error)) {
                 return (string) ($error['message'] ?? json_encode($error));
             }
+
             return (string) json_encode($json);
         }
 
@@ -152,10 +157,10 @@ class CuOptRouting
     /**
      * @return array{status: string, http_status: int|null, request_id: string|null, result: null, error: string}
      */
-    private function failure(string $error, ?int $httpStatus, ?string $requestId): array
+    private function failure(string $error, ?int $httpStatus, ?string $requestId, string $status = 'error'): array
     {
         return [
-            'status' => 'error',
+            'status' => $status,
             'http_status' => $httpStatus,
             'request_id' => $requestId,
             'result' => null,

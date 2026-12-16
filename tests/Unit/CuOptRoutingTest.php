@@ -11,6 +11,7 @@ class CuOptRoutingTest extends TestCase
     public function test_cuopt_accepts_submission_and_polls_async_result(): void
     {
         config([
+            'services.cuopt.enabled' => true,
             'services.cuopt.key' => 'test-cuopt-key',
             'services.cuopt.invoke_url' => 'https://optimize.api.nvidia.com/v1/nvidia/cuopt',
             'services.cuopt.status_url' => 'https://optimize.api.nvidia.com/v1/status/',
@@ -42,16 +43,39 @@ class CuOptRoutingTest extends TestCase
             && $request->url() === 'https://optimize.api.nvidia.com/v1/nvidia/cuopt');
     }
 
-    public function test_cuopt_returns_clear_error_when_key_is_missing(): void
+    public function test_cuopt_returns_unavailable_when_enabled_but_key_is_missing(): void
     {
-        config(['services.cuopt.key' => '']);
+        config([
+            'services.cuopt.enabled' => true,
+            'services.cuopt.key' => '',
+        ]);
 
         $result = app(CuOptRouting::class)->optimize([
             'action' => 'cuOpt_OptimizedRouting',
             'data' => [],
         ]);
 
-        $this->assertSame('error', $result['status']);
+        $this->assertSame('unavailable', $result['status']);
         $this->assertStringContainsString('not configured', $result['error']);
+    }
+
+    public function test_cuopt_is_disabled_by_default_even_with_a_key(): void
+    {
+        config([
+            'services.cuopt.enabled' => false,
+            'services.cuopt.key' => 'test-cuopt-key',
+        ]);
+
+        Http::fake();
+
+        $result = app(CuOptRouting::class)->optimize([
+            'action' => 'cuOpt_OptimizedRouting',
+            'data' => [],
+        ]);
+
+        $this->assertSame('disabled', $result['status']);
+        $this->assertStringContainsString('disabled', $result['error']);
+
+        Http::assertNothingSent();
     }
 }

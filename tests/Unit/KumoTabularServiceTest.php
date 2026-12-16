@@ -28,6 +28,7 @@ class KumoTabularServiceTest extends TestCase
     {
         config([
             'services.nvidia_ai_enabled' => true,
+            'services.kumo_tabular.enabled' => true,
             'services.kumo_tabular.key' => 'test-kumo-key',
             'services.kumo_tabular.endpoint' => 'https://ai.api.nvidia.com/v1/structured-data/nvidia/kumo-tabular/predictions',
             'services.kumo_tabular.model' => 'kumo-tabular',
@@ -65,6 +66,7 @@ class KumoTabularServiceTest extends TestCase
     {
         config([
             'services.nvidia_ai_enabled' => true,
+            'services.kumo_tabular.enabled' => true,
             'services.kumo_tabular.key' => 'test-kumo-key',
         ]);
 
@@ -74,5 +76,26 @@ class KumoTabularServiceTest extends TestCase
 
         $this->assertSame('error', $result['status']);
         $this->assertStringContainsString('Insufficient labeled claims', $result['error']);
+    }
+
+    public function test_kumo_is_disabled_by_default(): void
+    {
+        config([
+            'services.nvidia_ai_enabled' => true,
+            'services.kumo_tabular.enabled' => false,
+            'services.kumo_tabular.key' => 'test-kumo-key',
+        ]);
+
+        Http::fake();
+
+        $query = $this->makeClaim('QUERY-DISABLED', null);
+
+        $result = app(KumoTabularService::class)->predictClaimOutcome($query);
+
+        $this->assertSame('disabled', $result['status']);
+        $this->assertNull($result['prediction']);
+        $this->assertStringContainsString('disabled', $result['error']);
+
+        Http::assertNothingSent();
     }
 }

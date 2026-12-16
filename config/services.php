@@ -145,6 +145,8 @@ return [
     ],
 
     'content_safety' => [
+        // Image/text moderation is cloud-only and disabled by default.
+        'enabled' => env('CONTENT_SAFETY_ENABLED', false),
         'provider' => env('CONTENT_SAFETY_PROVIDER'),
         'key' => env('CONTENT_SAFETY_API_KEY') ?: env('NVIDIA_API_KEY'),
         'base_url' => env('CONTENT_SAFETY_BASE_URL'),
@@ -154,7 +156,9 @@ return [
     ],
 
     'gliner_pii' => [
-        'provider' => env('GLINER_PII_PROVIDER'),
+        // Local regex redaction by default; cloud GLiNER is opt-in via
+        // GLINER_PII_PROVIDER=freellmapi|nvidia. "disabled" fails closed.
+        'provider' => env('GLINER_PII_PROVIDER', 'local'),
         'key' => env('GLINER_PII_API_KEY') ?: env('NVIDIA_API_KEY'),
         'base_url' => env('GLINER_PII_BASE_URL'),
         'model' => env('GLINER_PII_MODEL', 'fastino/gliner2-pii'),
@@ -179,7 +183,11 @@ return [
     // Vision is a generic chat prompt, so it may switch provider and falls
     // back to the other provider when the selected one has no key.
     'boarding_pass' => [
-        'provider' => env('BOARDING_PASS_PROVIDER'),
+        // Local-only by default: BCBP barcode parsing runs locally and the
+        // external vision fallback stays off unless explicitly enabled with
+        // BOARDING_PASS_EXTERNAL_VISION_ENABLED=true plus a cloud provider.
+        'provider' => env('BOARDING_PASS_PROVIDER', 'local'),
+        'external_vision_enabled' => env('BOARDING_PASS_EXTERNAL_VISION_ENABLED', false),
         'key' => env('BOARDING_PASS_API_KEY') ?: env('NVIDIA_API_KEY'),
         'base_url' => env('BOARDING_PASS_BASE_URL'),
         'vision_model' => env('BOARDING_PASS_VISION_MODEL', 'nvidia/nemotron-3.5-super-vl-120b-a12b'),
@@ -225,6 +233,7 @@ return [
     ],
 
     'kumo_tabular' => [
+        'enabled' => env('KUMO_TABULAR_ENABLED', false),
         'key' => env('KUMO_TABULAR_API_KEY') ?: env('NVIDIA_API_KEY'),
         'base_url' => env('KUMO_TABULAR_BASE_URL', 'https://ai.api.nvidia.com/v1'),
         'endpoint' => env('KUMO_TABULAR_ENDPOINT', 'https://ai.api.nvidia.com/v1/structured-data/nvidia/kumo-tabular/predictions'),
@@ -233,6 +242,7 @@ return [
     ],
 
     'cuopt' => [
+        'enabled' => env('CUOPT_ENABLED', false),
         'key' => env('CUOPT_API_KEY') ?: env('NVIDIA_API_KEY'),
         'invoke_url' => env('CUOPT_INVOKE_URL', 'https://optimize.api.nvidia.com/v1/nvidia/cuopt'),
         'status_url' => env('CUOPT_STATUS_URL', 'https://optimize.api.nvidia.com/v1/status/'),
@@ -242,6 +252,7 @@ return [
     ],
 
     'colabfold_msa_search' => [
+        'enabled' => env('COLABFOLD_MSA_SEARCH_ENABLED', false),
         'key' => env('COLABFOLD_MSA_SEARCH_API_KEY'),
         'base_url' => env('COLABFOLD_MSA_SEARCH_BASE_URL', 'https://health.api.nvidia.com/v1/biology/colabfold/msa-search/predict'),
     ],

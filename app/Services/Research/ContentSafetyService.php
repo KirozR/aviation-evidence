@@ -29,6 +29,10 @@ class ContentSafetyService
             return ['status' => 'skipped', 'verdict' => null, 'categories' => [], 'error' => null];
         }
 
+        if (! (bool) config('services.content_safety.enabled', false)) {
+            return ['status' => 'disabled', 'verdict' => null, 'categories' => [], 'error' => 'Content safety moderation disabled locally (CONTENT_SAFETY_ENABLED=false); cloud moderation is optional.'];
+        }
+
         if (! (bool) config('services.nvidia_ai_enabled', true)) {
             return ['status' => 'error', 'verdict' => null, 'categories' => [], 'error' => 'NVIDIA AI modules are disabled (NVIDIA_AI_ENABLED=false).'];
         }
@@ -150,6 +154,7 @@ class ContentSafetyService
             if (is_string($error)) {
                 return $error;
             }
+
             return (string) json_encode($json);
         }
 

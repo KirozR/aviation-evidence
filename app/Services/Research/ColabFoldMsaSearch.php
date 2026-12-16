@@ -31,17 +31,21 @@ class ColabFoldMsaSearch
     /**
      * Run an MSA search for a protein sequence and return alignments as plain arrays.
      *
-     * @param string $sequence Amino acid sequence (single-letter codes) or FASTA.
-     * @param array{databases?: array<string>, e_value?: float, iterations?: int, output_alignment_formats?: array<string>, search_type?: string} $options
+     * @param  string  $sequence  Amino acid sequence (single-letter codes) or FASTA.
+     * @param  array{databases?: array<string>, e_value?: float, iterations?: int, output_alignment_formats?: array<string>, search_type?: string}  $options
      * @return array{results: array<array<string, mixed>>, metrics: array<string, mixed>|null, error: string|null, model: string|null, endpoint: string|null}
      */
     public function search(string $sequence, array $options = []): array
     {
+        if (! (bool) config('services.colabfold_msa_search.enabled', false)) {
+            return $this->failure('ColabFold MSA Search disabled (COLABFOLD_MSA_SEARCH_ENABLED=false).', null, 'disabled');
+        }
+
         $key = trim((string) config('services.colabfold_msa_search.key', ''));
         $configuredEndpoint = (string) config('services.colabfold_msa_search.base_url', self::DEFAULT_ENDPOINT);
 
         if ($key === '') {
-            return $this->failure('COLABFOLD_MSA_SEARCH_API_KEY not configured — set it in .env');
+            return $this->failure('COLABFOLD_MSA_SEARCH_API_KEY not configured — set it in .env', null, 'unavailable');
         }
 
         [$sequence, $error] = $this->prepareSequence($sequence);
@@ -98,6 +102,7 @@ class ColabFoldMsaSearch
             }
 
             return [
+                'status' => 'completed',
                 'results' => $this->normaliseResults($data),
                 'metrics' => is_array($data['metrics'] ?? null) ? $data['metrics'] : null,
                 'error' => null,
@@ -240,9 +245,10 @@ class ColabFoldMsaSearch
     /**
      * @return array{results: array, metrics: null, error: string, model: string, endpoint: string|null}
      */
-    private function failure(string $error, ?string $endpoint = null): array
+    private function failure(string $error, ?string $endpoint = null, string $status = 'error'): array
     {
         return [
+            'status' => $status,
             'results' => [],
             'metrics' => null,
             'error' => $error,

@@ -37,6 +37,10 @@ class KumoTabularService
      */
     public function predictClaimOutcome(Claim $claim): array
     {
+        if (! (bool) config('services.kumo_tabular.enabled', false)) {
+            return ['status' => 'disabled', 'prediction' => null, 'probabilities' => null, 'context_size' => 0, 'error' => 'Kumo Tabular disabled (KUMO_TABULAR_ENABLED=false).'];
+        }
+
         if (! (bool) config('services.nvidia_ai_enabled', true)) {
             return $this->errorResult('NVIDIA AI modules are disabled (NVIDIA_AI_ENABLED=false).');
         }
@@ -246,6 +250,7 @@ class KumoTabularService
             if (is_string($error)) {
                 return $error;
             }
+
             return (string) json_encode($json);
         }
 
