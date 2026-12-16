@@ -1,9 +1,272 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+/*
+|--------------------------------------------------------------------------
+| Theme tokens — single source of truth (rebuilt 2026-12-16)
+|--------------------------------------------------------------------------
+| Light: previous look restored (native Tailwind colors), with pure
+| white surfaces softened to a light grey (#f6f6f7) per owner request.
+| Dark: "Faded Zinc" — softened contrast, surfaces close in value.
+| Views keep using Tailwind gray/color utilities; in dark mode the
+| mapping rules below translate them onto these tokens. In light
+| mode only white surfaces/inputs are token-driven (greyed whites);
+| everything else is native Tailwind exactly as before.
+| Status colors are the only saturated colors in dark mode.
+*/
+
+:root {
+    color-scheme: light;
+    color: var(--ae-text);
+    --ae-bg: #e2e2e5;
+    --ae-surface: #ededee;
+    --ae-surface-2: #e6e6e9;
+    --ae-surface-3: #d7d7dc;
+    --ae-surface-hover: #dfdfe3;
+    --ae-input: #f2f2f3;
+    --ae-text: #1f2937;
+    --ae-text-2: #4b5563;
+    --ae-text-3: #6b7280;
+    --ae-border: #cfcfd5;
+    --ae-border-2: #bcbcc3;
+    --ae-nav: #0f2b46;
+    --ae-nav-border: transparent;
+    --ae-link: #2563eb;
+    --ae-btn-primary-bg: #2563eb;
+    --ae-btn-primary-text: #f7f7f8;
+    --ae-btn-primary-hover: #1d4ed8;
+    --ae-focus: #2563eb;
+    --ae-selection: #bfdbfe;
+    --ae-selection-text: #1e3a5f;
+    --ae-hero-gradient: linear-gradient(120deg, #0f2b46 0%, #123e6b 45%, #1d6fdc 100%);
+    --ae-home-gradient: linear-gradient(160deg, #0f2b46 0%, #123e6b 45%, #1d6fdc 100%);
+    --ae-hero-text: #f7f7f8;
+    --ae-icon-gradient: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    --ae-success-bg: #dcfce7; --ae-success-text: #166534; --ae-success-border: #bbf7d0;
+    --ae-warning-bg: #fef3c7; --ae-warning-text: #92400e; --ae-warning-border: #fde68a;
+    --ae-danger-bg: #fee2e2;  --ae-danger-text: #991b1b;  --ae-danger-border: #fecaca;
+    --ae-info-bg: #dbeafe;    --ae-info-text: #1e40af;    --ae-info-border: #bfdbfe;
+    --ae-neutral-bg: #e2e2e5; --ae-neutral-text: #4b5563; --ae-neutral-border: #cfcfd5;
+}
+
+.dark {
+    color-scheme: dark;
+    --ae-bg: #141416;
+    --ae-surface: #1d1d20;
+    --ae-surface-2: #141416;
+    --ae-surface-3: #26262a;
+    --ae-surface-hover: #26262a;
+    --ae-input: #141416;
+    --ae-text: #e7e7ea;
+    --ae-text-2: #c6c6cc;
+    --ae-text-3: #9c9ca5;
+    --ae-border: #2c2c31;
+    --ae-border-2: #3a3a41;
+    --ae-border-strong: #3a3a41;
+    --ae-nav: #141416;
+    --ae-nav-border: #2c2c31;
+    --ae-link: #e7e7ea;
+    --ae-btn-primary-bg: #e7e7ea;
+    --ae-btn-primary-text: #1d1d20;
+    --ae-btn-primary-hover: #d9d9de;
+    --ae-focus: #8e8e98;
+    --ae-selection: #3a3a41;
+    --ae-selection-text: #e7e7ea;
+    --ae-hero-gradient: linear-gradient(120deg, #26262a 0%, #141416 55%, #1d1d20 100%);
+    --ae-home-gradient: linear-gradient(160deg, #26262a 0%, #141416 55%, #1d1d20 100%);
+    --ae-hero-text: #e7e7ea;
+    --ae-icon-gradient: linear-gradient(135deg, #33333a, #26262a);
+    --ae-success-bg: #12291c; --ae-success-text: #7fc98f; --ae-success-border: #245c38;
+    --ae-warning-bg: #2e2110; --ae-warning-text: #e0b36a; --ae-warning-border: #6b4e1e;
+    --ae-danger-bg: #2e1517;  --ae-danger-text: #e08a8a;  --ae-danger-border: #6e2b2e;
+    --ae-info-bg: #16233d;    --ae-info-text: #8db4e8;    --ae-info-border: #2c4a7c;
+    --ae-neutral-bg: #141416; --ae-neutral-text: #c6c6cc; --ae-neutral-border: #3a3a41;
+}
+
+/* Base surfaces -------------------------------------------------------- */
+body {
+    background-color: var(--ae-bg);
+    color: var(--ae-text);
+}
+.dark body {
+    background-color: var(--ae-bg);
+    background-image: none;
+    color: var(--ae-text);
+}
+.ae-nav {
+    background-color: var(--ae-nav);
+    border-bottom: 1px solid var(--ae-nav-border);
+}
+.ae-surface { background-color: var(--ae-surface) !important; }
+.ae-hero { background: var(--ae-hero-gradient); color: var(--ae-hero-text); }
+.ae-home-hero { background: var(--ae-home-gradient); color: var(--ae-hero-text); }
+.ae-icon-tile { background-image: var(--ae-icon-gradient); color: #ededee; }
+.bg-gradient-to-br { color: #f7f7f8; }
+.ae-hero .text-white, .ae-home-hero .text-white { color: var(--ae-hero-text) !important; }
+.dark .ae-hero .bg-white\/10, .dark .ae-home-hero .bg-white\/10 { background-color: var(--ae-surface-2) !important; }
+.dark .ae-hero .border-white\/15, .dark .ae-hero .border-white\/60,
+.dark .ae-home-hero .border-white\/15 { border-color: var(--ae-border-2) !important; }
+.dark .ae-hero .hover\:bg-white\/10:hover { background-color: var(--ae-surface-hover) !important; }
+.dark .ae-hero .ae-route-path, .dark .ae-home-hero .ae-route-path { stroke: var(--ae-text-3); }
+.dark .ae-hero circle, .dark .ae-home-hero circle { stroke: var(--ae-text-3); }
+.dark .ae-hero .ae-float { color: var(--ae-text-3) !important; }
+.dark .ae-glow { background: rgba(255,255,255,.07) !important; }
+
+/* Greyed whites (both modes): Tailwind's pure-white surface utility and
+   form controls use the surface/input tokens instead of #ffffff. */
+.bg-white { background-color: var(--ae-surface) !important; }
+input, select, textarea {
+    background-color: var(--ae-input);
+    color: var(--ae-text);
+    border-color: var(--ae-border-2);
+}
+input::placeholder, textarea::placeholder { color: var(--ae-text-3) !important; }
+input[type=checkbox], input[type=radio] { accent-color: var(--ae-text); }
+::selection { background-color: var(--ae-selection); color: var(--ae-selection-text); }
+/* Slate text utilities are only used on the always-dark nav. */
+.text-slate-200 { color: #e7e7ea !important; }
+.text-slate-300 { color: #d4d4d8 !important; }
+.text-slate-400 { color: #a1a1aa !important; }
+.text-blue-600, .text-blue-500, .text-purple-600 { color: var(--ae-link) !important; }
+.ring-blue-500 { --tw-ring-color: var(--ae-focus); }
+.focus\:ring-blue-500:focus { --tw-ring-color: var(--ae-focus); }
+a:focus-visible, button:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible { outline-color: var(--ae-focus); }
+
+/* Dark-mode utility -> token mapping ------------------------------------
+   Light mode keeps native Tailwind colors exactly as before. */
+.dark .bg-gray-50, .dark .bg-gray-100 { background-color: var(--ae-surface-2) !important; }
+.dark .bg-gray-200, .dark .bg-gray-300 { background-color: var(--ae-surface-3) !important; }
+.dark .bg-gray-600 {
+    background-color: transparent !important;
+    border: 1px solid var(--ae-border-strong);
+    color: var(--ae-text) !important;
+}
+.dark .bg-gray-700 { background-color: var(--ae-surface-3) !important; }
+.dark .bg-gray-900 { background-color: var(--ae-bg) !important; }
+
+.dark .text-gray-900, .dark .text-gray-800, .dark .text-gray-700 { color: var(--ae-text) !important; }
+.dark .text-gray-600, .dark .text-gray-300 { color: var(--ae-text-2) !important; }
+.dark .text-gray-200 { color: var(--ae-text) !important; }
+.dark .text-gray-500, .dark .text-gray-400 { color: var(--ae-text-3) !important; }
+.dark .text-sky-100, .dark .text-sky-200, .dark .text-sky-300 { color: var(--ae-text-2) !important; }
+
+.dark .border-gray-100, .dark .border-gray-200 { border-color: var(--ae-border) !important; }
+.dark .border-gray-300 { border-color: var(--ae-border-2) !important; }
+.dark .divide-y > *, .dark .divide-gray-200 > * { border-color: var(--ae-border) !important; }
+
+/* Status pairs (only saturated colors in dark mode) */
+.dark .bg-green-50, .dark .bg-green-100 { background-color: var(--ae-success-bg) !important; }
+.dark .text-green-600, .dark .text-green-700, .dark .text-green-800 { color: var(--ae-success-text) !important; }
+.dark .border-green-200, .dark .border-green-300 { border-color: var(--ae-success-border) !important; }
+
+.dark .bg-red-50, .dark .bg-red-100 { background-color: var(--ae-danger-bg) !important; }
+.dark .text-red-500, .dark .text-red-600, .dark .text-red-700, .dark .text-red-800 { color: var(--ae-danger-text) !important; }
+.dark .text-red-200, .dark .text-red-300 { color: var(--ae-danger-text) !important; }
+.dark .border-red-200, .dark .border-red-300 { border-color: var(--ae-danger-border) !important; }
+
+.dark .bg-amber-50, .dark .bg-yellow-50, .dark .bg-yellow-100 { background-color: var(--ae-warning-bg) !important; }
+.dark .text-amber-700, .dark .text-amber-800, .dark .text-yellow-700, .dark .text-yellow-800, .dark .text-yellow-400 { color: var(--ae-warning-text) !important; }
+.dark .border-amber-200, .dark .border-yellow-200, .dark .border-yellow-300 { border-color: var(--ae-warning-border) !important; }
+
+.dark .bg-blue-50, .dark .bg-blue-100, .dark .bg-indigo-50, .dark .bg-indigo-100 { background-color: var(--ae-info-bg) !important; }
+.dark .text-blue-700, .dark .text-blue-800, .dark .text-indigo-700, .dark .text-indigo-900 { color: var(--ae-info-text) !important; }
+.dark .border-blue-200, .dark .border-indigo-200 { border-color: var(--ae-info-border) !important; }
+.dark .bg-gray-100.text-gray-700 { color: var(--ae-neutral-text) !important; }
+
+/* Links in dark mode: zinc-50 with underline offset */
+.dark a.text-blue-600, .dark a.text-blue-500, .dark a.text-purple-600 { color: var(--ae-link) !important; text-decoration-line: underline; text-underline-offset: 3px; }
+
+/* Primary buttons in dark mode: zinc-50 background, zinc-950 text */
+.dark .bg-blue-600, .dark .bg-blue-700,
+.dark .bg-purple-600, .dark .bg-purple-700,
+.dark .bg-emerald-600, .dark .bg-emerald-700,
+.dark .bg-indigo-600, .dark .bg-indigo-700,
+.dark .bg-amber-600, .dark .bg-amber-700,
+.dark .bg-yellow-600, .dark .bg-yellow-700,
+.dark .bg-green-600, .dark .bg-green-700 {
+    background-color: var(--ae-btn-primary-bg) !important;
+    color: var(--ae-btn-primary-text) !important;
+}
+.dark .hover\:bg-blue-700:hover, .dark .hover\:bg-purple-700:hover,
+.dark .hover\:bg-emerald-700:hover, .dark .hover\:bg-indigo-700:hover,
+.dark .hover\:bg-amber-700:hover, .dark .hover\:bg-yellow-700:hover,
+.dark .hover\:bg-green-700:hover {
+    background-color: var(--ae-btn-primary-hover) !important;
+    color: var(--ae-btn-primary-text) !important;
+}
+
+/* Left accent bars + gradient tiles: monochrome in dark mode only */
+.dark .border-blue-500, .dark .border-indigo-500, .dark .border-emerald-500 { border-color: var(--ae-border-strong) !important; }
+.dark .border-red-500 { border-color: var(--ae-danger-border) !important; }
+.dark .bg-gradient-to-br.from-blue-500, .dark .bg-gradient-to-br.from-blue-600,
+.dark .bg-gradient-to-br.from-red-500, .dark .bg-gradient-to-br.from-emerald-400 {
+    background-image: var(--ae-icon-gradient) !important;
+    color: #ededee;
+}
+
+/* Hover/focus/active states in dark mode — nothing turns light */
+.dark .hover\:bg-gray-50:hover, .dark .hover\:bg-gray-100:hover,
+.dark .hover\:bg-gray-200:hover, .dark .hover\:bg-gray-300:hover,
+.dark .hover\:bg-gray-700:hover, .dark .hover\:bg-white:hover { background-color: var(--ae-surface-hover) !important; }
+.dark .hover\:text-gray-800:hover { color: var(--ae-text) !important; }
+.dark .hover\:text-red-800:hover, .dark .hover\:text-red-200:hover { color: var(--ae-danger-text) !important; }
+.dark .hover\:text-blue-800:hover { color: var(--ae-info-text) !important; }
+.dark .hover\:text-white:hover { color: var(--ae-text) !important; }
+.dark tr:hover { background-color: var(--ae-surface-hover); }
+.dark .focus\:border-blue-500:focus, .dark .focus\:border-blue-300:focus { border-color: var(--ae-focus) !important; }
+
+/* Nav-scoped danger text (logout sits on the always-dark nav) */
+.ae-nav .text-red-300 { color: #e08a8a !important; }
+.ae-nav .hover\:text-red-200:hover { color: #eab0b0 !important; }
+
+/* Hero primary button: emerald in light (as before), primary token in dark */
+.ae-hero-primary { background-color: #00c389; color: #052e22; }
+.ae-hero-primary:hover { background-color: #2bd69f; }
+.dark .ae-hero-primary { background-color: var(--ae-btn-primary-bg) !important; color: var(--ae-btn-primary-text) !important; }
+.dark .ae-hero-primary:hover { background-color: var(--ae-btn-primary-hover) !important; }
+
+/* Interactive polish (DESIGN.md §4) ----------------------------------- */
+a, button, input, select, textarea { transition: color .2s ease, background-color .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+.ae-card { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.ae-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(15,43,70,.12); }
+.dark .ae-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--ae-focus); outline-offset: 2px;
+}
+.ae-nav-link { border-radius: 9999px; padding: .4rem .85rem; color: #d4d4d8; white-space: nowrap; }
+.ae-nav-link:hover { background-color: rgba(255,255,255,.12); color: #fafafa; }
+.ae-nav-link.active { background-color: rgba(255,255,255,.18); color: #fafafa; font-weight: 600; }
+
+/* Motion & logos (DESIGN.md §8) ---------------------------------------- */
+@keyframes ae-float { 0%,100% { transform: translateY(0) rotate(12deg); } 50% { transform: translateY(-8px) rotate(12deg); } }
+.ae-float { animation: ae-float 5s ease-in-out infinite; }
+@keyframes ae-dash { to { stroke-dashoffset: -22; } }
+.ae-route-path { animation: ae-dash 1.2s linear infinite; }
+@keyframes ae-marquee { to { transform: translateX(-50%); } }
+.ae-marquee { display: flex; width: max-content; animation: ae-marquee 36s linear infinite; }
+.ae-marquee-wrap { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.ae-marquee-wrap:hover .ae-marquee, .ae-marquee-wrap:focus-within .ae-marquee { animation-play-state: paused; }
+.ae-reveal { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .5s ease; }
+.ae-reveal.in { opacity: 1; transform: none; }
+.ae-plane { transition: transform .35s ease; display: inline-block; }
+.ae-brand:hover .ae-plane { transform: translate(3px,-3px) rotate(10deg) scale(1.08); }
+.ae-live-dot { position: relative; }
+.ae-live-dot::after { content: ""; position: absolute; inset: -4px; border-radius: 9999px; border: 2px solid rgba(0,195,137,.7); animation: ae-ping 1.8s cubic-bezier(0,0,.2,1) infinite; }
+@keyframes ae-ping { 0% { transform: scale(.6); opacity: 1; } 80%,100% { transform: scale(1.5); opacity: 0; } }
+@keyframes ae-drift { from { transform: translateX(-26px); } to { transform: translateX(26px); } }
+.ae-cloud { animation: ae-drift 16s ease-in-out infinite alternate; }
+.ae-cloud-slow { animation-duration: 24s; }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    .ae-reveal { opacity: 1 !important; transform: none !important; }
 }

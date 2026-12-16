@@ -162,6 +162,7 @@
                         <input type="hidden" name="source" value="{{ $item['source'] }}">
                         <input type="hidden" name="tier_label" value="{{ $item['tierLabel'] ?? '' }}">
                         <input type="hidden" name="date" value="{{ $item['date'] ?? $result['date'] }}">
+                        <input type="hidden" name="search_date" value="{{ $result['date'] ?? '' }}">
                         <input type="hidden" name="snippet" value="{{ $item['snippet'] }}">
                         <button type="submit" class="text-xs bg-emerald-600 text-white px-2 py-1 rounded hover:bg-emerald-700">Confirm &amp; Add to EoC Database</button>
                     </form>
@@ -192,6 +193,7 @@
                             <input type="hidden" name="source" value="{{ $item['source'] }}">
                             <input type="hidden" name="tier_label" value="Unverified">
                             <input type="hidden" name="date" value="{{ $item['date'] ?? $result['date'] }}">
+                            <input type="hidden" name="search_date" value="{{ $result['date'] ?? '' }}">
                             <input type="hidden" name="snippet" value="{{ $item['snippet'] }}">
                             <button type="submit" class="text-xs bg-amber-600 text-white px-2 py-1 rounded hover:bg-amber-700">Add as Unverified Lead</button>
                         </form>

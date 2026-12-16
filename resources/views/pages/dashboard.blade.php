@@ -1,17 +1,17 @@
 @extends('layouts.app')
 
 @section('content')
-    <section class="relative overflow-hidden rounded-3xl shadow-xl px-6 py-10 sm:px-10 sm:py-12 mb-8 text-white" style="background:linear-gradient(120deg,#0f2b46 0%,#123e6b 45%,#1d6fdc 100%)">
+    <section class="ae-hero relative overflow-hidden rounded-3xl shadow-xl px-6 py-10 sm:px-10 sm:py-12 mb-8 text-white">
         {{-- Sky decorations (DESIGN.md §7): contour rings, ambient glows, dotted flight path --}}
-        <svg class="absolute -top-28 -right-28 w-[420px] h-[420px] opacity-25 pointer-events-none" viewBox="0 0 420 420" fill="none" aria-hidden="true">
+        <svg class="absolute -top-28 -right-28 w-[420px] h-[420px] opacity-25 pointer-events-none" width="420" height="420" viewBox="0 0 420 420" fill="none" aria-hidden="true">
             <circle cx="210" cy="210" r="60" stroke="white" stroke-width="1"/>
             <circle cx="210" cy="210" r="110" stroke="white" stroke-width="1"/>
             <circle cx="210" cy="210" r="160" stroke="white" stroke-width="1"/>
             <circle cx="210" cy="210" r="205" stroke="white" stroke-width="1"/>
         </svg>
-        <div class="absolute -left-20 top-10 w-64 h-64 rounded-full blur-3xl pointer-events-none" style="background:rgba(56,189,248,.35)" aria-hidden="true"></div>
-        <div class="absolute -bottom-24 right-24 w-80 h-80 rounded-full blur-3xl pointer-events-none" style="background:rgba(0,195,137,.35)" aria-hidden="true"></div>
-        <svg class="absolute bottom-4 left-0 w-full opacity-50 pointer-events-none" viewBox="0 0 1200 120" fill="none" aria-hidden="true" preserveAspectRatio="none">
+        <div class="ae-glow absolute -left-20 top-10 w-64 h-64 rounded-full blur-3xl pointer-events-none" style="background:rgba(56,189,248,.35)" aria-hidden="true"></div>
+        <div class="ae-glow absolute -bottom-24 right-24 w-80 h-80 rounded-full blur-3xl pointer-events-none" style="background:rgba(0,195,137,.35)" aria-hidden="true"></div>
+        <svg class="absolute bottom-4 left-0 w-full opacity-50 pointer-events-none" width="1200" height="120" viewBox="0 0 1200 120" fill="none" aria-hidden="true" preserveAspectRatio="none">
             <path class="ae-route-path" d="M-10 95 C 300 10, 650 130, 1210 35" stroke="white" stroke-width="2" stroke-dasharray="1 10" stroke-linecap="round"/>
         </svg>
         <svg class="ae-float absolute right-14 bottom-10 w-7 h-7 pointer-events-none" style="color:#2bd69f" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M22 2 11 13"/><path stroke-linecap="round" stroke-linejoin="round" d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
@@ -57,9 +57,9 @@
                 @foreach([0, 1] as $copy)
                 <div class="flex gap-3 pr-3 shrink-0" @if($copy) aria-hidden="true" @endif>
                     @foreach($topSources as $domain => $count)
-                        @php $palette = ['#2563eb','#0ea5e9','#059669','#d97706','#dc2626','#7c3aed','#db2777','#0891b2']; $color = $palette[abs(crc32($domain)) % count($palette)]; @endphp
+                        @php $palette = ['#33526e','#3d5a4a','#6b5636','#6e3a3a','#4a4460','#595959','#2f5d6e','#555560']; $color = $palette[abs(crc32($domain)) % count($palette)]; @endphp
                         <span class="inline-flex items-center gap-2.5 bg-white border border-gray-200 rounded-full pl-1.5 pr-4 py-1.5 shadow-sm shrink-0">
-                            <span class="w-7 h-7 rounded-full text-white text-xs font-bold flex items-center justify-center" style="background-color:{{ $color }}">{{ strtoupper(substr($domain, 0, 1)) }}</span>
+                            <span class="w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center" style="background-color:{{ $color }};color:#ededee">{{ strtoupper(substr($domain, 0, 1)) }}</span>
                             <span class="text-sm font-medium text-gray-700">{{ $domain }}</span>
                             <span class="text-[11px] text-gray-400">{{ $count }} events</span>
                         </span>
@@ -73,7 +73,7 @@
 
     <h2 class="text-2xl font-bold mb-6">Dashboard</h2>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <a href="{{ route('eoc.index') }}" class="ae-card ae-reveal bg-white rounded-xl border border-gray-200 shadow p-6 border-l-4 border-red-500 group">
+        <a href="{{ route('eoc.index') }}" class="ae-card ae-reveal ae-surface rounded-xl border border-gray-200 shadow p-6 border-l-4 border-red-500 group">
             <span class="inline-flex w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 to-rose-400 text-white shadow items-center justify-center mb-3">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l2.5 2.5"/><circle cx="12" cy="12" r="9"/></svg>
             </span>
@@ -81,7 +81,7 @@
             <p class="text-gray-600 text-sm mb-3">Search all recorded extraordinary-circumstance events by airport, airline, country, type or date.</p>
             <span class="text-sm font-medium text-blue-600 group-hover:underline">Open database →</span>
         </a>
-        <a href="{{ route('search.airline') }}" class="ae-card ae-reveal bg-white rounded-xl border border-gray-200 shadow p-6 group" style="transition-delay:60ms">
+        <a href="{{ route('search.airline') }}" class="ae-card ae-reveal ae-surface rounded-xl border border-gray-200 shadow p-6 group" style="transition-delay:60ms">
             <span class="inline-flex w-10 h-10 rounded-lg bg-blue-50 text-blue-600 items-center justify-center mb-3">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M22 2 11 13"/><path stroke-linecap="round" stroke-linejoin="round" d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
             </span>
@@ -89,7 +89,7 @@
             <p class="text-gray-600 text-sm mb-3">Search by airline name and date for strikes and disruptions.</p>
             <span class="text-sm font-medium text-blue-600 group-hover:underline">Search airline →</span>
         </a>
-        <a href="{{ route('claims.index') }}" class="ae-card ae-reveal bg-white rounded-xl border border-gray-200 shadow p-6 group" style="transition-delay:120ms">
+        <a href="{{ route('claims.index') }}" class="ae-card ae-reveal ae-surface rounded-xl border border-gray-200 shadow p-6 group" style="transition-delay:120ms">
             <span class="inline-flex w-10 h-10 rounded-lg bg-blue-50 text-blue-600 items-center justify-center mb-3">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
             </span>
@@ -97,7 +97,7 @@
             <p class="text-gray-600 text-sm mb-3">Import, assess, and track EC261/UK261 claims.</p>
             <span class="text-sm font-medium text-blue-600 group-hover:underline">Open claims queue →</span>
         </a>
-        <a href="{{ route('search.cases') }}" class="ae-card ae-reveal bg-white rounded-xl border border-gray-200 shadow p-6 group" style="transition-delay:180ms">
+        <a href="{{ route('search.cases') }}" class="ae-card ae-reveal ae-surface rounded-xl border border-gray-200 shadow p-6 group" style="transition-delay:180ms">
             <span class="inline-flex w-10 h-10 rounded-lg bg-blue-50 text-blue-600 items-center justify-center mb-3">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path stroke-linecap="round" stroke-linejoin="round" d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
             </span>
@@ -105,7 +105,7 @@
             <p class="text-gray-600 text-sm mb-3">Landmark EC261/UK261 judgments and the principles for extraordinary circumstances.</p>
             <span class="text-sm font-medium text-blue-600 group-hover:underline">Read judgments →</span>
         </a>
-        <a href="{{ route('search.live') }}" class="ae-card ae-reveal bg-white rounded-xl border border-gray-200 shadow p-6 border-l-4 border-blue-500 group" style="transition-delay:240ms">
+        <a href="{{ route('search.live') }}" class="ae-card ae-reveal ae-surface rounded-xl border border-gray-200 shadow p-6 border-l-4 border-blue-500 group" style="transition-delay:240ms">
             <span class="inline-flex w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 text-white shadow items-center justify-center mb-3">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
             </span>
@@ -119,19 +119,19 @@
     <div class="mt-8 ae-reveal">
         <h3 class="text-lg font-semibold mb-4">Admin Panel</h3>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <a href="{{ route('admin.users') }}" class="ae-card bg-white rounded-xl border border-gray-200 shadow p-4">
+            <a href="{{ route('admin.users') }}" class="ae-card ae-surface rounded-xl border border-gray-200 shadow p-4">
                 <p class="font-medium">Manage Users</p>
             </a>
-            <a href="{{ route('admin.audit') }}" class="ae-card bg-white rounded-xl border border-gray-200 shadow p-4">
+            <a href="{{ route('admin.audit') }}" class="ae-card ae-surface rounded-xl border border-gray-200 shadow p-4">
                 <p class="font-medium">Audit Log</p>
             </a>
-            <a href="{{ route('admin.settings') }}" class="ae-card bg-white rounded-xl border border-gray-200 shadow p-4">
+            <a href="{{ route('admin.settings') }}" class="ae-card ae-surface rounded-xl border border-gray-200 shadow p-4">
                 <p class="font-medium">Settings</p>
             </a>
-            <a href="{{ route('data.coverage') }}" class="ae-card bg-white rounded-xl border border-gray-200 shadow p-4 border-l-4 border-indigo-500">
+            <a href="{{ route('data.coverage') }}" class="ae-card ae-surface rounded-xl border border-gray-200 shadow p-4 border-l-4 border-indigo-500">
                 <p class="font-medium">Data Coverage Gaps</p>
             </a>
-            <a href="{{ route('admin.eoc.import') }}" class="ae-card bg-white rounded-xl border border-gray-200 shadow p-4 border-l-4 border-emerald-500">
+            <a href="{{ route('admin.eoc.import') }}" class="ae-card ae-surface rounded-xl border border-gray-200 shadow p-4 border-l-4 border-emerald-500">
                 <p class="font-medium">Import EoC Data (CSV)</p>
             </a>
         </div>
@@ -140,11 +140,11 @@
 
     <div class="mt-8 mb-8 ae-reveal">
         <h3 class="text-lg font-semibold mb-4">Latest EoC Events <span class="text-sm font-normal text-gray-500">({{ $eocTotal ?? 0 }} recorded in total)</span> <a href="{{ route('eoc.index') }}" class="text-sm text-blue-600 hover:underline font-normal">View all events →</a></h3>
-        <div class="bg-white rounded-xl border border-gray-200 shadow px-5">
+        <div class="ae-surface rounded-xl border border-gray-200 shadow px-5">
             @forelse($latestEocEvents ?? [] as $event)
                 <article class="ae-card py-4 border-b border-gray-200 last:border-0 hover:bg-gray-50 rounded-lg px-3 -mx-3">
                     <div class="flex flex-wrap items-center gap-2">
-                        <p class="text-sm font-medium">{{ $event->start_date->format('d/m/Y') }}@if($event->end_date && $event->end_date->ne($event->start_date)) – {{ $event->end_date->format('d/m/Y') }} @endif</p>
+                        <p class="text-sm font-medium text-gray-800">{{ $event->start_date->format('d/m/Y') }}@if($event->end_date && $event->end_date->ne($event->start_date)) – {{ $event->end_date->format('d/m/Y') }} @endif</p>
                         <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-gray-100 text-gray-700">{{ $event->event_type }}</span>
                         <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-gray-100 text-gray-700">{{ $event->scope }}</span>
                         @if($event->is_verified)

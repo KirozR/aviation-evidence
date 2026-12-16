@@ -20,6 +20,9 @@
                     Run EoC Assessment
                 </button>
             </form>
+            <a href="{{ route('claims.live-search', $claim) }}" class="bg-emerald-600 text-white py-2 px-4 rounded-md hover:bg-emerald-700 text-sm font-medium">
+                Live Search Both Airports
+            </a>
             <a href="{{ route('claims.edit', $claim) }}" class="bg-gray-600 text-white py-2 px-4 rounded-md hover:bg-gray-700 text-sm font-medium">
                 Edit
             </a>
@@ -54,6 +57,18 @@
                 <span class="text-gray-500">Booking Ref</span>
                 <p class="font-medium">{{ $claim->booking_ref ?? '—' }}</p>
             </div>
+            @if($claim->passenger_name)
+                <div>
+                    <span class="text-gray-500">Passenger</span>
+                    <p class="font-medium">{{ $claim->passenger_name }}</p>
+                </div>
+            @endif
+            @if($claim->e_ticket_number)
+                <div>
+                    <span class="text-gray-500">E-Ticket Number</span>
+                    <p class="font-medium">{{ $claim->e_ticket_number }}</p>
+                </div>
+            @endif
             <div>
                 <span class="text-gray-500">Refusal Reason</span>
                 <p class="font-medium">{{ $claim->refusal_reason ?? '—' }}</p>
@@ -110,6 +125,35 @@
                         <p class="font-medium">{{ $leg->delay_minutes !== null ? $leg->delay_minutes . ' min' : '—' }}</p>
                     </div>
                 </div>
+
+                <!-- Flight Verification Status -->
+                @php $flightVerification = $flightVerifications[$leg->id] ?? null; @endphp
+                @if($flightVerification)
+                    <div class="mt-3 pt-3 border-t border-gray-200">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-medium px-2 py-0.5 rounded {{ $flightVerification['is_disrupted'] ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800' }}">
+                                @if($flightVerification['is_disrupted'])
+                                    🔍 Disruption Found: {{ $flightVerification['status'] }}
+                                @else
+                                    ✅ No Disruption Detected
+                                @endif
+                            </span>
+                            @if($flightVerification['is_disrupted'] && $flightVerification['delay_minutes'] > 0)
+                                <span class="text-xs text-gray-600">{{ $flightVerification['delay_minutes'] }}min delay</span>
+                            @endif
+                            @if($flightVerification['source'] ?? null)
+                                <span class="text-xs text-gray-400">via {{ $flightVerification['source'] }}</span>
+                            @endif
+                        </div>
+                        @if($flightVerification['is_disrupted'] && request('show_flight_details') == $leg->id)
+                            <div class="mt-2 text-xs text-gray-600">
+                                <p>Sched. {{ \Carbon\Carbon::parse($flightVerification['scheduled_departure'])->format('H:i') ?? '—' }} → {{ \Carbon\Carbon::parse($flightVerification['scheduled_arrival'])->format('H:i') ?? '—' }}</p>
+                                <p>Act.  {{ \Carbon\Carbon::parse($flightVerification['actual_departure'])->format('H:i') ?? '—' }} → {{ \Carbon\Carbon::parse($flightVerification['actual_arrival'])->format('H:i') ?? '—' }}</p>
+                            </div>
+                        @endif
+                        <a href="{{ route('claims.verify-flight', $claim, ['leg_id' => $leg->id]) }}" class="text-xs text-blue-600 underline cursor-pointer hover:text-blue-800 mt-2 inline-block">🔍 Verify flight status</a>
+                    </div>
+                @endif
                 @if($leg->eoc_status)
                     <div class="mt-3 pt-3 border-t border-gray-200">
                         <span class="text-sm font-medium {{ $leg->eoc_status === 'eoc_confirmed' ? 'text-red-600' : 'text-green-600' }}">
@@ -118,8 +162,14 @@
                         <p class="text-sm text-gray-600 mt-1">{{ $leg->eoc_message }}</p>
                         @if($leg->eocEvent)
                             <p class="text-xs text-gray-400 mt-1">
-                                Source: <a href="{{ $leg->eocEvent->source_url }}" target="_blank" class="text-blue-500 hover:underline">{{ $leg->eocEvent->source_name ?? 'Link' }}</a>
+                                {{ $leg->dep_airport }} source: <a href="{{ $leg->eocEvent->source_url }}" target="_blank" class="text-blue-500 hover:underline">{{ $leg->eocEvent->source_name ?? 'Link' }}</a>
                                 ({{ ucfirst(str_replace('_',' ',$leg->eocEvent->grade)) }})
+                            </p>
+                        @endif
+                        @if($leg->arrEocEvent)
+                            <p class="text-xs text-gray-400 mt-1">
+                                {{ $leg->arr_airport }} source: <a href="{{ $leg->arrEocEvent->source_url }}" target="_blank" class="text-blue-500 hover:underline">{{ $leg->arrEocEvent->source_name ?? 'Link' }}</a>
+                                ({{ ucfirst(str_replace('_',' ',$leg->arrEocEvent->grade)) }})
                             </p>
                         @endif
                     </div>
@@ -178,6 +228,43 @@
                             {{ number_format($attachment->file_size / 1024, 1) }} KB · uploaded {{ $attachment->created_at->format('d/m/Y H:i') }} by {{ $attachment->uploader?->name ?? '—' }}
                             @if($attachment->sha256) · SHA-256 {{ substr($attachment->sha256, 0, 12) }}&hellip; @endif
                         </p>
+                        @if($attachment->boarding_status)
+                            <p class="text-xs text-gray-600 mt-2">
+                                Boarding pass extraction: <strong>{{ $attachment->boarding_status }}</strong>
+                                @if($attachment->boarding_processed_at)· {{ $attachment->boarding_processed_at->format('d/m/Y H:i') }}@endif
+                            </p>
+                            @if($attachment->boarding_status === 'error' && $attachment->boarding_error)
+                                <p class="text-xs text-red-600 mt-1">{{ $attachment->boarding_error }}</p>
+                            @endif
+                        @endif
+                        @foreach($attachment->boarding_extracted_data['legs'] ?? [] as $idx => $xleg)
+                            <p class="text-xs text-gray-700 mt-1">
+                                <strong>Extracted leg {{ $idx + 1 }}:</strong>
+                                {{ $xleg['passenger_name'] ?? '—' }} · {{ $xleg['flight_number'] ?? '—' }} ·
+                                {{ $xleg['dep_airport'] ?? '—' }} → {{ $xleg['arr_airport'] ?? '—' }} ·
+                                {{ $xleg['dep_date'] ?? '—' }}@if(!empty($xleg['dep_time'])) {{ $xleg['dep_time'] }}@endif
+                                <br>Booking ref: {{ $xleg['booking_ref'] ?? '—' }} · E-ticket: {{ $xleg['e_ticket_number'] ?? '—' }} · Seat: {{ $xleg['seat'] ?? '—' }}
+                                @if(!empty($xleg['sources']))
+                                    <br><span class="text-gray-400">Sources: @foreach($xleg['sources'] as $sField => $sSource){{ $sField }}={{ $sSource }} @endforeach</span>
+                                @endif
+                            </p>
+                        @endforeach
+                        @can('update', $claim)
+                            <div class="flex flex-wrap items-center gap-3 mt-2">
+                                <form method="POST" action="{{ route('claims.attachments.extract-boarding-pass', [$claim, $attachment]) }}">
+                                    @csrf
+                                    <button type="submit" class="text-xs bg-purple-600 text-white px-2 py-1 rounded hover:bg-purple-700">{{ $attachment->boarding_status ? 'Re-extract Boarding Pass' : 'Extract Boarding Pass' }}</button>
+                                </form>
+                                @if(!empty($attachment->boarding_extracted_data['legs']))
+                                    <form method="POST" action="{{ route('claims.attachments.apply-boarding-pass', [$claim, $attachment]) }}" class="flex flex-wrap items-center gap-2">
+                                        @csrf
+                                        <label class="text-xs text-gray-600"><input type="checkbox" name="apply_booking_details" value="1" checked> Booking details</label>
+                                        <label class="text-xs text-gray-600"><input type="checkbox" name="apply_legs" value="1" checked> Flight legs</label>
+                                        <button type="submit" class="text-xs bg-emerald-600 text-white px-2 py-1 rounded hover:bg-emerald-700">Apply Extracted to Claim</button>
+                                    </form>
+                                @endif
+                            </div>
+                        @endcan
                     </div>
                     @can('update', $claim)
                         <form method="POST" action="{{ route('claims.attachments.destroy', [$claim, $attachment]) }}" onsubmit="return confirm('Delete this attachment?')">
@@ -277,16 +364,67 @@
     <!-- AI Assistants -->
     <div class="bg-white rounded-lg shadow p-6 mb-6">
         <h3 class="font-semibold text-lg mb-4">AI Assistants</h3>
+        @if(!empty($aiReport) && ($aiReport['triage'] || $aiReport['checker']))
+            <div class="border border-indigo-200 bg-indigo-50 rounded-lg p-4 mb-4 text-sm space-y-2">
+                <p class="font-semibold text-indigo-900">Findings Report</p>
+                @foreach($aiReport['airports'] as $airport)
+                    <p>
+                        <span class="text-gray-500">Leg {{ $airport['leg_order'] }} {{ $airport['dep_code'] }} (departure):</span>
+                        @if($airport['dep_event'])
+                            <span class="text-red-700">{{ $airport['dep_event']['description'] }}</span>
+                            <span class="text-gray-500">({{ $airport['dep_event']['start_date'] }}@if($airport['dep_event']['end_date'] && $airport['dep_event']['end_date'] !== $airport['dep_event']['start_date']) – {{ $airport['dep_event']['end_date'] }}@endif{{ $airport['dep_event']['source_name'] ? ' · '.$airport['dep_event']['source_name'] : '' }})</span>
+                        @else
+                            <span class="text-green-700">No EoC event found</span>
+                        @endif
+                    </p>
+                    <p>
+                        <span class="text-gray-500">Leg {{ $airport['leg_order'] }} {{ $airport['arr_code'] }} (arrival):</span>
+                        @if($airport['arr_event'])
+                            <span class="text-red-700">{{ $airport['arr_event']['description'] }}</span>
+                            <span class="text-gray-500">({{ $airport['arr_event']['start_date'] }}@if($airport['arr_event']['end_date'] && $airport['arr_event']['end_date'] !== $airport['arr_event']['start_date']) – {{ $airport['arr_event']['end_date'] }}@endif{{ $airport['arr_event']['source_name'] ? ' · '.$airport['arr_event']['source_name'] : '' }})</span>
+                        @else
+                            <span class="text-green-700">No EoC event found</span>
+                        @endif
+                    </p>
+                @endforeach
+                @if($aiReport['triage'])
+                    <p>
+                        <span class="text-gray-500">Perplexity:</span>
+                        {{ ucfirst($aiReport['triage']['category'] ?? '—') }}
+                        · attribution {{ $aiReport['triage']['attribution'] !== null ? number_format($aiReport['triage']['attribution'] * 100, 1).'%' : '—' }}
+                        · evidence {{ $aiReport['triage']['evidence'] !== null ? rtrim(rtrim(number_format($aiReport['triage']['evidence'], 1), '0'), '.') : '—' }}
+                    </p>
+                @endif
+                @if($aiReport['checker'])
+                    <p>
+                        <span class="text-gray-500">EoC checker:</span>
+                        {{ $aiReport['checker']['status'] === 'eoc_confirmed' ? 'EoC Confirmed' : 'No EoC' }}
+                        · {{ $aiReport['checker']['recommendation'] ?? '—' }}
+                        @if($aiReport['checker']['assessed_at'])<span class="text-gray-500">({{ $aiReport['checker']['assessed_at'] }})</span>@endif
+                    </p>
+                @endif
+            </div>
+        @endif
         @if($claim->ai_triage)
             <div class="text-sm space-y-2 mb-4">
                 <p><span class="text-gray-500">Category:</span> <span class="font-medium">{{ ucfirst($claim->ai_triage['category'] ?? '—') }}</span></p>
                 <p><span class="text-gray-500">Suggestion:</span> {{ $claim->ai_triage['suggestion'] ?? '—' }}</p>
                 <p><span class="text-gray-500">Confidence:</span> {{ number_format(($claim->ai_triage['answers']['airline_attributable']['noul'] ?? 0) * 100, 1) }}%</p>
+                @if(!empty($claim->ai_triage['safety_warning']) || ($claim->ai_triage['safety']['user_safety'] ?? null) === 'unsafe' || ($claim->ai_triage['safety']['response_safety'] ?? null) === 'unsafe')
+                    <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1">
+                        {{ $claim->ai_triage['safety_warning'] ?? '⚠️ Safety Guard flagged this triage result. It is kept for internal review — please verify it before relying on or sharing it.' }}
+                    </p>
+                @endif
             </div>
         @endif
         @if($claim->ai_research)
             <div class="text-sm space-y-2">
                 <p class="font-medium">Research Results</p>
+                @if(!empty($claim->ai_research['safety_warning']) || ($claim->ai_research['safety']['user_safety'] ?? null) === 'unsafe' || ($claim->ai_research['safety']['response_safety'] ?? null) === 'unsafe')
+                    <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1">
+                        {{ $claim->ai_research['safety_warning'] ?? '⚠️ Safety Guard flagged these research results. They are kept for internal review — please verify them before relying on or sharing them.' }}
+                    </p>
+                @endif
                 @foreach($claim->ai_research['results'] ?? [] as $r)
                     <p class="text-gray-700">{{ $r['content'] ?? $r['snippet'] ?? '' }}</p>
                 @endforeach
