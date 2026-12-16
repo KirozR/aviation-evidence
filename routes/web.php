@@ -63,11 +63,29 @@ Route::middleware('auth')->group(function () {
     // Search (both roles can search)
     Route::get('/search/airport', [SearchController::class, 'airport'])->name('search.airport');
     Route::get('/search/airline', [SearchController::class, 'airline'])->name('search.airline');
+    Route::post('/search/airline', [SearchController::class, 'storeAirlineStrike'])->name('airline_strike.store');
     Route::get('/search/cases', [CourtDecisionController::class, 'index'])->name('search.cases');
+    Route::post('/search/cases', [CourtDecisionController::class, 'store'])->name('court_decision.store');
+    Route::post('/search/cases/source', [CourtDecisionController::class, 'storeSource'])->name('court_source.store');
+    Route::post('/search/cases/quick-add', [CourtDecisionController::class, 'quickAddSource'])->name('court_source.quick_add');
+
+    // Court decision / court source database management (list, edit, delete)
+    Route::get('/search/cases/database', [CourtDecisionController::class, 'database'])->name('court_decisions.database');
+    Route::get('/search/cases/database/{courtDecision}/edit', [CourtDecisionController::class, 'editDecision'])->name('court_decisions.edit');
+    Route::put('/search/cases/database/{courtDecision}', [CourtDecisionController::class, 'updateDecision'])->name('court_decisions.update');
+    Route::delete('/search/cases/database/{courtDecision}', [CourtDecisionController::class, 'destroyDecision'])->name('court_decisions.destroy');
+    Route::put('/search/cases/sources/{courtSource}', [CourtDecisionController::class, 'updateSource'])->name('court_sources.update');
+    Route::delete('/search/cases/sources/{courtSource}', [CourtDecisionController::class, 'destroySource'])->name('court_sources.destroy');
+
     Route::get('/search/live', [LiveSearchController::class, 'index'])->name('search.live');
     Route::post('/search/live/save', [LiveSearchController::class, 'saveEoc'])->name('search.live.save');
     Route::get('/eoc', [EocEventController::class, 'index'])->name('eoc.index');
     Route::get('/eoc/export', EocExportController::class)->name('eoc.export');
+
+    // EOC event management (edit, delete)
+    Route::get('/eoc/{eocEvent}/edit', [EocEventController::class, 'edit'])->name('eoc.edit');
+    Route::put('/eoc/{eocEvent}', [EocEventController::class, 'update'])->name('eoc.update');
+    Route::delete('/eoc/{eocEvent}', [EocEventController::class, 'destroy'])->name('eoc.destroy');
 
     // Claims import must come before the resource so `claims/import`
     // is not captured by `claims/{claim}`.
@@ -81,9 +99,15 @@ Route::middleware('auth')->group(function () {
     Route::get('claims/{claim}/report', [ClaimController::class, 'downloadReport'])->name('claims.report');
     Route::post('claims/{claim}/ai-triage', [ClaimController::class, 'aiTriage'])->name('claims.ai-triage');
     Route::post('claims/{claim}/ai-research', [ClaimController::class, 'aiResearch'])->name('claims.ai-research');
+    Route::get('claims/{claim}/live-search', [ClaimController::class, 'liveSearchBothAirports'])->name('claims.live-search');
+
+    // Flight verification: check real-time flight status from external APIs
+    Route::get('claims/{claim}/verify-flight', [ClaimController::class, 'verifyFlightStatus'])->name('claims.verify-flight');
 
     // Claim evidence attachments (PDFs and screenshots)
     Route::post('claims/{claim}/attachments', [ClaimAttachmentController::class, 'store'])->name('claims.attachments.store');
+    Route::post('claims/{claim}/attachments/{attachment}/extract-boarding-pass', [ClaimAttachmentController::class, 'extractBoardingPass'])->name('claims.attachments.extract-boarding-pass');
+    Route::post('claims/{claim}/attachments/{attachment}/apply-boarding-pass', [ClaimAttachmentController::class, 'applyBoardingPass'])->name('claims.attachments.apply-boarding-pass');
     Route::get('claims/{claim}/attachments/{attachment}/download', [ClaimAttachmentController::class, 'download'])->name('claims.attachments.download');
     Route::delete('claims/{claim}/attachments/{attachment}', [ClaimAttachmentController::class, 'destroy'])->name('claims.attachments.destroy');
 
