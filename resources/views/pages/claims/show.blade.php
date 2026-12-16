@@ -237,6 +237,24 @@
                                 <p class="text-xs text-red-600 mt-1">{{ $attachment->boarding_error }}</p>
                             @endif
                         @endif
+                        <p class="text-xs text-gray-600 mt-2">
+                            OCR:
+                            @if(!$attachment->ocr_processed_at) Not processed
+                            @elseif($attachment->ocr_text && str_starts_with((string) $attachment->ocr_model, 'local-')) Completed locally
+                            @elseif($attachment->ocr_text) Completed
+                            @elseif($attachment->ocr_error && str_contains($attachment->ocr_error, 'unavailable')) Processing unavailable
+                            @elseif($attachment->ocr_error && str_contains($attachment->ocr_error, 'disabled')) Disabled
+                            @else Failed @endif
+                            @if($attachment->ocr_processed_at)· {{ $attachment->ocr_processed_at->format('d/m/Y H:i') }}@endif
+                        </p>
+                        @if($attachment->ocr_error)
+                            <p class="text-xs text-red-600 mt-1">{{ $attachment->ocr_error }}</p>
+                        @endif
+                        @if($attachment->ocr_text_redacted)
+                            <p class="text-xs text-gray-700 mt-1"><span class="text-gray-400">Redacted OCR text:</span> {{ \Illuminate\Support\Str::limit($attachment->ocr_text_redacted, 300) }}</p>
+                        @elseif($attachment->ocr_text)
+                            <p class="text-xs text-amber-600 mt-1">OCR text withheld — PII redaction has not completed.</p>
+                        @endif
                         @foreach($attachment->boarding_extracted_data['legs'] ?? [] as $idx => $xleg)
                             <p class="text-xs text-gray-700 mt-1">
                                 <strong>Extracted leg {{ $idx + 1 }}:</strong>
@@ -247,10 +265,17 @@
                                 @if(!empty($xleg['sources']))
                                     <br><span class="text-gray-400">Sources: @foreach($xleg['sources'] as $sField => $sSource){{ $sField }}={{ $sSource }} @endforeach</span>
                                 @endif
+                                @if(!empty($xleg['needs_review']))
+                                    <br><span class="text-amber-600">Needs review (OCR-derived fields)</span>
+                                @endif
                             </p>
                         @endforeach
                         @can('update', $claim)
                             <div class="flex flex-wrap items-center gap-3 mt-2">
+                                <form method="POST" action="{{ route('claims.attachments.process-ocr', [$claim, $attachment]) }}">
+                                    @csrf
+                                    <button type="submit" class="text-xs bg-blue-600 text-white px-2 py-1 rounded hover:bg-blue-700">{{ $attachment->ocr_processed_at ? 'Re-process OCR (local)' : 'Process OCR (local)' }}</button>
+                                </form>
                                 <form method="POST" action="{{ route('claims.attachments.extract-boarding-pass', [$claim, $attachment]) }}">
                                     @csrf
                                     <button type="submit" class="text-xs bg-purple-600 text-white px-2 py-1 rounded hover:bg-purple-700">{{ $attachment->boarding_status ? 'Re-extract Boarding Pass' : 'Extract Boarding Pass' }}</button>

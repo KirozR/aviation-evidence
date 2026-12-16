@@ -7,6 +7,8 @@ use App\Models\ClaimLeg;
 use App\Models\User;
 use App\Services\Attachments\BcbpParser;
 use App\Services\Attachments\BoardingPassExtractor;
+use App\Services\Attachments\LocalTesseractOcrService;
+use App\Services\Attachments\OcrBoardingPassParser;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -182,6 +184,97 @@ class BoardingPassTest extends TestCase
         $this->assertStringContainsString('External vision disabled', (string) $attachment->boarding_error);
 
         Http::assertNothingSent();
+    }
+
+    public function test_ocr_fallback_fields_are_marked_needs_review_when_vision_is_off(): void
+    {
+        Storage::fake('local');
+        config([
+            'services.boarding_pass.provider' => 'local',
+            'services.boarding_pass.external_vision_enabled' => false,
+            'services.boarding_pass.key' => 'test-key',
+        ]);
+
+        $fakeOcr = new class extends LocalTesseractOcrService
+        {
+            public function extractText(string $imagePath): array
+            {
+                return [
+                    'status' => 'completed',
+                    'text' => 'Passenger: Alex Example Flight: BA2490 From: LHR To: FCO Date: 17 Feb 2026 Seat: 12A Booking ref: XK7P2Q',
+                    'error' => null,
+                    'model' => 'local-tesseract',
+                ];
+            }
+        };
+        app()->instance(LocalTesseractOcrService::class, $fakeOcr);
+
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=');
+        Storage::disk('local')->put('claims/1/pass-ocr.png', $png);
+
+        $claim = $this->makeClaim();
+        $attachment = $claim->attachments()->create([
+            'user_id' => $this->makeAdmin()->id,
+            'file_name' => 'pass-ocr.png',
+            'file_path' => 'claims/1/pass-ocr.png',
+            'mime_type' => 'image/png',
+            'file_size' => strlen($png),
+            'category' => 'evidence',
+        ]);
+
+        Http::fake();
+
+        $result = app(BoardingPassExtractor::class)->processAttachment($attachment);
+
+        $this->assertCount(1, $result['legs']);
+        $this->assertSame('BA2490', $result['legs'][0]['flight_number']);
+        $this->assertSame('2026-02-17', $result['legs'][0]['dep_date']);
+        $this->assertSame('ocr', $result['legs'][0]['sources']['flight_number']);
+        $this->assertTrue($result['legs'][0]['needs_review']);
+
+        Http::assertNothingSent();
+    }
+
+    public function test_barcode_values_win_over_ocr_in_merge(): void
+    {
+        $claim = $this->makeClaim();
+        $attachment = $claim->attachments()->create([
+            'user_id' => $this->makeAdmin()->id,
+            'file_name' => 'pass-merge.png',
+            'file_path' => 'claims/1/pass-merge.png',
+            'mime_type' => 'image/png',
+            'file_size' => 100,
+            'category' => 'evidence',
+        ]);
+
+        $barcode = [
+            'passenger_name' => 'BARCODE/PAX',
+            'booking_ref' => 'ABC123',
+            'e_ticket_number' => null,
+            'flight_number' => 'BA2490',
+            'dep_airport' => 'LHR',
+            'arr_airport' => 'FCO',
+            'dep_date' => '2026-02-17',
+            'dep_date_text' => null,
+            'dep_time' => null,
+            'seat' => null,
+        ];
+
+        $ocr = app(OcrBoardingPassParser::class)
+            ->parse('Passenger: Ocr Person Flight: XX999 From: AAA To: BBB Date: 18 Feb 2026 Seat: 7C');
+
+        $extractor = app(BoardingPassExtractor::class);
+        $method = new \ReflectionMethod($extractor, 'mergeLegs');
+        $method->setAccessible(true);
+        $merged = $method->invoke($extractor, [$barcode], [], $attachment, [$ocr]);
+
+        $this->assertCount(1, $merged);
+        $this->assertSame('BA2490', $merged[0]['flight_number']);
+        $this->assertSame('barcode', $merged[0]['sources']['flight_number']);
+        $this->assertSame('BARCODE/PAX', $merged[0]['passenger_name']);
+        $this->assertSame('7C', $merged[0]['seat']);
+        $this->assertSame('ocr', $merged[0]['sources']['seat']);
+        $this->assertTrue($merged[0]['needs_review']);
     }
 
     public function test_apply_boarding_pass_updates_claim_and_clears_stale_assessment(): void

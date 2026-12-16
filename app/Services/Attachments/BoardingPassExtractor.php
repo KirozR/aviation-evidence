@@ -29,7 +29,11 @@ class BoardingPassExtractor
 {
     private const MAX_VISION_PAGES = 3;
 
-    public function __construct(private BcbpParser $bcbpParser) {}
+    public function __construct(
+        private BcbpParser $bcbpParser,
+        private ?LocalTesseractOcrService $localOcr = null,
+        private ?OcrBoardingPassParser $ocrParser = null,
+    ) {}
 
     /**
      * @return array{status: string, legs: array<int, array<string, mixed>>, error: string|null}
@@ -60,9 +64,12 @@ class BoardingPassExtractor
                 $errors[] = $barcodeError;
             }
 
-            // 2) Vision extraction per page (printed fields).
+            // 2) Vision extraction per page (printed fields; external and
+            //    off by default — see visionLegs()).
             $visionLegs = [];
             $visionModel = null;
+            $ocrLegs = [];
+            $ocrStatus = 'skipped';
             foreach (array_slice($pages, 0, self::MAX_VISION_PAGES) as $pagePath) {
                 [$pageLegs, $pageError, $model] = $this->visionLegs($pagePath);
                 $visionModel ??= $model;
@@ -70,9 +77,28 @@ class BoardingPassExtractor
                     $errors[] = $pageError;
                 }
                 $visionLegs = array_merge($visionLegs, $pageLegs);
+
+                // 3) Local OCR fallback when vision produced nothing:
+                //    clean printed fields only, marked needs-review.
+                if ($pageLegs === []) {
+                    $ocrResult = ($this->localOcr ?? app(LocalTesseractOcrService::class))->extractText($pagePath);
+                    if ($ocrResult['status'] === 'completed' && trim($ocrResult['text']) !== '') {
+                        $parsed = ($this->ocrParser ?? app(OcrBoardingPassParser::class))->parse($ocrResult['text']);
+                        if ($this->legHasFields($parsed)) {
+                            $ocrLegs[] = $parsed;
+                            $ocrStatus = 'completed';
+                        }
+                    } elseif ($ocrResult['status'] === 'unavailable') {
+                        $ocrStatus = 'unavailable';
+                        $errors[] = $ocrResult['error'];
+                    } elseif ($ocrResult['status'] === 'failed') {
+                        $ocrStatus = 'failed';
+                        $errors[] = 'Local OCR fallback failed for a page.';
+                    }
+                }
             }
 
-            $legs = $this->mergeLegs($barcodeLegs, $visionLegs, $attachment);
+            $legs = $this->mergeLegs($barcodeLegs, $visionLegs, $attachment, $ocrLegs);
 
             $status = $legs === [] ? 'error' : ($errors === [] ? 'completed' : 'partial');
             $error = $errors === [] ? null : implode('; ', array_unique($errors));
@@ -87,6 +113,8 @@ class BoardingPassExtractor
                     'legs' => $legs,
                     'barcodes_found' => count($barcodeLegs),
                     'vision_model' => $visionModel,
+                    'ocr_status' => $ocrStatus,
+                    'external_vision_enabled' => (bool) config('services.boarding_pass.external_vision_enabled', false),
                 ],
                 'boarding_status' => $status,
                 'boarding_error' => $error,
@@ -355,39 +383,39 @@ class BoardingPassExtractor
      * @param  array<int, array<string, mixed>>  $visionLegs
      * @return array<int, array<string, mixed>>
      */
-    private function mergeLegs(array $barcodeLegs, array $visionLegs, ClaimAttachment $attachment): array
+    private function mergeLegs(array $barcodeLegs, array $visionLegs, ClaimAttachment $attachment, array $ocrLegs = []): array
     {
         $contextDate = $this->contextDate($attachment);
         $merged = [];
         $usedVision = [];
+        $usedOcr = [];
 
-        $barcodeFirst = function (array $barcode, ?array $vision, array $sources) use ($contextDate): array {
+        $barcodeFirst = function (array $barcode, ?array $vision, array $sources, ?array $ocr = null) use ($contextDate): array {
             $leg = [
-                'passenger_name' => $barcode['passenger_name'] ?? null,
-                'booking_ref' => $barcode['booking_ref'] ?? null,
-                'e_ticket_number' => $vision['e_ticket_number'] ?? null,
-                'flight_number' => $barcode['flight_number'] ?? ($vision['flight_number'] ?? null),
-                'dep_airport' => $barcode['dep_airport'] ?? ($vision['dep_airport'] ?? null),
-                'arr_airport' => $barcode['arr_airport'] ?? ($vision['arr_airport'] ?? null),
-                'dep_date' => $barcode['dep_date'] ?? ($vision['dep_date'] ?? null) ?? $this->resolvePartialDate($vision['dep_date_text'] ?? null, $contextDate),
-                'dep_time' => $vision['dep_time'] ?? null,
-                'seat' => $barcode['seat'] ?? ($vision['seat'] ?? null),
+                'passenger_name' => $barcode['passenger_name'] ?? ($vision['passenger_name'] ?? ($ocr['passenger_name'] ?? null)),
+                'booking_ref' => $barcode['booking_ref'] ?? ($vision['booking_ref'] ?? ($ocr['booking_ref'] ?? null)),
+                'e_ticket_number' => $vision['e_ticket_number'] ?? ($ocr['e_ticket_number'] ?? null),
+                'flight_number' => $barcode['flight_number'] ?? ($vision['flight_number'] ?? ($ocr['flight_number'] ?? null)),
+                'dep_airport' => $barcode['dep_airport'] ?? ($vision['dep_airport'] ?? ($ocr['dep_airport'] ?? null)),
+                'arr_airport' => $barcode['arr_airport'] ?? ($vision['arr_airport'] ?? ($ocr['arr_airport'] ?? null)),
+                'dep_date' => $barcode['dep_date'] ?? ($vision['dep_date'] ?? null) ?? $this->resolvePartialDate($vision['dep_date_text'] ?? null, $contextDate) ?? ($ocr['dep_date'] ?? null) ?? $this->resolvePartialDate($ocr['dep_date_text'] ?? null, $contextDate),
+                'dep_time' => $vision['dep_time'] ?? ($ocr['dep_time'] ?? null),
+                'seat' => $barcode['seat'] ?? ($vision['seat'] ?? ($ocr['seat'] ?? null)),
             ];
-            if ($leg['passenger_name'] === null && $vision !== null) {
-                $leg['passenger_name'] = $vision['passenger_name'] ?? null;
-            }
-            if ($leg['booking_ref'] === null && $vision !== null) {
-                $leg['booking_ref'] = $vision['booking_ref'] ?? null;
-            }
             foreach ($leg as $field => $value) {
                 if ($value !== null && $value !== '') {
                     $sources[$field] = ($barcode[$field] ?? null) !== null && ($barcode[$field] ?? null) === $value
                         ? 'barcode'
-                        : (($vision[$field] ?? null) === $value ? 'vision' : $sources[$field] ?? 'barcode');
+                        : (($vision[$field] ?? null) === $value ? 'vision' : (($ocr[$field] ?? null) === $value ? 'ocr' : $sources[$field] ?? 'barcode'));
                 }
             }
 
             $leg['sources'] = array_filter($sources);
+
+            if (in_array('ocr', $leg['sources'], true)) {
+                $leg['needs_review'] = true;
+                $leg['confidence'] = 'low';
+            }
 
             return $leg;
         };
@@ -412,6 +440,26 @@ class BoardingPassExtractor
             return null;
         };
 
+        $matchOcr = function (?array $primary) use ($ocrLegs, &$usedOcr): ?array {
+            if ($primary === null) {
+                return null;
+            }
+            $wantFlight = isset($primary['flight_number']) ? strtoupper(preg_replace('/\s+/', '', (string) $primary['flight_number'])) : null;
+            foreach ($ocrLegs as $i => $candidate) {
+                if (isset($usedOcr[$i])) {
+                    continue;
+                }
+                $haveFlight = isset($candidate['flight_number']) ? strtoupper(preg_replace('/\s+/', '', (string) $candidate['flight_number'])) : null;
+                if ($wantFlight !== null && $haveFlight === $wantFlight) {
+                    $usedOcr[$i] = true;
+
+                    return $candidate;
+                }
+            }
+
+            return null;
+        };
+
         foreach ($barcodeLegs as $index => $barcode) {
             $vision = $matchVision($barcode)
                 ?? ((count($visionLegs) === count($barcodeLegs) && isset($visionLegs[$index]) && ! isset($usedVision[$index]))
@@ -419,17 +467,47 @@ class BoardingPassExtractor
                         $usedVision[$index] = true;
                     })
                     : null);
-            $merged[] = $barcodeFirst($barcode, $vision, []);
+            $ocr = $matchOcr($barcode) ?? $matchOcr($vision)
+                ?? ((count($ocrLegs) === count($barcodeLegs) && isset($ocrLegs[$index]) && ! isset($usedOcr[$index]))
+                    ? tap($ocrLegs[$index], function () use (&$usedOcr, $index) {
+                        $usedOcr[$index] = true;
+                    })
+                    : null);
+            $merged[] = $barcodeFirst($barcode, $vision, [], $ocr);
         }
 
         foreach ($visionLegs as $i => $vision) {
             if (isset($usedVision[$i])) {
                 continue;
             }
-            $merged[] = $barcodeFirst([], $vision, []);
+            $ocr = $matchOcr($vision)
+                ?? ((count($ocrLegs) === count($visionLegs) && isset($ocrLegs[$i]) && ! isset($usedOcr[$i]))
+                    ? tap($ocrLegs[$i], function () use (&$usedOcr, $i) {
+                        $usedOcr[$i] = true;
+                    })
+                    : null);
+            $merged[] = $barcodeFirst([], $vision, [], $ocr);
+        }
+
+        foreach ($ocrLegs as $i => $ocr) {
+            if (isset($usedOcr[$i])) {
+                continue;
+            }
+            $merged[] = $barcodeFirst([], null, [], $ocr);
         }
 
         return $merged;
+    }
+
+    private function legHasFields(array $leg): bool
+    {
+        foreach (['passenger_name', 'booking_ref', 'e_ticket_number', 'flight_number', 'dep_airport', 'arr_airport', 'dep_date', 'dep_date_text', 'dep_time', 'seat'] as $field) {
+            if (! empty($leg[$field])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function contextDate(ClaimAttachment $attachment): Carbon

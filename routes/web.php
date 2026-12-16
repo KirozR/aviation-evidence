@@ -106,6 +106,7 @@ Route::middleware('auth')->group(function () {
 
     // Claim evidence attachments (PDFs and screenshots)
     Route::post('claims/{claim}/attachments', [ClaimAttachmentController::class, 'store'])->name('claims.attachments.store');
+    Route::post('claims/{claim}/attachments/{attachment}/process-ocr', [ClaimAttachmentController::class, 'processOcr'])->name('claims.attachments.process-ocr');
     Route::post('claims/{claim}/attachments/{attachment}/extract-boarding-pass', [ClaimAttachmentController::class, 'extractBoardingPass'])->name('claims.attachments.extract-boarding-pass');
     Route::post('claims/{claim}/attachments/{attachment}/apply-boarding-pass', [ClaimAttachmentController::class, 'applyBoardingPass'])->name('claims.attachments.apply-boarding-pass');
     Route::get('claims/{claim}/attachments/{attachment}/download', [ClaimAttachmentController::class, 'download'])->name('claims.attachments.download');

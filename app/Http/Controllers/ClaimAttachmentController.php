@@ -2,9 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\Claim;
 use App\Models\ClaimAttachment;
+use App\Models\ClaimLeg;
+use App\Services\Attachments\AttachmentProcessingService;
 use App\Services\Attachments\BoardingPassExtractor;
+use Carbon\Carbon;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -43,7 +47,7 @@ class ClaimAttachmentController extends Controller
             $count++;
         }
 
-        \App\Models\AuditLog::record('upload_attachment', 'Claim', $claim->id, ['count' => $count]);
+        AuditLog::record('upload_attachment', 'Claim', $claim->id, ['count' => $count]);
 
         return redirect()->route('claims.show', $claim)->with('success', "{$count} attachment(s) uploaded.");
     }
@@ -79,7 +83,7 @@ class ClaimAttachmentController extends Controller
         set_time_limit(600);
         $result = $extractor->processAttachment($attachment);
 
-        \App\Models\AuditLog::record('extract_boarding_pass', 'Claim', $claim->id, [
+        AuditLog::record('extract_boarding_pass', 'Claim', $claim->id, [
             'attachment_id' => $attachment->id,
             'status' => $result['status'],
             'legs' => count($result['legs']),
@@ -92,6 +96,36 @@ class ClaimAttachmentController extends Controller
 
         return redirect()->route('claims.show', $claim)
             ->with('error', 'No boarding-pass fields could be extracted: '.($result['error'] ?? 'unknown error'));
+    }
+
+    /**
+     * Run the local-first OCR + PII pipeline on this attachment. Bounded
+     * and synchronous for now (queued jobs are a later step); external OCR
+     * runs only when OCR_PROVIDER=nvidia is explicitly configured.
+     */
+    public function processOcr(Request $request, Claim $claim, ClaimAttachment $attachment, AttachmentProcessingService $processing)
+    {
+        $this->authorize('update', $claim);
+        abort_unless($attachment->claim_id === $claim->id, 404);
+
+        set_time_limit(300);
+        $result = $processing->processAttachment($attachment);
+
+        AuditLog::record('process_attachment_ocr', 'Claim', $claim->id, [
+            'attachment_id' => $attachment->id,
+            'status' => $result['status'],
+        ]);
+
+        if ($result['status'] === 'completed' || $result['status'] === 'partial') {
+            $message = $result['status'] === 'completed'
+                ? 'OCR completed locally; redacted text is stored separately from the original attachment.'
+                : 'OCR completed partially: '.($result['error'] ?? 'see attachment status below.');
+
+            return redirect()->route('claims.show', $claim)->with('success', $message);
+        }
+
+        return redirect()->route('claims.show', $claim)
+            ->with('error', 'OCR '.$result['status'].': '.($result['error'] ?? 'processing unavailable.'));
     }
 
     /**
@@ -148,7 +182,7 @@ class ClaimAttachmentController extends Controller
                         $data[$codeField] = strtoupper((string) $extracted[$codeField]);
                     }
                 }
-                if (! empty($extracted['dep_date']) && \Carbon\Carbon::createFromFormat('Y-m-d', (string) $extracted['dep_date']) !== false) {
+                if (! empty($extracted['dep_date']) && Carbon::createFromFormat('Y-m-d', (string) $extracted['dep_date']) !== false) {
                     $data['dep_date'] = $extracted['dep_date'];
                 }
                 if (! empty($extracted['dep_time']) && preg_match('/^\d{1,2}:\d{2}/', (string) $extracted['dep_time'])) {
@@ -170,7 +204,7 @@ class ClaimAttachmentController extends Controller
                     $leg->update($data);
                 } elseif (isset($data['flight_number'], $data['dep_airport'], $data['arr_airport'], $data['dep_date'])) {
                     $data['airline_name'] = $extracted['airline_name'] ?? null;
-                    \App\Models\ClaimLeg::create(['claim_id' => $claim->id, 'leg_order' => $i + 1] + $data);
+                    ClaimLeg::create(['claim_id' => $claim->id, 'leg_order' => $i + 1] + $data);
                     $legsChanged = true;
                 }
             }
@@ -197,7 +231,7 @@ class ClaimAttachmentController extends Controller
             ]);
         }
 
-        \App\Models\AuditLog::record('apply_boarding_pass', 'Claim', $claim->id, [
+        AuditLog::record('apply_boarding_pass', 'Claim', $claim->id, [
             'attachment_id' => $attachment->id,
             'apply_booking_details' => $applyBooking,
             'apply_legs' => $applyLegs,
