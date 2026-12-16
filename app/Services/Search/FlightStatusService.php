@@ -2,8 +2,8 @@
 
 namespace App\Services\Search;
 
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 
 /**
  * Flight Disruption Verification Service.
@@ -12,12 +12,16 @@ use Illuminate\Support\Facades\Cache;
  * disrupted (delayed, cancelled, diverted) on a given date.
  *
  * Uses AviationStack as the primary source (free tier available).
- * Can be configured to use alternative APIs like OpenFlights for testing.
+ * Zero-key honesty rule: with no API key, or when the API fails, the
+ * result is explicitly "unavailable" / "not_verified". This service never
+ * fabricates flight times, delays, or disruption evidence.
  */
 class FlightStatusService
 {
     protected ?string $apiKey;
+
     protected string $baseUrl;
+
     protected int $cacheMinutes = 60;
 
     public function __construct()
@@ -29,23 +33,28 @@ class FlightStatusService
     /**
      * Check flight status for a specific flight.
      *
-     * @param string $flightNumber Flight number (e.g., "VY123", "BA456")
-     * @param string $departureDate Date in Y-m-d format
-     * @param string|null $departureAirport Optional airport code to narrow search
-     * @param string|null $arrivalAirport Optional destination code
-     * @return array|null Flight data or null if not found
+     * @param  string  $flightNumber  Flight number (e.g., "VY123", "BA456")
+     * @param  string  $departureDate  Date in Y-m-d format
+     * @param  string|null  $departureAirport  Optional airport code to narrow search
+     * @param  string|null  $arrivalAirport  Optional destination code
+     * @return array Flight data, or an explicit unavailable/not_verified
+     *               result when no key is configured or the API fails
      */
     public function checkFlight(
         string $flightNumber,
         string $departureDate,
         ?string $departureAirport = null,
         ?string $arrivalAirport = null
-    ): ?array {
+    ): array {
         $depAirport = $departureAirport ?? 'all';
         $arrAirport = $arrivalAirport ?? 'all';
         $cacheKey = "flight_{$flightNumber}_{$departureDate}_{$depAirport}_{$arrAirport}";
 
         return Cache::remember($cacheKey, now()->addMinutes($this->cacheMinutes), function () use ($flightNumber, $departureDate, $departureAirport, $arrivalAirport) {
+            if (empty($this->apiKey)) {
+                return $this->unavailableResult($flightNumber, $departureDate, $departureAirport, $arrivalAirport, 'Flight status API key not configured (AVIATIONSTACK_API_KEY).');
+            }
+
             $params = [
                 'flight_number' => $flightNumber,
                 'flight_date' => $departureDate,
@@ -62,10 +71,11 @@ class FlightStatusService
             $response = $this->queryApi($params);
 
             if ($response === null || ! isset($response['data'][0])) {
-                return null;
+                return $this->unavailableResult($flightNumber, $departureDate, $departureAirport, $arrivalAirport, 'Flight status could not be verified from the flight data API.');
             }
 
             $flight = $response['data'][0];
+
             return $this->formatFlightResult($flight);
         });
     }
@@ -75,9 +85,8 @@ class FlightStatusService
      */
     protected function queryApi(array $params): ?array
     {
-        // If no API key configured, use fallback simulation for testing
         if (empty($this->apiKey)) {
-            return $this->simulateResponse($params);
+            return null;
         }
 
         try {
@@ -98,32 +107,33 @@ class FlightStatusService
     }
 
     /**
-     * Simulate a flight status response for testing/demo purposes.
-     * This allows the feature to work without an API key.
+     * Explicit unavailable result: no flight fact is asserted. Delay and
+     * times stay null so the UI cannot present them as "on time" or
+     * "delayed".
      */
-    protected function simulateResponse(array $params): ?array
-    {
-        // For testing, we simulate a delayed/cancelled flight
-        // In production, this would query a real API
+    protected function unavailableResult(
+        string $flightNumber,
+        string $departureDate,
+        ?string $departureAirport,
+        ?string $arrivalAirport,
+        string $reason
+    ): array {
         return [
-            'data' => [[
-                'flight_date' => $params['flight_date'],
-                'flight_number' => $params['flight_number'],
-                'departure' => [
-                    'airport' => $params['departure_airport'] ?? 'Unknown',
-                    'iata_code' => $params['departure_airport'] ?? 'UNK',
-                    'scheduled' => $params['flight_date'] . 'T10:00:00+00:00',
-                    'actual' => $params['flight_date'] . 'T12:30:00+00:00', // 150 min delay
-                ],
-                'arrival' => [
-                    'airport' => $params['arrival_airport'] ?? 'Unknown',
-                    'iata_code' => $params['arrival_airport'] ?? 'UNK',
-                    'scheduled' => $params['flight_date'] . 'T13:00:00+00:00',
-                    'actual' => $params['flight_date'] . 'T15:30:00+00:00', // 150 min delay
-                ],
-                'flight_status' => 'delayed',
-                'delay' => 150,
-            ]]
+            'status' => 'unavailable',
+            'verification' => 'not_verified',
+            'is_disrupted' => false,
+            'delay_minutes' => null,
+            'scheduled_departure' => null,
+            'actual_departure' => null,
+            'scheduled_arrival' => null,
+            'actual_arrival' => null,
+            'departure_airport' => $departureAirport ?? '',
+            'arrival_airport' => $arrivalAirport ?? '',
+            'airline' => 'Unknown',
+            'flight_number' => $flightNumber,
+            'flight_date' => $departureDate,
+            'source' => 'unavailable',
+            'reason' => $reason,
         ];
     }
 
@@ -137,6 +147,7 @@ class FlightStatusService
 
         return [
             'status' => $status,
+            'verification' => 'verified',
             'is_disrupted' => in_array($status, ['delayed', 'cancelled', 'diverted']),
             'delay_minutes' => $status === 'delayed' ? (int) $delay : 0,
             'scheduled_departure' => $flight['departure']['scheduled'] ?? null,
@@ -154,7 +165,7 @@ class FlightStatusService
     /**
      * Check multiple flight legs and return disruption summary.
      *
-     * @param array $legs Array of legs with flight_number, dep_date, dep_airport, arr_airport
+     * @param  array  $legs  Array of legs with flight_number, dep_date, dep_airport, arr_airport
      * @return array Summary of any disruptions found
      */
     public function checkClaimLegs(array $legs): array
@@ -173,8 +184,8 @@ class FlightStatusService
                 'leg_order' => $leg['leg_order'] ?? $index + 1,
                 'flight_number' => $leg['flight_number'] ?? '',
                 'disruption' => $flightData['is_disrupted'] ?? false,
-                'delay_minutes' => $flightData['delay_minutes'] ?? 0,
-                'status' => $flightData['status'] ?? 'not_found',
+                'delay_minutes' => $flightData['delay_minutes'] ?? null,
+                'status' => $flightData['status'] ?? 'unavailable',
                 'flight_data' => $flightData,
             ];
         }
@@ -188,16 +199,16 @@ class FlightStatusService
     public function formatDelay(int $minutes): string
     {
         if ($minutes < 60) {
-            return $minutes . ' min';
+            return $minutes.' min';
         }
 
         $hours = floor($minutes / 60);
         $mins = $minutes % 60;
 
         if ($mins === 0) {
-            return $hours . 'h';
+            return $hours.'h';
         }
 
-        return $hours . 'h ' . $mins . 'm';
+        return $hours.'h '.$mins.'m';
     }
 }

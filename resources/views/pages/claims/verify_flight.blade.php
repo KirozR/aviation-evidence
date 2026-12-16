@@ -18,7 +18,18 @@
         <div class="bg-white rounded-lg shadow p-6 mb-6">
             <h3 class="font-semibold text-lg mb-4">Flight Status: {{ ucfirst($flightVerification['status']) }}</h3>
 
-            @if($flightVerification['is_disrupted'])
+            @if(($flightVerification['status'] ?? null) === 'unavailable')
+                <div class="border-l-4 border-yellow-500 bg-yellow-50 p-4 mb-4 rounded-lg">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">❓</span>
+                        <div>
+                            <p class="font-medium text-yellow-800">Flight Status Unavailable — Not Verified</p>
+                            <p class="text-sm text-yellow-700">{{ $flightVerification['reason'] ?? 'Flight status could not be verified.' }}</p>
+                            <p class="text-sm text-yellow-700">No delay, cancellation, or on-time status has been established. Use Live Search or the EoC database for evidence instead.</p>
+                        </div>
+                    </div>
+                </div>
+            @elseif($flightVerification['is_disrupted'])
                 <div class="border-l-4 border-red-500 bg-red-50 p-4 mb-4 rounded-lg">
                     <div class="flex items-center gap-3">
                         <span class="text-2xl">⚠️</span>
@@ -52,23 +63,23 @@
                 </div>
                 <div>
                     <span class="text-gray-500">Delay</span>
-                    <p class="font-medium">{{ $flightVerification['delay_minutes'] > 0 ? $flightVerification['delay_minutes'] . ' minutes' : 'None' }}</p>
+                    <p class="font-medium">{{ is_null($flightVerification['delay_minutes'] ?? null) ? 'Not verified' : (($flightVerification['delay_minutes'] > 0) ? $flightVerification['delay_minutes'] . ' minutes' : 'None') }}</p>
                 </div>
                 <div>
                     <span class="text-gray-500">Scheduled Departure</span>
-                    <p class="font-medium">{{ \Carbon\Carbon::parse($flightVerification['scheduled_departure'])->format('H:i') ?? '—' }}</p>
+                    <p class="font-medium">{{ !empty($flightVerification['scheduled_departure']) ? \Carbon\Carbon::parse($flightVerification['scheduled_departure'])->format('H:i') : '—' }}</p>
                 </div>
                 <div>
                     <span class="text-gray-500">Actual Departure</span>
-                    <p class="font-medium">{{ \Carbon\Carbon::parse($flightVerification['actual_departure'])->format('H:i') ?? '—' }}</p>
+                    <p class="font-medium">{{ !empty($flightVerification['actual_departure']) ? \Carbon\Carbon::parse($flightVerification['actual_departure'])->format('H:i') : '—' }}</p>
                 </div>
                 <div>
                     <span class="text-gray-500">Scheduled Arrival</span>
-                    <p class="font-medium">{{ \Carbon\Carbon::parse($flightVerification['scheduled_arrival'])->format('H:i') ?? '—' }}</p>
+                    <p class="font-medium">{{ !empty($flightVerification['scheduled_arrival']) ? \Carbon\Carbon::parse($flightVerification['scheduled_arrival'])->format('H:i') : '—' }}</p>
                 </div>
                 <div>
                     <span class="text-gray-500">Actual Arrival</span>
-                    <p class="font-medium">{{ \Carbon\Carbon::parse($flightVerification['actual_arrival'])->format('H:i') ?? '—' }}</p>
+                    <p class="font-medium">{{ !empty($flightVerification['actual_arrival']) ? \Carbon\Carbon::parse($flightVerification['actual_arrival'])->format('H:i') : '—' }}</p>
                 </div>
             </div>
 
