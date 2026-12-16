@@ -221,6 +221,20 @@ class BoardingPassExtractor
      */
     private function visionLegs(string $imagePath): array
     {
+        // Privacy default: boarding-pass images stay local (barcode/BCBP
+        // first). External vision runs only on explicit opt-in via
+        // BOARDING_PASS_EXTERNAL_VISION_ENABLED=true plus a cloud provider.
+        $provider = strtolower(trim((string) config('services.boarding_pass.provider', 'local')));
+        $externalEnabled = (bool) config('services.boarding_pass.external_vision_enabled', false);
+
+        if ($provider === 'disabled') {
+            return [[], 'External vision disabled (BOARDING_PASS_PROVIDER=disabled); local barcode results only.', null];
+        }
+
+        if (! in_array($provider, ['freellmapi', 'nvidia'], true) || ! $externalEnabled) {
+            return [[], 'External vision disabled by default (local-only boarding-pass processing); set BOARDING_PASS_EXTERNAL_VISION_ENABLED=true and BOARDING_PASS_PROVIDER=freellmapi|nvidia to enable.', null];
+        }
+
         $resolved = app(ChatProviderResolver::class)->resolve(
             feature: 'boarding_pass',
             defaultModel: 'nvidia/nemotron-3.5-super-vl-120b-a12b',
@@ -401,7 +415,9 @@ class BoardingPassExtractor
         foreach ($barcodeLegs as $index => $barcode) {
             $vision = $matchVision($barcode)
                 ?? ((count($visionLegs) === count($barcodeLegs) && isset($visionLegs[$index]) && ! isset($usedVision[$index]))
-                    ? tap($visionLegs[$index], function () use (&$usedVision, $index) { $usedVision[$index] = true; })
+                    ? tap($visionLegs[$index], function () use (&$usedVision, $index) {
+                        $usedVision[$index] = true;
+                    })
                     : null);
             $merged[] = $barcodeFirst($barcode, $vision, []);
         }

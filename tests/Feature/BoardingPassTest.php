@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Claim;
-use App\Models\ClaimAttachment;
 use App\Models\ClaimLeg;
 use App\Models\User;
 use App\Services\Attachments\BcbpParser;
@@ -50,7 +49,7 @@ class BoardingPassTest extends TestCase
 
     public function test_bcbp_parser_reads_mandatory_fields(): void
     {
-        $parser = new BcbpParser();
+        $parser = new BcbpParser;
 
         $parsed = $parser->parse('M1PADRONGOMEZ/CARLO   EK51KC  MADSPCIB 3842 117N016B0109 14B>5181WM8117BIB              2A0752376813598 2   IB IB00000000           8  ');
         $this->assertSame('PADRONGOMEZ/CARLO', $parsed['passenger_name']);
@@ -76,6 +75,8 @@ class BoardingPassTest extends TestCase
     {
         Storage::fake('local');
         config([
+            'services.boarding_pass.provider' => 'nvidia',
+            'services.boarding_pass.external_vision_enabled' => true,
             'services.boarding_pass.key' => 'test-key',
             'services.boarding_pass.base_url' => 'https://integrate.api.nvidia.com/v1',
             'services.boarding_pass.vision_model' => 'test-vision-model',
@@ -145,6 +146,42 @@ class BoardingPassTest extends TestCase
         $attachment->refresh();
         $this->assertNotNull($attachment->boarding_processed_at);
         $this->assertCount(2, $attachment->boarding_extracted_data['legs']);
+    }
+
+    public function test_external_vision_is_off_by_default_and_sends_nothing(): void
+    {
+        Storage::fake('local');
+        config([
+            'services.boarding_pass.provider' => 'local',
+            'services.boarding_pass.external_vision_enabled' => false,
+            'services.boarding_pass.key' => 'test-key',
+            'services.boarding_pass.base_url' => 'https://integrate.api.nvidia.com/v1',
+        ]);
+
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=');
+        Storage::disk('local')->put('claims/1/pass-local.png', $png);
+
+        $claim = $this->makeClaim();
+        $attachment = $claim->attachments()->create([
+            'user_id' => $this->makeAdmin()->id,
+            'file_name' => 'pass-local.png',
+            'file_path' => 'claims/1/pass-local.png',
+            'mime_type' => 'image/png',
+            'file_size' => strlen($png),
+            'category' => 'evidence',
+        ]);
+
+        Http::fake();
+
+        $result = app(BoardingPassExtractor::class)->processAttachment($attachment);
+
+        $this->assertCount(0, $result['legs']);
+        $this->assertStringContainsString('External vision disabled', (string) $result['error']);
+
+        $attachment->refresh();
+        $this->assertStringContainsString('External vision disabled', (string) $attachment->boarding_error);
+
+        Http::assertNothingSent();
     }
 
     public function test_apply_boarding_pass_updates_claim_and_clears_stale_assessment(): void
