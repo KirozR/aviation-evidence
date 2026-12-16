@@ -197,6 +197,20 @@ return [
         'timeout' => env('BOARDING_PASS_TIMEOUT', 240),
     ],
 
+    // Attachment OCR pipeline: local Tesseract by default (no API key, no
+    // document leaves the machine). OCR_PROVIDER=nvidia delegates to the
+    // Nemotron OCR service below; OCR_PROVIDER=disabled turns it off.
+    'ocr' => [
+        'provider' => env('OCR_PROVIDER', 'local'),
+        'tesseract_binary' => env('OCR_TESSERACT_BINARY', 'tesseract'),
+        'tesseract_lang' => env('OCR_TESSERACT_LANG', 'eng'),
+        'timeout' => env('OCR_TIMEOUT_SECONDS', 60),
+        'max_file_mb' => env('OCR_MAX_FILE_MB', 10),
+        'pdf_max_pages' => env('OCR_PDF_MAX_PAGES', 20),
+        'pdf_python' => env('OCR_PDF_PYTHON', env('NEMOTRON_OCR_V2_PYTHON', 'python')),
+        'pdf_script' => env('OCR_PDF_SCRIPT', base_path('scripts/pdf_to_images.py')),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Specialized NVIDIA-only features (non-chat endpoints)

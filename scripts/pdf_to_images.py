@@ -9,6 +9,11 @@ Output: single JSON object on stdout:
      "page_count": N, "error": null|string}
 
 Requires: pip install PyMuPDF
+
+Licence note (Step 2): PyMuPDF is dual-licensed (AGPL / commercial).
+Its use stays isolated behind this script boundary; a licence review
+and possible replacement (e.g. pypdfium2, licence to verify) are
+deferred — see docs/local-ocr.md.
 """
 
 import argparse
