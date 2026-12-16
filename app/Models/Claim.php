@@ -11,6 +11,8 @@ class Claim extends Model
     protected $fillable = [
         'internal_id',
         'booking_ref',
+        'passenger_name',
+        'e_ticket_number',
         'assigned_to',
         'status',
         'refusal_reason',
