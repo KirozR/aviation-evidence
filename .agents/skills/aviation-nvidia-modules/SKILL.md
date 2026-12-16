@@ -20,11 +20,11 @@ Master switch: `NVIDIA_AI_ENABLED=true` in `.env` / `config/services.php` (`nvid
 | PII redaction | `fastino/gliner2-pii` (`GLINER_PII_*`, chat-completions with `labels` + `threshold`) | `GlinerPiiService` redacts OCR text and transcripts on upload; redacted copies + entity list stored per attachment | Active. Original text preserved for authorized users; redacted copy is the share-safe version |
 | Safety Guard | `nvidia/llama-3.1-nemotron-safety-guard-8b-v3` (`NEMOTRON_SAFETY_GUARD_*`) | `SafetyGuardService` screens Claim AI prompts/responses (blocks unsafe, fail-open on guard errors) and attachment OCR/transcript text with stored verdict + categories | Active. `nemotron-3.5-content-safety` (multimodal/image moderation) is a possible later add-on |
 | Translation | `nvidia/riva-translate-4b-instruct-v2` (`RIVA_TRANSLATE_*`, system message = language pair e.g. `de-en`) | `RivaTranslateService` translates non-English OCR/transcript text on upload (English skipped by stopword detection); stored per attachment, then PII-redacted | Active. The downloadable `riva-translate-1.6b` NIM is not used |
-| Structured decisions | Perplexity Decider v1.3 (`NVIDIA_DECISION_MODEL`) | Live Search structured review + affected-airport list; Claim AI triage/research | Active |
+| Structured decisions | Perplexity Decider v1.3 (`NVIDIA_DECISION_MODEL`) | Live Search structured review + affected-airport list via `AnalysisGenerator` (wraps `PerplexityDecider`); Claim AI triage/research | Active |
 | Chat research | `services.nvidia.model` (`NVIDIA_MODEL`) | `NvidiaResearcher` service | Active |
 | Route optimization | NVIDIA cuOpt (`CUOPT_*`) | `CuOptRouting` service + `php artisan cuopt:test` | Active, live test passed |
 | Protein MSA | ColabFold MSA Search (`COLABFOLD_MSA_SEARCH_*`) | `ColabFoldMsaSearch` + `php artisan colabfold:test` | Active (non-aviation utility) |
-| Web search engines | Google News RSS (default); SearXNG, Google Programmable Search, Brave Search (env-gated) | `LiveSearchService` retrieval, then tier/English/relevance verification. Self-hosted SearXNG instance ships with the repo: `docker-compose.searxng.yml` + `deploy/searxng/settings.yml` (JSON API enabled), docs in `docs/searxng.md` | Active |
+| Web search engines | Google News RSS (default); SearXNG, Google Programmable Search, Brave Search (env-gated) | `App\Services\Search\Engines\*` adapters behind `SearchEngineInterface`, orchestrated by `LiveSearchService`, then `SourceTierEvaluator`/`ResultFilterer` verification (incl. metro-cluster + Turkish-name normalization). Self-hosted SearXNG instance ships with the repo: `docker-compose.searxng.yml` + `deploy/searxng/settings.yml` (JSON API enabled), docs in `docs/searxng.md` | Active |
 
 ## Next module to add
 
