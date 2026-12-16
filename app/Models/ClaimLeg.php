@@ -22,6 +22,7 @@ class ClaimLeg extends Model
         'eoc_status',
         'eoc_message',
         'eoc_event_id',
+        'arr_eoc_event_id',
     ];
 
     protected $casts = [
@@ -36,5 +37,10 @@ class ClaimLeg extends Model
     public function eocEvent(): BelongsTo
     {
         return $this->belongsTo(EocEvent::class);
+    }
+
+    public function arrEocEvent(): BelongsTo
+    {
+        return $this->belongsTo(EocEvent::class, 'arr_eoc_event_id');
     }
 }
