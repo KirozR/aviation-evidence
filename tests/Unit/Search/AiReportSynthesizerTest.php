@@ -204,12 +204,15 @@ class AiReportSynthesizerTest extends TestCase
             $this->assertSame('user', $body['messages'][1]['role']);
 
             $payload = json_decode($body['messages'][1]['content'], true, 512, JSON_THROW_ON_ERROR);
-            $this->assertSame(['intent', 'sources'], array_keys($payload));
-            $this->assertCount(1, $payload['sources']);
-            $this->assertSame(['id', 'publisher', 'date', 'snippet'], array_keys($payload['sources'][0]));
-            $this->assertSame('S1', $payload['sources'][0]['id']);
-            $this->assertSame('Reuters', $payload['sources'][0]['publisher']);
-            $this->assertSame('2026-06-05', $payload['sources'][0]['date']);
+            $this->assertSame(['intent', 'source_groups'], array_keys($payload));
+            $this->assertCount(1, $payload['source_groups']);
+            $this->assertSame(['group_id', 'primary', 'alternates'], array_keys($payload['source_groups'][0]));
+            $this->assertSame([], $payload['source_groups'][0]['alternates']);
+            $primary = $payload['source_groups'][0]['primary'];
+            $this->assertSame(['id', 'publisher', 'date', 'snippet'], array_keys($primary));
+            $this->assertSame('S1', $primary['id']);
+            $this->assertSame('Reuters', $primary['publisher']);
+            $this->assertSame('2026-06-05', $primary['date']);
 
             $encoded = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
             $this->assertStringNotContainsString('https://news.google.com/rss/articles/unit-secret-url', $encoded);

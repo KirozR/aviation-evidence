@@ -76,7 +76,7 @@ class ResultFilterer
                 $text = trim(($result['title'] ?? '').' '.($result['snippet'] ?? ''));
                 $hasLocation = $this->hasLocation($text, $criteria);
                 $hasDate = $this->withinPublicationWindow($result['date'] ?? null, $bounds);
-                $hasCircumstances = $this->eventCategories($text) !== [];
+                $hasCircumstances = self::eventCategories($text) !== [];
                 if (! ($hasLocation && $hasDate && $hasCircumstances)) {
                     continue;
                 }
@@ -88,7 +88,7 @@ class ResultFilterer
                 continue;
             }
 
-            $categories = $this->eventCategories($text);
+            $categories = self::eventCategories($text);
             if ($categories === []) {
                 continue;
             }
@@ -381,9 +381,12 @@ class ResultFilterer
     }
 
     /**
+     * Event categories shared with StoryGrouper so grouping uses the same
+     * event vocabulary as filtering.
+     *
      * @return list<string>
      */
-    private function eventCategories(string $text): array
+    public static function eventCategories(string $text): array
     {
         $patterns = [
             'strike' => '/\b(strike\w*|walkout\w*|industrial action)\b/i',

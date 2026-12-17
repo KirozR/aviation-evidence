@@ -15,6 +15,12 @@ use Carbon\Carbon;
  */
 class ResearchReportBuilder
 {
+    public function __construct(
+        private ?StoryGrouper $grouper = null,
+    ) {
+        $this->grouper ??= new StoryGrouper;
+    }
+
     /**
      * Uppercase acronyms that exist as IATA codes somewhere but are ordinary
      * words/abbreviations in news text.
@@ -53,17 +59,40 @@ class ResearchReportBuilder
         $targetLabel = $this->targetLabel($intent);
         $dateLabel = $this->dateLabel($intent);
 
+        // Group syndicated/duplicate copies into story groups. Every source
+        // row stays in the flat list; grouping only adds ids/roles and drives
+        // trust counts. Probe results are grouped separately and never mixed
+        // into the primary story groups.
+        $grouped = $this->grouper->group($results);
+        $results = $grouped['sources'];
+        $groups = $grouped['groups'];
+
+        $probeGrouped = $this->grouper->group($probeResults);
+        $probeResults = $probeGrouped['sources'];
+        $probeGroups = $probeGrouped['groups'];
+
         $byTier = ['Official' => 0, 'Reputable' => 0, 'Local news' => 0, 'Unverified' => 0];
         foreach ($results as $result) {
             $label = (string) ($result['tierLabel'] ?? 'Unverified');
             $byTier[$label] = ($byTier[$label] ?? 0) + 1;
         }
 
+        $byTierGroups = ['Official' => 0, 'Reputable' => 0, 'Local news' => 0, 'Unverified' => 0];
+        foreach ($groups as $group) {
+            $label = (string) ($group['primary']['tierLabel'] ?? 'Unverified');
+            $byTierGroups[$label] = ($byTierGroups[$label] ?? 0) + 1;
+        }
+
+        $sourceCount = count($results);
+        $groupCount = count($groups);
+
         $sources = array_map(fn ($r) => $this->mapSource($r, true), $results);
+        $sourceGroups = array_map(fn ($g) => $this->mapGroup($g, true), $groups);
         $probeSources = array_map(fn ($r) => $this->mapSource($r, false), $probeResults);
+        $probeSourceGroups = array_map(fn ($g) => $this->mapGroup($g, false), $probeGroups);
 
         $airports = $this->airportCatalogue();
-        $support = $this->airportSupport($primary, $results, $probeResults, $airports);
+        $support = $this->airportSupport($primary, $groups, $probeGroups, $airports);
         $affectedAirports = $this->formatAffectedAirports($support, $targetCountryCode, $airports);
 
         $scopeSignals = $this->scopeSignals($results, $probeResults, $targetCountryName);
@@ -75,7 +104,7 @@ class ResearchReportBuilder
         ));
         $sameCountryCodes = array_map(fn ($a) => $a['iata'], $sameCountrySupported);
 
-        $sourceDates = array_values(array_filter(array_map(fn ($r) => $r['date'] ?? null, $results)));
+        $sourceDates = array_values(array_filter(array_map(fn ($g) => $g['primary']['date'] ?? null, $groups)));
         sort($sourceDates);
         $primarySourceDates = [
             'earliest' => $sourceDates[0] ?? null,
@@ -105,12 +134,12 @@ class ResearchReportBuilder
             $primarySourceDates,
         );
 
-        $confidence = $this->confidence($byTier, count($results));
-        $gaps = $this->gaps($intent, $results, $byTier, $localEvents, $probeSearched, $probeResults, $engineErrors, $sourceDates);
+        $confidence = $this->confidence($byTierGroups, $groupCount);
+        $gaps = $this->gaps($intent, $results, $byTierGroups, $localEvents, $probeSearched, $probeResults, $engineErrors, $sourceDates, $groupCount);
 
         $summary = $results === []
             ? "No source-backed matches were found for {$targetLabel}{$dateLabel} in the live sources searched.".$this->askedAboutSuffix($intent)
-            : count($results)." source(s) matched {$targetLabel}{$dateLabel}: ".$this->tierBreakdown($byTier).'. The sources are listed below with their publisher and tier; the report describes what the sources say and leaves the event decision to a human assessor.'.$this->askedAboutSuffix($intent);
+            : "{$groupCount} story group(s) ({$sourceCount} source row(s)) matched {$targetLabel}{$dateLabel}: ".$this->tierBreakdown($byTierGroups).'. Each group counts once for trust; duplicate or syndicated copies in a group are not independent confirmation. The sources are listed below with their publisher and tier; the report describes what the sources say and leaves the event decision to a human assessor.'.$this->askedAboutSuffix($intent);
 
         return [
             'status' => $results !== [] ? 'ok' : 'no_sources',
@@ -120,12 +149,17 @@ class ResearchReportBuilder
             'scope_question' => $intent->scopeQuestion,
             'summary' => $summary,
             'counts' => [
-                'total' => count($results),
+                'total' => $sourceCount,
+                'total_sources' => $sourceCount,
+                'total_groups' => $groupCount,
                 'by_tier' => $byTier,
+                'by_tier_groups' => $byTierGroups,
                 'probe_total' => count($probeResults),
+                'probe_groups' => count($probeGroups),
                 'filtered_out' => $filteredOut,
             ],
             'by_tier' => $byTier,
+            'by_tier_groups' => $byTierGroups,
             'source_dates' => $primarySourceDates,
             'date_range' => [
                 'asked_from' => $intent->dateFrom,
@@ -140,6 +174,7 @@ class ResearchReportBuilder
             'gaps' => $gaps,
             'suggested_scope' => $suggestion,
             'sources' => $sources,
+            'source_groups' => $sourceGroups,
             'probe' => [
                 'searched' => $probeSearched,
                 'country' => $probeSearched ? $targetCountryName : null,
@@ -147,6 +182,7 @@ class ResearchReportBuilder
                     ? 'The question asked whether other airports were affected; a country-scope probe was run.'
                     : null,
                 'results' => $probeSources,
+                'source_groups' => $probeSourceGroups,
                 'note' => 'Scope-probe results are context only and are not primary evidence.',
             ],
             'ai' => $this->aiStatus(),
@@ -263,6 +299,9 @@ class ResearchReportBuilder
     private function mapSource(array $result, bool $primaryEvidence): array
     {
         return [
+            'source_id' => (string) ($result['source_id'] ?? ''),
+            'group_id' => (string) ($result['group_id'] ?? ''),
+            'is_group_primary' => (bool) ($result['is_group_primary'] ?? true),
             'title' => (string) ($result['title'] ?? ''),
             'url' => (string) ($result['url'] ?? ''),
             'linkUrl' => (string) ($result['linkUrl'] ?? $result['url'] ?? ''),
@@ -278,6 +317,24 @@ class ResearchReportBuilder
             'engine' => (string) ($result['engine'] ?? ''),
             'isPrimaryEvidence' => $primaryEvidence,
             'scopeProbe' => ! $primaryEvidence,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $group
+     * @return array<string, mixed>
+     */
+    private function mapGroup(array $group, bool $primaryEvidence): array
+    {
+        $alternates = array_values(array_filter((array) ($group['alternates'] ?? []), 'is_array'));
+
+        return [
+            'group_id' => (string) ($group['group_id'] ?? ''),
+            'primary_source_id' => (string) ($group['primary_source_id'] ?? ''),
+            'source_ids' => array_values(array_map('strval', (array) ($group['source_ids'] ?? []))),
+            'source_count' => (int) ($group['source_count'] ?? 0),
+            'primary' => is_array($group['primary'] ?? null) ? $this->mapSource($group['primary'], $primaryEvidence) : null,
+            'alternates' => array_map(fn ($row) => $this->mapSource($row, $primaryEvidence), $alternates),
         ];
     }
 
@@ -304,55 +361,57 @@ class ResearchReportBuilder
     }
 
     /**
-     * @param  list<array<string, mixed>>  $primaryResults
-     * @param  list<array<string, mixed>>  $probeResults
+     * Count airport support by story group (source_count) and by source row
+     * (source_row_count) so syndicated copies never inflate evidence.
+     *
+     * @param  list<array<string, mixed>>  $primaryGroups
+     * @param  list<array<string, mixed>>  $probeGroups
      * @param  array<string, array{name: string, city: ?string, countryCode: ?string}>  $catalogue
-     * @return array<string, array{iata: string, name: string, source_count: int, probe_source_count: int}>
+     * @return array<string, array{iata: string, name: string, source_count: int, source_row_count: int, probe_source_count: int, probe_source_row_count: int}>
      */
-    private function airportSupport(?array $primary, array $primaryResults, array $probeResults, array $catalogue): array
+    private function airportSupport(?array $primary, array $primaryGroups, array $probeGroups, array $catalogue): array
     {
         $stop = array_flip(self::StopWords);
         $support = [];
 
+        $ensure = function (string $code) use (&$support, $catalogue): void {
+            if (! isset($support[$code])) {
+                $support[$code] = [
+                    'iata' => $code,
+                    'name' => $catalogue[$code]['name'] ?? $code,
+                    'source_count' => 0,
+                    'source_row_count' => 0,
+                    'probe_source_count' => 0,
+                    'probe_source_row_count' => 0,
+                ];
+            }
+        };
+
         if ($primary !== null) {
-            $support[$primary['iata']] = [
-                'iata' => $primary['iata'],
-                'name' => $primary['name'],
-                'source_count' => 0,
-                'probe_source_count' => 0,
-            ];
+            $ensure($primary['iata']);
         }
 
-        $collect = function (array $sourceResults, bool $isProbe) use (&$support, $catalogue, $stop, $primary) {
-            foreach ($sourceResults as $result) {
-                $text = trim(($result['title'] ?? '').' '.($result['snippet'] ?? ''));
-                if ($text === '') {
-                    continue;
-                }
+        $collect = function (array $groups, bool $isProbe) use (&$support, $catalogue, $stop, $primary, $ensure) {
+            foreach ($groups as $group) {
+                $members = array_merge(
+                    is_array($group['primary'] ?? null) ? [$group['primary']] : [],
+                    array_values(array_filter((array) ($group['alternates'] ?? []), 'is_array'))
+                );
 
-                $seen = [];
-                if ($primary !== null && $this->mentionsAirport($text, $primary['iata'], $primary['name'], $primary['city'] ?? null)) {
-                    $seen[$primary['iata']] = true;
-                }
-
-                if (preg_match_all('/\b[A-Z]{3}\b/', $text, $matches)) {
-                    foreach (array_unique($matches[0]) as $code) {
-                        if (isset($stop[$code]) || ! isset($catalogue[$code])) {
-                            continue;
+                $groupCodes = [];
+                foreach ($members as $result) {
+                    foreach ($this->mentionedAirportCodes($result, $primary, $catalogue, $stop) as $code) {
+                        $ensure($code);
+                        $groupCodes[$code] = true;
+                        if ($isProbe) {
+                            $support[$code]['probe_source_row_count']++;
+                        } else {
+                            $support[$code]['source_row_count']++;
                         }
-                        $seen[$code] = true;
                     }
                 }
 
-                foreach (array_keys($seen) as $code) {
-                    if (! isset($support[$code])) {
-                        $support[$code] = [
-                            'iata' => $code,
-                            'name' => $catalogue[$code]['name'] ?? $code,
-                            'source_count' => 0,
-                            'probe_source_count' => 0,
-                        ];
-                    }
+                foreach (array_keys($groupCodes) as $code) {
                     if ($isProbe) {
                         $support[$code]['probe_source_count']++;
                     } else {
@@ -362,10 +421,41 @@ class ResearchReportBuilder
             }
         };
 
-        $collect($primaryResults, false);
-        $collect($probeResults, true);
+        $collect($primaryGroups, false);
+        $collect($probeGroups, true);
 
         return $support;
+    }
+
+    /**
+     * @param  array<string, mixed>  $result
+     * @param  array<string, mixed>|null  $primary
+     * @param  array<string, array{name: string, city: ?string, countryCode: ?string}>  $catalogue
+     * @param  array<string, int>  $stop
+     * @return list<string>
+     */
+    private function mentionedAirportCodes(array $result, ?array $primary, array $catalogue, array $stop): array
+    {
+        $text = trim(($result['title'] ?? '').' '.($result['snippet'] ?? ''));
+        if ($text === '') {
+            return [];
+        }
+
+        $seen = [];
+        if ($primary !== null && $this->mentionsAirport($text, $primary['iata'], $primary['name'], $primary['city'] ?? null)) {
+            $seen[$primary['iata']] = true;
+        }
+
+        if (preg_match_all('/\b[A-Z]{3}\b/', $text, $matches)) {
+            foreach (array_unique($matches[0]) as $code) {
+                if (isset($stop[$code]) || ! isset($catalogue[$code])) {
+                    continue;
+                }
+                $seen[$code] = true;
+            }
+        }
+
+        return array_keys($seen);
     }
 
     private function mentionsAirport(string $text, string $iata, string $name, ?string $city): bool
@@ -401,9 +491,9 @@ class ResearchReportBuilder
     }
 
     /**
-     * @param  array<string, array{iata: string, name: string, source_count: int, probe_source_count: int}>  $support
+     * @param  array<string, array{iata: string, name: string, source_count: int, source_row_count: int, probe_source_count: int, probe_source_row_count: int}>  $support
      * @param  array<string, array{name: string, city: ?string, countryCode: ?string}>  $catalogue
-     * @return list<array{iata: string, name: string, source_count: int, probe_source_count: int, same_country: bool}>
+     * @return list<array{iata: string, name: string, source_count: int, source_row_count: int, probe_source_count: int, probe_source_row_count: int, same_country: bool}>
      */
     private function formatAffectedAirports(array $support, ?string $targetCountryCode, array $catalogue): array
     {
@@ -414,7 +504,9 @@ class ResearchReportBuilder
                 'iata' => $item['iata'],
                 'name' => $item['name'],
                 'source_count' => $item['source_count'],
+                'source_row_count' => $item['source_row_count'],
                 'probe_source_count' => $item['probe_source_count'],
+                'probe_source_row_count' => $item['probe_source_row_count'],
                 'same_country' => $targetCountryCode === null ? false : $countryCode === $targetCountryCode,
             ];
         }
@@ -424,6 +516,9 @@ class ResearchReportBuilder
             $bScore = $b['source_count'] * 10 + $b['probe_source_count'];
             if ($aScore !== $bScore) {
                 return $bScore <=> $aScore;
+            }
+            if ($a['source_row_count'] !== $b['source_row_count']) {
+                return $b['source_row_count'] <=> $a['source_row_count'];
             }
 
             return $a['iata'] <=> $b['iata'];
@@ -576,14 +671,17 @@ class ResearchReportBuilder
     }
 
     /**
-     * @param  array<string, int>  $byTier
+     * Confidence is computed from story groups (each group counts once), not
+     * from duplicate/syndicated copies.
+     *
+     * @param  array<string, int>  $byTierGroups
      * @return array{level: string, explanation: string}
      */
-    private function confidence(array $byTier, int $total): array
+    private function confidence(array $byTierGroups, int $total): array
     {
-        $official = $byTier['Official'] ?? 0;
-        $reliable = ($byTier['Reputable'] ?? 0) + ($byTier['Local news'] ?? 0);
-        $unverified = $byTier['Unverified'] ?? 0;
+        $official = $byTierGroups['Official'] ?? 0;
+        $reliable = ($byTierGroups['Reputable'] ?? 0) + ($byTierGroups['Local news'] ?? 0);
+        $unverified = $byTierGroups['Unverified'] ?? 0;
 
         if ($total === 0) {
             return [
@@ -594,25 +692,25 @@ class ResearchReportBuilder
         if ($official > 0) {
             return [
                 'level' => 'high',
-                'explanation' => "At least one official source was found ({$official} Official, {$reliable} Reputable/Local, {$unverified} Unverified lead(s)).",
+                'explanation' => "At least one official source was found ({$official} Official, {$reliable} Reputable/Local, {$unverified} Unverified lead(s)); duplicate copies are not counted twice.",
             ];
         }
         if ($reliable > 0) {
             return [
                 'level' => 'medium',
-                'explanation' => "No official source was found; trust rests on {$reliable} Reputable/Local source(s) and {$unverified} Unverified lead(s).",
+                'explanation' => "No official source was found; trust rests on {$reliable} Reputable/Local source(s) and {$unverified} Unverified lead(s); duplicate copies are not counted twice.",
             ];
         }
 
         return [
             'level' => 'low',
-            'explanation' => "Only {$unverified} unverified lead(s) were found — treat them as leads, not verified evidence.",
+            'explanation' => "Only {$unverified} unverified lead(s) were found — treat them as leads, not verified evidence; duplicate copies are not counted twice.",
         ];
     }
 
     /**
      * @param  list<array<string, mixed>>  $results
-     * @param  array<string, int>  $byTier
+     * @param  array<string, int>  $byTierGroups
      * @param  list<array<string, mixed>>  $localEvents
      * @param  list<array<string, mixed>>  $probeResults
      * @param  array<string, string>  $engineErrors
@@ -622,12 +720,13 @@ class ResearchReportBuilder
     private function gaps(
         SearchIntent $intent,
         array $results,
-        array $byTier,
+        array $byTierGroups,
         array $localEvents,
         bool $probeSearched,
         array $probeResults,
         array $engineErrors,
         array $sourceDates,
+        int $groupCount,
     ): array {
         $gaps = [];
 
@@ -637,9 +736,9 @@ class ResearchReportBuilder
         if ($results === []) {
             $gaps[] = 'No matching sources were found in the live engines; treat this as a coverage gap, not proof that nothing happened.';
         }
-        if ($results !== [] && ($byTier['Unverified'] ?? 0) === count($results)) {
+        if ($results !== [] && ($byTierGroups['Unverified'] ?? 0) === $groupCount) {
             $gaps[] = 'Only unverified leads were found — no official, reputable or local-news source confirmed the event.';
-        } elseif ($results !== [] && ($byTier['Official'] ?? 0) === 0) {
+        } elseif ($results !== [] && ($byTierGroups['Official'] ?? 0) === 0) {
             $gaps[] = 'No official source was found; reliance is on reputable/local reporting and unverified leads.';
         }
         if ($probeSearched && $probeResults === []) {

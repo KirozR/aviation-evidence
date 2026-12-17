@@ -126,6 +126,9 @@ class ReportTokenStore
                 continue;
             }
             $sources[] = [
+                'source_id' => (string) ($row['source_id'] ?? ''),
+                'group_id' => (string) ($row['group_id'] ?? ''),
+                'is_group_primary' => (bool) ($row['is_group_primary'] ?? true),
                 'title' => (string) ($row['title'] ?? ''),
                 'url' => $url,
                 'linkUrl' => (string) ($row['linkUrl'] ?? $url),
@@ -166,6 +169,7 @@ class ReportTokenStore
             'country_name' => $country?->name,
             'date_range' => (array) ($report['date_range'] ?? []),
             'sources' => $sources,
+            'source_groups' => (array) ($report['source_groups'] ?? []),
             'display' => $this->displaySnapshot($displayPayload),
             'issued_at' => now()->toIso8601String(),
         ];

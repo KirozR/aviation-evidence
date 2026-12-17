@@ -257,7 +257,7 @@
         <section class="bg-white p-6 rounded shadow mb-6">
             <h3 class="font-bold text-lg mb-1">Research Report — {{ $r['target_label'] }}@if($r['date_label']){{ $r['date_label'] }}@endif</h3>
             <p class="text-xs text-gray-500 mb-3">
-                Deterministic, source-only report from {{ $result['totalFound'] }} kept source(s) and {{ $result['filteredOutCount'] }} filtered-out candidate(s).
+                Deterministic, source-only report from {{ $result['totalFound'] }} kept source(s)@if(isset($r['counts']['total_groups'])) across {{ $r['counts']['total_groups'] }} story group(s)@endif and {{ $result['filteredOutCount'] }} filtered-out candidate(s).
                 @if(($aiS['status'] ?? '') === 'ok') AI-assisted synthesis is shown separately above and is advisory only; this report is deterministic. @else No AI opinion is used; nothing is saved to EoC automatically. @endif
             </p>
             <p class="text-sm text-gray-800 mb-4">{{ $r['summary'] }}</p>
@@ -285,7 +285,7 @@
                         <th class="py-1 pr-3 align-top text-gray-500 font-medium">Affected airports</th>
                         <td class="py-1">
                             @forelse($r['affected_airports'] as $airport)
-                                {{ $airport['iata'] }} ({{ $airport['name'] }}) — primary sources: {{ $airport['source_count'] }}@if($airport['probe_source_count']), probe context: {{ $airport['probe_source_count'] }}@endif @if(!$airport['same_country'])<span class="text-xs text-gray-500">(outside target country)</span>@endif @if(!$loop->last)<br>@endif
+                                {{ $airport['iata'] }} ({{ $airport['name'] }}) — primary sources: {{ $airport['source_count'] }}@if(isset($airport['source_row_count']) && $airport['source_row_count'] !== $airport['source_count']) ({{ $airport['source_row_count'] }} source row(s))@endif @if($airport['probe_source_count']), probe context: {{ $airport['probe_source_count'] }}@endif @if(!$airport['same_country'])<span class="text-xs text-gray-500">(outside target country)</span>@endif @if(!$loop->last)<br>@endif
                             @empty
                                 None identified in the sources found.
                             @endforelse
@@ -337,6 +337,16 @@
 
             <h4 class="font-bold mb-2">Sources (judged by real publisher)</h4>
             @if(!empty($r['sources']))
+                @php
+                    $groupedSources = [];
+                    foreach ($r['sources'] as $source) {
+                        $gid = (string) ($source['group_id'] ?? '');
+                        if ($gid === '') {
+                            $gid = 'row-'.count($groupedSources);
+                        }
+                        $groupedSources[$gid][] = $source;
+                    }
+                @endphp
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm text-left border">
                         <thead class="bg-gray-50 text-xs uppercase text-gray-500">
@@ -349,18 +359,37 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach($r['sources'] as $source)
-                                <tr class="border-b align-top">
-                                    <td class="p-2">{{ $source['publisher'] !== '' ? $source['publisher'] : 'Publisher not identified' }}</td>
-                                    <td class="p-2 text-gray-600">{{ $source['publisherDomain'] ?: '—' }}</td>
-                                    <td class="p-2 font-semibold">{{ $source['tierLabel'] }}</td>
-                                    <td class="p-2 whitespace-nowrap">{{ $source['date'] ? \Carbon\Carbon::parse($source['date'])->format('d/m/Y') : '—' }}</td>
-                                    <td class="p-2">
-                                        <a href="{{ $source['linkUrl'] ?: $source['url'] }}" target="_blank" rel="noopener" class="text-blue-700 hover:underline font-medium">{{ $source['title'] ?: $source['url'] }}</a>
-                                        @if($source['snippet'])<div class="text-xs text-gray-600 mt-1">{{ $source['snippet'] }}</div>@endif
-                                        <div class="text-xs text-gray-400 mt-1">via {{ $source['engine'] }}</div>
-                                    </td>
-                                </tr>
+                            @foreach($groupedSources as $gid => $groupRows)
+                                @if(count($groupRows) > 1)
+                                    <tr class="bg-gray-100 text-xs text-gray-600">
+                                        <td colspan="5" class="p-2 border-b">
+                                            <span class="font-semibold">Story group {{ $gid }}</span> — {{ count($groupRows) }} linked copies of the same story; alternates are duplicates/syndication and not independent confirmation. Every link is listed below.
+                                        </td>
+                                    </tr>
+                                @endif
+                                @foreach($groupRows as $source)
+                                    <tr class="border-b align-top">
+                                        <td class="p-2">
+                                            {{ $source['publisher'] !== '' ? $source['publisher'] : 'Publisher not identified' }}
+                                            @if(!empty($source['source_id']))<span class="text-xs text-gray-400">{{ $source['source_id'] }}</span>@endif
+                                            @if(count($groupRows) > 1)
+                                                @if($source['is_group_primary'] ?? true)
+                                                    <span class="ml-1 text-xs px-1 rounded bg-emerald-100 text-emerald-800">Primary</span>
+                                                @else
+                                                    <span class="ml-1 text-xs px-1 rounded bg-amber-100 text-amber-800">Duplicate copy</span>
+                                                @endif
+                                            @endif
+                                        </td>
+                                        <td class="p-2 text-gray-600">{{ $source['publisherDomain'] ?: '—' }}</td>
+                                        <td class="p-2 font-semibold">{{ $source['tierLabel'] }}</td>
+                                        <td class="p-2 whitespace-nowrap">{{ $source['date'] ? \Carbon\Carbon::parse($source['date'])->format('d/m/Y') : '—' }}</td>
+                                        <td class="p-2">
+                                            <a href="{{ $source['linkUrl'] ?: $source['url'] }}" target="_blank" rel="noopener" class="text-blue-700 hover:underline font-medium">{{ $source['title'] ?: $source['url'] }}</a>
+                                            @if($source['snippet'])<div class="text-xs text-gray-600 mt-1">{{ $source['snippet'] }}</div>@endif
+                                            <div class="text-xs text-gray-400 mt-1">via {{ $source['engine'] }}</div>
+                                        </td>
+                                    </tr>
+                                @endforeach
                             @endforeach
                         </tbody>
                     </table>
@@ -394,7 +423,22 @@
                     $selectedAirportsOld = old('airports', $suggestedAirports);
                     $selectedAirportsOld = is_array($selectedAirportsOld) ? array_map('strval', $selectedAirportsOld) : [];
                     $selectedScopeOld = old('scope', $suggestedScope);
-                    $selectedSourceOld = old('source_url', $r['sources'][0]['url'] ?? '');
+                    $defaultPrimaryUrl = $r['sources'][0]['url'] ?? '';
+                    foreach ($r['sources'] as $sourceRow) {
+                        if (!empty($sourceRow['is_group_primary'])) {
+                            $defaultPrimaryUrl = $sourceRow['url'] ?? $defaultPrimaryUrl;
+                            break;
+                        }
+                    }
+                    $selectedSourceOld = old('source_url', $defaultPrimaryUrl);
+                    $approvalGroups = [];
+                    foreach ($r['sources'] as $sourceRow) {
+                        $gid = (string) ($sourceRow['group_id'] ?? '');
+                        if ($gid === '') {
+                            $gid = 'row-'.count($approvalGroups);
+                        }
+                        $approvalGroups[$gid][] = $sourceRow;
+                    }
                 @endphp
 
                 <div id="approve-eoc" class="border-t mt-6 pt-6">
@@ -444,22 +488,30 @@
                         <fieldset>
                             <legend class="block text-xs font-medium text-gray-500 mb-1">Primary source *</legend>
                             <div class="grid gap-2">
-                                @foreach($r['sources'] as $source)
-                                    <label class="flex items-start gap-2 text-sm border rounded p-2 cursor-pointer">
-                                        <input type="radio" name="source_url" value="{{ $source['url'] }}" required @checked($selectedSourceOld === $source['url']) class="mt-1">
-                                        <span>
-                                            <span class="font-medium">{{ $source['title'] ?: $source['url'] }}</span>
-                                            <span class="block text-xs text-gray-500">
-                                                {{ $source['publisher'] !== '' ? $source['publisher'] : 'Publisher not identified' }}
-                                                · {{ $source['publisherDomain'] ?: '—' }}
-                                                · <span class="font-semibold">{{ $source['tierLabel'] }}</span>
-                                                @if($source['date']) · {{ \Carbon\Carbon::parse($source['date'])->format('d/m/Y') }}@endif
+                                @foreach($approvalGroups as $gid => $groupRows)
+                                    @if(count($groupRows) > 1)
+                                        <p class="text-xs font-medium text-gray-600">Story group {{ $gid }} — one story; selecting an alternate uses that copy's own publisher grade.</p>
+                                    @endif
+                                    @foreach($groupRows as $source)
+                                        <label class="flex items-start gap-2 text-sm border rounded p-2 cursor-pointer">
+                                            <input type="radio" name="source_url" value="{{ $source['url'] }}" required @checked($selectedSourceOld === $source['url']) class="mt-1">
+                                            <span>
+                                                <span class="font-medium">{{ $source['title'] ?: $source['url'] }}</span>
+                                                @if(count($groupRows) > 1)
+                                                    <span class="ml-1 text-xs px-1 rounded {{ ($source['is_group_primary'] ?? true) ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">{{ ($source['is_group_primary'] ?? true) ? 'Primary source' : 'Duplicate / syndicated copy' }}</span>
+                                                @endif
+                                                <span class="block text-xs text-gray-500">
+                                                    {{ $source['publisher'] !== '' ? $source['publisher'] : 'Publisher not identified' }}
+                                                    · {{ $source['publisherDomain'] ?: '—' }}
+                                                    · <span class="font-semibold">{{ $source['tierLabel'] }}</span>
+                                                    @if($source['date']) · {{ \Carbon\Carbon::parse($source['date'])->format('d/m/Y') }}@endif
+                                                </span>
                                             </span>
-                                        </span>
-                                    </label>
+                                        </label>
+                                    @endforeach
                                 @endforeach
                             </div>
-                            <p class="text-xs text-gray-500 mt-1">Only the primary report sources above can be selected for approval.</p>
+                            <p class="text-xs text-gray-500 mt-1">Only the primary report sources above (including alternates in a story group) can be selected for approval.</p>
                         </fieldset>
 
                         <fieldset>

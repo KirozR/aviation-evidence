@@ -160,7 +160,7 @@ class LiveSearchService
             return $this->clarificationPayload($intent);
         }
 
-        $cacheKey = 'live-search:v8:question:'.sha1((string) json_encode($intent->canonical()));
+        $cacheKey = 'live-search:v9:question:'.sha1((string) json_encode($intent->canonical()));
         if (! $refresh && Cache::has($cacheKey)) {
             $cached = Cache::get($cacheKey);
             if (is_array($cached)) {
