@@ -9,6 +9,7 @@ use App\Models\EocEvent;
 use App\Models\TrustedDomain;
 use App\Services\Search\LiveSearchService;
 use App\Services\Search\ReportTokenStore;
+use App\Services\Search\SearchIntent;
 use App\Services\Search\SearchIntentParser;
 use App\Services\Search\SourceTierEvaluator;
 use Carbon\Carbon;
@@ -17,7 +18,7 @@ use Illuminate\Validation\ValidationException;
 
 class LiveSearchController extends Controller
 {
-    public function index(Request $request, LiveSearchService $liveSearch, SearchIntentParser $intentParser)
+    public function index(Request $request, LiveSearchService $liveSearch, SearchIntentParser $intentParser, ReportTokenStore $tokens)
     {
         $question = trim((string) $request->query('q', ''));
         $questionIntent = null;
@@ -29,7 +30,22 @@ class LiveSearchController extends Controller
         $date = null;
         $result = null;
 
-        if ($question !== '') {
+        // Restore the exact report after an approval validation failure. The
+        // token is flashed server-side only (never in the URL or old input);
+        // no search, AI call or fresh token happens here.
+        $restoreToken = trim((string) $request->session()->get('live_search_restore_token', ''));
+        if ($question === '' && $restoreToken !== '') {
+            $request->session()->forget('live_search_restore_token');
+            $restored = $tokens->restoreResult($restoreToken, $request->user()?->id);
+            if ($restored !== null) {
+                $question = trim((string) ($restored['question'] ?? ''));
+                $questionIntent = SearchIntent::fromArray((array) ($restored['intent'] ?? []));
+                $questionResult = $restored;
+                $result = $restored;
+            }
+        }
+
+        if ($question !== '' && $questionResult === null) {
             $confirmations = [];
             $confirmFrom = trim((string) $request->query('confirm_date_from', ''));
             $confirmTo = trim((string) $request->query('confirm_date_to', ''));
@@ -54,7 +70,7 @@ class LiveSearchController extends Controller
                 $questionResult = $liveSearch->clarificationPayload($questionIntent);
             }
             $result = $questionResult;
-        } else {
+        } elseif ($question === '') {
             if ($airportRaw !== '' && ! preg_match('/^[A-Za-z]{3}$/', $airportRaw)) {
                 $formError = 'Enter a 3-letter airport code (e.g. LHR).';
             }
@@ -208,6 +224,19 @@ class LiveSearchController extends Controller
      */
     public function approveEoc(Request $request, ReportTokenStore $tokens)
     {
+        try {
+            return $this->approveEocOrFail($request, $tokens);
+        } catch (ValidationException $e) {
+            return $this->redirectAfterApprovalFailure($request, $tokens, $e);
+        }
+    }
+
+    /**
+     * Validation and save path for a report approval. A ValidationException
+     * is caught by approveEoc() so the same report and token can be restored.
+     */
+    private function approveEocOrFail(Request $request, ReportTokenStore $tokens)
+    {
         $validated = $request->validate([
             'report_token' => 'required|string|max:128',
             'reviewed' => 'accepted',
@@ -320,10 +349,13 @@ class LiveSearchController extends Controller
 
         $sourceUrl = (string) $source['url'];
         if (EocEvent::where('source_url', $sourceUrl)->exists()) {
-            $tokens->forget($token);
+            // Keep the token valid: the reviewer may choose another primary
+            // source or correct the event without re-running the search.
+            $request->session()->flash('live_search_restore_token', $token);
 
             return redirect()->route('search.live')
-                ->with('success', 'This source is already in the EoC database.');
+                ->withInput($this->approvalOldInput($request))
+                ->with('success', 'This source is already in the EoC database. No new record was added; the report is still available so you can choose another source or correct the details.');
         }
 
         $publisher = trim((string) ($source['publisher'] ?? ''));
@@ -384,6 +416,65 @@ class LiveSearchController extends Controller
 
         return redirect()->route('search.live')
             ->with('success', 'Event added to the EoC database after human approval.');
+    }
+
+    /**
+     * Send a failed approval back to the same report. The token is flashed in
+     * the server-side session only when it is still valid for this user; the
+     * report is rehydrated by index() without a search or a fresh token.
+     */
+    private function redirectAfterApprovalFailure(Request $request, ReportTokenStore $tokens, ValidationException $e)
+    {
+        $token = trim((string) $request->input('report_token', ''));
+        $userId = $request->user()?->id;
+        $report = $tokens->get($token);
+
+        if ($report !== null && $userId !== null && (int) ($report['user_id'] ?? 0) === (int) $userId) {
+            $request->session()->flash('live_search_restore_token', $token);
+        }
+
+        return redirect()->route('search.live')
+            ->withInput($this->approvalOldInput($request))
+            ->withErrors($e->errors());
+    }
+
+    /**
+     * Whitelist of approval fields safe to re-render after a failure. Trust
+     * fields (tier, grade, domain, is_verified) and the token are never
+     * flashed as old input.
+     *
+     * @return array<string, mixed>
+     */
+    private function approvalOldInput(Request $request): array
+    {
+        $limits = [
+            'reviewed' => 1,
+            'source_url' => 1000,
+            'event_type' => 100,
+            'description' => 5000,
+            'start_date' => 10,
+            'end_date' => 10,
+            'scope' => 20,
+            'country_scope_ack' => 1,
+        ];
+
+        $input = [];
+        foreach ($limits as $key => $limit) {
+            $value = $request->input($key);
+            if (is_scalar($value)) {
+                $input[$key] = mb_substr((string) $value, 0, $limit);
+            }
+        }
+
+        $airports = $request->input('airports');
+        if (is_array($airports)) {
+            $input['airports'] = array_values(array_filter(array_map(
+                fn ($code) => is_scalar($code) ? strtoupper(trim((string) $code)) : '',
+                $airports
+            ), fn ($code) => $code !== ''));
+        }
+
+        return $input;
     }
 
     /**

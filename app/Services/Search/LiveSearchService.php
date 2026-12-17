@@ -342,7 +342,12 @@ class LiveSearchService
         }
 
         $userId ??= auth()->id();
-        $token = $this->reportTokens->issue($intent, $report, $userId !== null ? (int) $userId : null);
+        $token = $this->reportTokens->issue(
+            $intent,
+            $report,
+            $userId !== null ? (int) $userId : null,
+            $payload
+        );
         $tokenData = $this->reportTokens->get($token);
 
         $payload['report_token'] = $token;

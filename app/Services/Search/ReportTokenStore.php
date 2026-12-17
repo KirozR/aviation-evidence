@@ -26,14 +26,21 @@ class ReportTokenStore
 
     /**
      * Issue a token for a generated report. Returns the opaque token string.
+     *
+     * The optional display payload is the rendered question result (report,
+     * sources, local events) stored server-side so a failed approval
+     * validation can restore the exact report and token without re-running
+     * the search or the AI synthesis.
+     *
+     * @param  array<string, mixed>  $displayPayload
      */
-    public function issue(SearchIntent $intent, array $report, ?int $userId): string
+    public function issue(SearchIntent $intent, array $report, ?int $userId, array $displayPayload = []): string
     {
         $token = Str::random(64);
 
         Cache::put(
             self::CachePrefix.$token,
-            $this->buildPayload($intent, $report, $userId),
+            $this->buildPayload($intent, $report, $userId, $displayPayload),
             now()->addMinutes(self::TtlMinutes)
         );
 
@@ -61,6 +68,38 @@ class ReportTokenStore
         }
     }
 
+    /**
+     * Rehydrate the exact report rendered when the token was issued, bound to
+     * the same user and with the same token and approval form data. Returns
+     * null when the token is unknown, expired, consumed, belongs to another
+     * user or carries no display snapshot (older token).
+     *
+     * @return array<string, mixed>|null
+     */
+    public function restoreResult(string $token, ?int $userId): ?array
+    {
+        $data = $this->get($token);
+        if ($data === null || $userId === null || (int) ($data['user_id'] ?? 0) !== (int) $userId) {
+            return null;
+        }
+
+        $display = $data['display'] ?? null;
+        if (! is_array($display) || ! is_array($display['report'] ?? null)) {
+            return null;
+        }
+
+        $display['report_token'] = $token;
+        $display['approval'] = [
+            'candidate_airports' => $data['candidate_airports'] ?? [],
+            'suggested_airports' => $data['suggested_airports'] ?? [],
+            'country_code' => $data['country_code'] ?? null,
+            'country_name' => $data['country_name'] ?? null,
+            'ttl_minutes' => self::TtlMinutes,
+        ];
+
+        return $display;
+    }
+
     public function ttlMinutes(): int
     {
         return self::TtlMinutes;
@@ -72,9 +111,10 @@ class ReportTokenStore
     }
 
     /**
+     * @param  array<string, mixed>  $displayPayload
      * @return array<string, mixed>
      */
-    private function buildPayload(SearchIntent $intent, array $report, ?int $userId): array
+    private function buildPayload(SearchIntent $intent, array $report, ?int $userId, array $displayPayload = []): array
     {
         $sources = [];
         foreach (($report['sources'] ?? []) as $row) {
@@ -126,8 +166,35 @@ class ReportTokenStore
             'country_name' => $country?->name,
             'date_range' => (array) ($report['date_range'] ?? []),
             'sources' => $sources,
+            'display' => $this->displaySnapshot($displayPayload),
             'issued_at' => now()->toIso8601String(),
         ];
+    }
+
+    /**
+     * Keep only the cache-safe render payload keys; the token and approval
+     * metadata are rebuilt from the authoritative token data on restore.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    private function displaySnapshot(array $payload): array
+    {
+        $keys = [
+            'airportCode', 'airportName', 'countryCode', 'countryName', 'countryMode',
+            'date', 'results', 'totalFound', 'perEngine', 'engineErrors',
+            'filteredOutCount', 'localEvents', 'analysis', 'searchedAt', 'intent',
+            'report', 'scopeProbe', 'question',
+        ];
+
+        $snapshot = [];
+        foreach ($keys as $key) {
+            if (array_key_exists($key, $payload)) {
+                $snapshot[$key] = $payload[$key];
+            }
+        }
+
+        return $snapshot;
     }
 
     /**

@@ -26,6 +26,12 @@ class LiveSearchApprovalTest extends TestCase
 
         config(['services.searxng.url' => null]);
         config(['services.live_search.ai_analysis' => false]);
+        // The array session driver keeps flash data in memory across test
+        // requests; JSON session serialization would re-marshal the in-memory
+        // error bag as empty (real persisted sessions round-trip correctly).
+        config(['session.serialization' => 'php']);
+        $this->app['session']->forgetDrivers();
+        $this->app->forgetInstance('session.store');
 
         Http::preventStrayRequests();
     }
@@ -101,6 +107,28 @@ class LiveSearchApprovalTest extends TestCase
                 'Unknown News',
                 'https://unknown-news.example',
                 'Flights at AMS Amsterdam Airport Schiphol were cancelled amid a staff strike on 5 June 2026.'
+            ),
+        ]);
+    }
+
+    private function amsTwoSourceRss(): string
+    {
+        return $this->rss([
+            $this->item(
+                'Amsterdam Schiphol Airport strike disrupts flights',
+                'https://news.google.com/rss/articles/ams-dup-1',
+                '2026-06-05',
+                'Reuters',
+                'https://www.reuters.com',
+                'Flights at AMS Amsterdam Airport Schiphol were cancelled amid a strike on 5 June 2026.'
+            ),
+            $this->item(
+                'Schiphol strike grounds flights in Amsterdam',
+                'https://news.google.com/rss/articles/ams-dup-2',
+                '2026-06-05',
+                'Associated Press',
+                'https://apnews.com',
+                'A strike at AMS Amsterdam Airport Schiphol grounded flights on 5 June 2026.'
             ),
         ]);
     }
@@ -653,5 +681,262 @@ class LiveSearchApprovalTest extends TestCase
         $this->assertSame('no_eoc', $outside['booking_status']);
         $this->assertSame('Pursue', $outside['recommendation']);
         $this->assertNull($otherDateClaim->legs()->first()->fresh()->eoc_event_id);
+    }
+
+    public function test_missing_reviewed_restores_same_report_token_and_old_input_then_corrected_approval_saves_once(): void
+    {
+        $this->makeNetherlandsAirports();
+        Http::fake(['news.google.com/*' => Http::response($this->amsReutersRss(), 200)]);
+        $user = $this->makeUser();
+        $result = $this->fetchReport($user, 'Did AMS airport have a strike on 5 June 2026?');
+        $token = $result['report_token'];
+        $sentBeforeRestore = count(Http::recorded());
+
+        $payload = $this->approvalPayload($result, [
+            'description' => 'Edits preserved by restore',
+            'event_type' => 'airport_closure',
+        ]);
+        unset($payload['reviewed']);
+
+        $failed = $this->actingAs($user)->post('/search/live/approve', $payload);
+        $failed->assertSessionHasErrors('reviewed');
+        $failed->assertRedirect(route('search.live'));
+
+        $old = session('_old_input');
+        $this->assertSame('Edits preserved by restore', $old['description']);
+        $this->assertSame('airport_closure', $old['event_type']);
+        $this->assertArrayNotHasKey('report_token', $old);
+        $this->assertArrayNotHasKey('tier_label', $old);
+        $this->assertArrayNotHasKey('grade', $old);
+        $this->assertArrayNotHasKey('domain', $old);
+        $this->assertArrayNotHasKey('is_verified', $old);
+
+        // The report was rehydrated from the token, not re-searched.
+        $restored = $this->actingAs($user)->get(route('search.live'));
+        $restored->assertOk();
+        $restored->assertSee('Research Report');
+        $restored->assertSee('The approval could not be saved');
+        $restored->assertSee('Edits preserved by restore');
+        $restored->assertSee('I reviewed the linked sources.');
+        $restored->assertSee($token, false);
+
+        $restoredResult = $restored->viewData('result');
+        $this->assertSame($token, $restoredResult['report_token']);
+        $this->assertSame('AMS', $restoredResult['report']['suggested_scope']['airports'][0]);
+        // The report was rehydrated from the token, not re-searched.
+        Http::assertSentCount($sentBeforeRestore);
+
+        $payload['reviewed'] = '1';
+        $this->actingAs($user)
+            ->post('/search/live/approve', $payload)
+            ->assertRedirect(route('search.live'));
+
+        $this->assertDatabaseCount('eoc_events', 1);
+        $this->assertSame('airport_closure', EocEvent::firstOrFail()->event_type);
+        $this->assertDatabaseCount('audit_log', 1);
+        $this->assertNull(app(ReportTokenStore::class)->get($token));
+    }
+
+    public function test_country_ack_failure_restores_same_report_and_acknowledged_retry_saves_once(): void
+    {
+        $this->makeNetherlandsAirports();
+        Http::fake(['news.google.com/*' => Http::response($this->netherlandsNationwideRss(), 200)]);
+        $user = $this->makeUser();
+        $result = $this->fetchReport($user, 'Were there nationwide strikes in the Netherlands on 5 June 2026?');
+        $token = $result['report_token'];
+        $sentBeforeRestore = count(Http::recorded());
+
+        $payload = $this->approvalPayload($result, [
+            'scope' => 'country',
+            'airports' => ['AMS'],
+        ]);
+
+        $this->actingAs($user)
+            ->post('/search/live/approve', $payload)
+            ->assertSessionHasErrors('country_scope_ack')
+            ->assertRedirect(route('search.live'));
+
+        $this->assertSame('country', session('_old_input')['scope']);
+
+        $restored = $this->actingAs($user)->get(route('search.live'));
+        $restored->assertOk();
+        $restored->assertSee('Research Report');
+        $restored->assertSee('Acknowledge that whole-country scope covers all airports in Netherlands.');
+        $restored->assertSee('name="scope" value="country" checked', false);
+        $this->assertSame($token, $restored->viewData('result')['report_token']);
+        Http::assertSentCount($sentBeforeRestore);
+
+        $payload['country_scope_ack'] = '1';
+        $this->actingAs($user)
+            ->post('/search/live/approve', $payload)
+            ->assertRedirect(route('search.live'));
+
+        $this->assertDatabaseCount('eoc_events', 1);
+        $this->assertSame('country', EocEvent::firstOrFail()->scope);
+        $this->assertDatabaseCount('audit_log', 1);
+    }
+
+    public function test_invalid_source_scope_and_date_restore_the_same_report_and_token(): void
+    {
+        $this->makeNetherlandsAirports();
+        Http::fake(['news.google.com/*' => Http::response($this->amsReutersRss(), 200)]);
+        $user = $this->makeUser();
+        $result = $this->fetchReport($user, 'Did AMS airport have a strike on 5 June 2026?');
+        $token = $result['report_token'];
+        $sentBeforeRestore = count(Http::recorded());
+
+        $invalidPayloads = [
+            'source_url' => $this->approvalPayload($result, ['source_url' => 'https://unknown-news.example/not-in-report']),
+            'scope' => $this->approvalPayload($result, ['scope' => 'global']),
+            'end_date' => $this->approvalPayload($result, ['start_date' => '2026-06-06', 'end_date' => '2026-06-05']),
+        ];
+
+        foreach ($invalidPayloads as $errorKey => $payload) {
+            $this->actingAs($user)
+                ->post('/search/live/approve', $payload)
+                ->assertSessionHasErrors($errorKey)
+                ->assertRedirect(route('search.live'));
+
+            $restored = $this->actingAs($user)->get(route('search.live'));
+            $restored->assertOk();
+            $restored->assertSee('Research Report');
+            $restored->assertSee('The approval could not be saved');
+            $this->assertSame($token, $restored->viewData('result')['report_token']);
+            $this->assertNotNull(app(ReportTokenStore::class)->get($token));
+        }
+
+        // No search was re-run during any restore.
+        Http::assertSentCount($sentBeforeRestore);
+
+        // A corrected submission with the restored token still creates one event.
+        $this->actingAs($user)
+            ->post('/search/live/approve', $this->approvalPayload($result))
+            ->assertRedirect(route('search.live'));
+
+        $this->assertDatabaseCount('eoc_events', 1);
+        $this->assertDatabaseCount('audit_log', 1);
+        $this->assertNull(app(ReportTokenStore::class)->get($token));
+    }
+
+    public function test_expired_or_consumed_token_does_not_restore_the_report(): void
+    {
+        $this->makeNetherlandsAirports();
+        Http::fake(['news.google.com/*' => Http::response($this->amsReutersRss(), 200)]);
+        $user = $this->makeUser();
+        $result = $this->fetchReport($user, 'Did AMS airport have a strike on 5 June 2026?');
+        $consumedToken = $result['report_token'];
+
+        $this->actingAs($user)
+            ->post('/search/live/approve', $this->approvalPayload($result))
+            ->assertRedirect(route('search.live'));
+        $this->assertNull(app(ReportTokenStore::class)->get($consumedToken));
+
+        $replay = $this->approvalPayload($result);
+        unset($replay['reviewed']);
+        $this->actingAs($user)
+            ->post('/search/live/approve', $replay)
+            ->assertSessionHasErrors('reviewed');
+
+        $afterConsumed = $this->actingAs($user)->get(route('search.live'));
+        $afterConsumed->assertOk();
+        $afterConsumed->assertDontSee('Research Report');
+        $afterConsumed->assertDontSee('Review and add to EoC');
+
+        // Expired (forgotten) token behaves the same way.
+        $fresh = $this->fetchReport($user, 'Did AMS airport have a strike on 5 June 2026?');
+        $expiredToken = $fresh['report_token'];
+        app(ReportTokenStore::class)->forget($expiredToken);
+
+        $expired = $this->approvalPayload($fresh);
+        unset($expired['reviewed']);
+        $this->actingAs($user)
+            ->post('/search/live/approve', $expired)
+            ->assertSessionHasErrors('reviewed');
+
+        $afterExpired = $this->actingAs($user)->get(route('search.live'));
+        $afterExpired->assertOk();
+        $afterExpired->assertDontSee('Research Report');
+        $afterExpired->assertDontSee('Review and add to EoC');
+
+        $this->assertDatabaseCount('eoc_events', 1);
+        $this->assertDatabaseCount('audit_log', 1);
+    }
+
+    public function test_duplicate_source_keeps_token_valid_and_allows_another_source(): void
+    {
+        $this->makeNetherlandsAirports();
+        Http::fake(['news.google.com/*' => Http::response($this->amsTwoSourceRss(), 200)]);
+        $user = $this->makeUser();
+        $result = $this->fetchReport($user, 'Did AMS airport have a strike on 5 June 2026?');
+        $token = $result['report_token'];
+        $this->assertCount(2, $result['report']['sources']);
+
+        $first = $result['report']['sources'][0];
+        $second = $result['report']['sources'][1];
+        EocEvent::create([
+            'event_type' => 'airline_strike',
+            'description' => 'Already stored source',
+            'start_date' => '2026-06-05',
+            'scope' => 'airport',
+            'source_url' => $first['url'],
+            'grade' => 'reputable_reporting',
+            'is_verified' => true,
+        ]);
+
+        $this->actingAs($user)
+            ->post('/search/live/approve', $this->approvalPayload($result, [
+                'source_url' => $first['url'],
+                'airports' => ['AMS'],
+            ]))
+            ->assertRedirect(route('search.live'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseCount('eoc_events', 1);
+        $this->assertDatabaseCount('audit_log', 0);
+        $this->assertNotNull(app(ReportTokenStore::class)->get($token));
+
+        $restored = $this->actingAs($user)->get(route('search.live'));
+        $restored->assertOk();
+        $restored->assertSee('Research Report');
+        $restored->assertSee('This source is already in the EoC database');
+        $this->assertSame($token, $restored->viewData('result')['report_token']);
+
+        $this->actingAs($user)
+            ->post('/search/live/approve', $this->approvalPayload($result, [
+                'source_url' => $second['url'],
+                'airports' => ['AMS'],
+            ]))
+            ->assertRedirect(route('search.live'));
+
+        $this->assertDatabaseCount('eoc_events', 2);
+        $this->assertDatabaseCount('audit_log', 1);
+        $this->assertNull(app(ReportTokenStore::class)->get($token));
+    }
+
+    public function test_restore_is_bound_to_the_user_who_ran_the_report(): void
+    {
+        $this->makeNetherlandsAirports();
+        Http::fake(['news.google.com/*' => Http::response($this->amsReutersRss(), 200)]);
+        $owner = $this->makeUser('owner@example.com');
+        $other = $this->makeUser('other@example.com');
+        $result = $this->fetchReport($owner, 'Did AMS airport have a strike on 5 June 2026?');
+        $token = $result['report_token'];
+
+        $payload = $this->approvalPayload($result);
+        unset($payload['reviewed']);
+        $this->actingAs($other)
+            ->post('/search/live/approve', $payload)
+            ->assertSessionHasErrors('reviewed');
+
+        $otherView = $this->actingAs($other)->get(route('search.live'));
+        $otherView->assertOk();
+        $otherView->assertDontSee('Research Report');
+        $this->assertNotNull(app(ReportTokenStore::class)->get($token));
+
+        $payload['reviewed'] = '1';
+        $this->actingAs($owner)
+            ->post('/search/live/approve', $payload)
+            ->assertRedirect(route('search.live'));
+        $this->assertDatabaseCount('eoc_events', 1);
     }
 }

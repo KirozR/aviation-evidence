@@ -34,6 +34,53 @@ class SearchIntent
     ) {}
 
     /**
+     * Rebuild an intent from its cached/plain-array form. Used to restore a
+     * report after an approval validation failure without re-running the
+     * parser or the live search.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public static function fromArray(array $data): self
+    {
+        $airports = [];
+        foreach ((array) ($data['airports'] ?? []) as $airport) {
+            if (is_array($airport)) {
+                $airports[] = $airport;
+            }
+        }
+
+        $dateOptions = [];
+        foreach ((array) ($data['dateOptions'] ?? []) as $option) {
+            if (is_array($option)) {
+                $dateOptions[] = $option;
+            }
+        }
+
+        $stringList = static function (mixed $value): array {
+            return array_values(array_map(
+                'strval',
+                array_filter((array) $value, 'is_scalar')
+            ));
+        };
+
+        return new self(
+            question: (string) ($data['question'] ?? ''),
+            airports: $airports,
+            countryCode: isset($data['countryCode']) ? (string) $data['countryCode'] : null,
+            countryName: isset($data['countryName']) ? (string) $data['countryName'] : null,
+            dateFrom: isset($data['dateFrom']) ? (string) $data['dateFrom'] : null,
+            dateTo: isset($data['dateTo']) ? (string) $data['dateTo'] : null,
+            dateAmbiguous: (bool) ($data['dateAmbiguous'] ?? false),
+            dateOptions: $dateOptions,
+            eventTypes: $stringList($data['eventTypes'] ?? []),
+            scopeQuestion: isset($data['scopeQuestion']) ? (string) $data['scopeQuestion'] : null,
+            assumptions: $stringList($data['assumptions'] ?? []),
+            clarifications: $stringList($data['clarifications'] ?? []),
+            pending: is_array($data['pending'] ?? null) ? $data['pending'] : [],
+        );
+    }
+
+    /**
      * @return array{iata: string, name: string, city: ?string, countryCode: ?string, countryName: ?string}|null
      */
     public function primaryAirport(): ?array
