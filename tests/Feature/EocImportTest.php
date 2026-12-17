@@ -26,7 +26,7 @@ class EocImportTest extends TestCase
         $csv .= "airport_closure,Unknown airport event,2026-01-01,,XXX,,,airport,https://example.com/b,Example,unverified_lead,0\n";
         $csv .= "weather,Bad date event,32/13/2026,,LHR,,,airport,https://example.com/c,Example,unverified_lead,0\n";
 
-        $result = (new EocCsvImportService())->import($csv);
+        $result = (new EocCsvImportService)->import($csv);
 
         $this->assertSame(1, $result['imported']);
         $this->assertSame(1, $result['skipped']);
@@ -50,13 +50,13 @@ class EocImportTest extends TestCase
 
         // First import: unverified lead without a link.
         $lead = $header."weather,Storm at Heathrow,2026-05-14,,LHR,,,airport,,ReFly EoC DB (workbook import),unverified_lead,0\n";
-        $first = (new EocCsvImportService())->import($lead);
+        $first = (new EocCsvImportService)->import($lead);
         $this->assertSame(1, $first['imported']);
 
         // Reimport of the same event now carrying its source link enriches
         // the existing row instead of duplicating or dropping it.
         $linked = $header."weather,Storm at Heathrow,2026-05-14,,LHR,,,airport,https://www.reuters.com/world/storm,Reuters,reputable_reporting,1\n";
-        $second = (new EocCsvImportService())->import($linked);
+        $second = (new EocCsvImportService)->import($linked);
 
         $this->assertSame(0, $second['imported']);
         $this->assertSame(1, $second['updated']);
@@ -69,8 +69,41 @@ class EocImportTest extends TestCase
         $this->assertDatabaseHas('trusted_domains', ['domain' => 'reuters.com', 'tier' => 'Reputable']);
 
         // A third identical import is a plain skip (nothing left to change).
-        $third = (new EocCsvImportService())->import($linked);
+        $third = (new EocCsvImportService)->import($linked);
         $this->assertSame(1, $third['skipped']);
         $this->assertSame(0, $third['updated']);
+    }
+
+    public function test_missing_grade_defaults_to_unverified_lead_and_does_not_learn_domain(): void
+    {
+        $country = Country::create(['name' => 'United Kingdom', 'code' => 'GB']);
+        Airport::create(['iata_code' => 'LHR', 'name' => 'London Heathrow Airport', 'country_id' => $country->id]);
+
+        $header = "event_type,description,start_date,end_date,airport_code,airline_code,country_code,scope,source_url,source_name,grade,is_verified\n";
+        $csv = $header."weather,Storm at Heathrow,2026-05-14,,LHR,,,airport,https://somenews.example/storm,Some News,,1\n";
+
+        $result = (new EocCsvImportService)->import($csv);
+
+        $this->assertSame(1, $result['imported']);
+        $event = EocEvent::firstOrFail();
+        $this->assertSame('unverified_lead', $event->grade);
+        $this->assertDatabaseMissing('trusted_domains', ['domain' => 'somenews.example']);
+    }
+
+    public function test_unverified_reputable_row_does_not_learn_domain(): void
+    {
+        $country = Country::create(['name' => 'United Kingdom', 'code' => 'GB']);
+        Airport::create(['iata_code' => 'LHR', 'name' => 'London Heathrow Airport', 'country_id' => $country->id]);
+
+        $header = "event_type,description,start_date,end_date,airport_code,airline_code,country_code,scope,source_url,source_name,grade,is_verified\n";
+        $csv = $header."weather,Storm at Heathrow,2026-05-14,,LHR,,,airport,https://othernews.example/storm,Other News,reputable_reporting,0\n";
+
+        $result = (new EocCsvImportService)->import($csv);
+
+        $this->assertSame(1, $result['imported']);
+        $event = EocEvent::firstOrFail();
+        $this->assertSame('reputable_reporting', $event->grade);
+        $this->assertFalse($event->is_verified);
+        $this->assertDatabaseMissing('trusted_domains', ['domain' => 'othernews.example']);
     }
 }

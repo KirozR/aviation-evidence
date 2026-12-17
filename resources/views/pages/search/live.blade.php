@@ -129,7 +129,7 @@
             <h3 class="font-bold text-lg mb-3">In our EoC database</h3>
             @forelse($result['localEvents'] as $event)
                 <article class="bg-white p-4 rounded shadow mb-2">
-                    <p class="font-semibold">{{ $event['start_label'] }}@if($event['end_label'] && $event['end_label'] !== $event['start_label']) – {{ $event['end_label'] }} @endif · {{ $event['event_type'] }} · {{ $event['scope'] }}</p>
+                    <p class="font-semibold">{{ $event['start_label'] }}@if($event['end_label'] && $event['end_label'] !== $event['start_label']) – {{ $event['end_label'] }} @endif · {{ $event['event_type'] }} · {{ $event['scope'] }} · {{ ($event['grade'] ?? '') === 'official_record' ? 'Official Record' : (($event['grade'] ?? '') === 'reputable_reporting' ? 'Reputable Reporting' : 'Unverified Lead') }}</p>
                     <p class="text-sm text-gray-700 mt-1">{{ $event['description'] }}</p>
                     @if($event['source_url'])
                         <p class="text-xs mt-1"><a href="{{ $event['source_url'] }}" target="_blank" rel="noopener" class="text-blue-600 hover:underline">Source: {{ $event['source_name'] ?? $event['source_url'] }}</a></p>
@@ -159,6 +159,7 @@
                         <input type="hidden" name="country_code" value="{{ $result['countryCode'] ?? '' }}">
                         <input type="hidden" name="title" value="{{ $item['title'] }}">
                         <input type="hidden" name="url" value="{{ $item['url'] }}">
+                        <input type="hidden" name="domain" value="{{ $item['domain'] ?? '' }}">
                         <input type="hidden" name="source" value="{{ $item['source'] }}">
                         <input type="hidden" name="tier_label" value="{{ $item['tierLabel'] ?? '' }}">
                         <input type="hidden" name="date" value="{{ $item['date'] ?? $result['date'] }}">
@@ -190,6 +191,7 @@
                             <input type="hidden" name="country_code" value="{{ $result['countryCode'] ?? '' }}">
                             <input type="hidden" name="title" value="{{ $item['title'] }}">
                             <input type="hidden" name="url" value="{{ $item['url'] }}">
+                        <input type="hidden" name="domain" value="{{ $item['domain'] ?? '' }}">
                             <input type="hidden" name="source" value="{{ $item['source'] }}">
                             <input type="hidden" name="tier_label" value="Unverified">
                             <input type="hidden" name="date" value="{{ $item['date'] ?? $result['date'] }}">

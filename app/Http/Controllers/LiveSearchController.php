@@ -8,6 +8,7 @@ use App\Models\Country;
 use App\Models\EocEvent;
 use App\Models\TrustedDomain;
 use App\Services\Search\LiveSearchService;
+use App\Services\Search\SourceTierEvaluator;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -82,6 +83,7 @@ class LiveSearchController extends Controller
             'url' => 'required|url|max:1000',
             'source' => 'nullable|string|max:255',
             'tier_label' => 'nullable|in:Official,Reputable,Local news,Unverified',
+            'domain' => 'nullable|string|max:255',
             'date' => 'nullable|date',
             'search_date' => 'nullable|date',
             'snippet' => 'nullable|string|max:1000',
@@ -101,11 +103,24 @@ class LiveSearchController extends Controller
             ? Country::where('code', $countryCode)->first()
             : ($airport?->country);
         $text = $validated['title'].' '.($validated['snippet'] ?? '');
-        $grade = match ($validated['tier_label'] ?? '') {
-            'Official' => 'official_record',
-            'Reputable', 'Local news' => 'reputable_reporting',
+
+        // Trust is re-derived server-side from the publisher domain; the
+        // client-supplied tier_label is never used for grade or learning.
+        // Google News result URLs are news.google.com redirects, so for
+        // those the publisher domain carried with the result is used;
+        // for every other URL the host of the URL itself must match.
+        $urlHost = strtolower((string) (parse_url($validated['url'], PHP_URL_HOST) ?: ''));
+        $submittedDomain = strtolower(trim((string) ($validated['domain'] ?? '')));
+        $effectiveDomain = ($urlHost === 'news.google.com' && $submittedDomain !== '')
+            ? $submittedDomain
+            : $urlHost;
+        $tier = app(SourceTierEvaluator::class)->evaluate($effectiveDomain);
+        $grade = match ($tier[0] ?? null) {
+            1 => 'official_record',
+            2, 3 => 'reputable_reporting',
             default => 'unverified_lead',
         };
+        $isVerified = $grade !== 'unverified_lead';
 
         // Span the article date and the searched date: news reports are
         // warnings/follow-ups published days around the disruption, and
@@ -130,16 +145,15 @@ class LiveSearchController extends Controller
             'source_url' => $validated['url'],
             'source_name' => $validated['source'] ?? null,
             'grade' => $grade,
-            'is_verified' => true,
+            'is_verified' => $isVerified,
         ]);
 
         AuditLog::record('create_eoc_from_live_search', 'EocEvent', $event->id, ['source_url' => $validated['url']]);
 
         // Learn: a human confirmed this publisher, so trust it in future
-        // live searches at the tier the user saw.
-        $host = parse_url($validated['url'], PHP_URL_HOST) ?: '';
-        if ($host !== '' && ! empty($validated['tier_label'])) {
-            TrustedDomain::register($host, $validated['tier_label'], 'Confirmed in Live Event Search');
+        // live searches at the server-derived tier (never for leads).
+        if ($effectiveDomain !== '' && $tier !== null) {
+            TrustedDomain::register($effectiveDomain, $tier[1], 'Confirmed in Live Event Search');
         }
 
         $dateParam = ! empty($validated['date']) ? Carbon::parse($validated['date'])->format('d/m/Y') : null;

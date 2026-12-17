@@ -56,7 +56,7 @@ class LiveSearchService
     {
         $code = strtoupper(trim($airportCode));
         $countryMode = $code === '';
-        $cacheKey = 'live-search:v5:'.sha1($code.'|'.strtoupper(trim((string) $countryCode)).'|'.($date ?? 'all'));
+        $cacheKey = 'live-search:v6:'.sha1($code.'|'.strtoupper(trim((string) $countryCode)).'|'.($date ?? 'all'));
 
         if (! $refresh && Cache::has($cacheKey)) {
             return Cache::get($cacheKey);
@@ -246,6 +246,8 @@ class LiveSearchService
             'scope' => $e->scope,
             'source_url' => $e->source_url,
             'source_name' => $e->source_name,
+            'grade' => $e->grade,
+            'is_verified' => (bool) $e->is_verified,
         ])->all();
     }
 

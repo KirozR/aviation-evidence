@@ -102,7 +102,9 @@ class EocCsvImportService
 
             $grade = $data['grade'] ?? '';
             if (! in_array($grade, ['official_record', 'reputable_reporting', 'unverified_lead'], true)) {
-                $grade = $sourceUrl !== '' ? 'reputable_reporting' : 'unverified_lead';
+                // Missing/invalid grades never default to reputable: a URL
+                // alone is not evidence of publisher quality.
+                $grade = 'unverified_lead';
             }
 
             $isVerified = in_array(strtolower($data['is_verified'] ?? ''), ['1', 'true', 'yes', 'y'], true);
@@ -138,7 +140,7 @@ class EocCsvImportService
                 if ($updates !== []) {
                     $existing->update($updates);
                     $updated++;
-                    $this->learnDomain($sourceUrl, $grade);
+                    $this->learnDomain($sourceUrl, $grade, $isVerified);
                 } else {
                     $skipped++;
                 }
@@ -161,19 +163,19 @@ class EocCsvImportService
                 'is_verified' => $isVerified,
             ]);
             $imported++;
-            $this->learnDomain($sourceUrl, $grade);
+            $this->learnDomain($sourceUrl, $grade, $isVerified);
         }
 
         return ['imported' => $imported, 'updated' => $updated, 'skipped' => $skipped, 'errors' => $errors];
     }
 
     /**
-     * Learn: publishers behind verified imports become trusted sources
-     * for future Live Event Searches.
+     * Learn: publishers behind verified, non-lead imports become trusted
+     * sources for future Live Event Searches.
      */
-    private function learnDomain(string $sourceUrl, string $grade): void
+    private function learnDomain(string $sourceUrl, string $grade, bool $isVerified = false): void
     {
-        if ($sourceUrl === '' || $grade === 'unverified_lead') {
+        if ($sourceUrl === '' || $grade === 'unverified_lead' || ! $isVerified) {
             return;
         }
 

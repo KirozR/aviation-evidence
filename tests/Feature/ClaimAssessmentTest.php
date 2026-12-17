@@ -114,4 +114,60 @@ class ClaimAssessmentTest extends TestCase
         $this->assertStringContainsString('Barcelona airport closure (test event)', $result['leg_results'][0]['message']);
         $this->assertStringContainsString('Madrid airport weather closure (test event)', $result['leg_results'][0]['message']);
     }
+
+    public function test_unverified_lead_only_event_does_not_reject_claim(): void
+    {
+        $claim = $this->makeClaim('VY1234', '2026-06-15');
+        $bcn = Airport::where('iata_code', 'BCN')->firstOrFail();
+
+        EocEvent::create([
+            'event_type' => 'airport_closure',
+            'description' => 'Unverified lead about Barcelona closure',
+            'start_date' => '2026-06-15',
+            'end_date' => '2026-06-15',
+            'airport_id' => $bcn->id,
+            'scope' => 'airport',
+            'grade' => 'unverified_lead',
+            'is_verified' => false,
+        ]);
+
+        $result = app(ClaimAssessmentService::class)->assess($claim);
+
+        $this->assertEquals('no_eoc', $result['booking_status']);
+        $this->assertEquals('Pursue', $result['recommendation']);
+        $this->assertNull($claim->legs()->first()->fresh()->eoc_event_id);
+    }
+
+    public function test_verified_official_event_preferred_over_unverified_reputable(): void
+    {
+        $claim = $this->makeClaim('VY1234', '2026-06-15');
+        $bcn = Airport::where('iata_code', 'BCN')->firstOrFail();
+
+        EocEvent::create([
+            'event_type' => 'airport_closure',
+            'description' => 'Reputable but unreviewed Barcelona closure report',
+            'start_date' => '2026-06-15',
+            'end_date' => '2026-06-15',
+            'airport_id' => $bcn->id,
+            'scope' => 'airport',
+            'grade' => 'reputable_reporting',
+            'is_verified' => false,
+        ]);
+        $official = EocEvent::create([
+            'event_type' => 'airport_closure',
+            'description' => 'Official Barcelona closure record',
+            'start_date' => '2026-06-15',
+            'end_date' => '2026-06-15',
+            'airport_id' => $bcn->id,
+            'scope' => 'airport',
+            'grade' => 'official_record',
+            'is_verified' => true,
+        ]);
+
+        $result = app(ClaimAssessmentService::class)->assess($claim);
+
+        $this->assertEquals($official->id, $claim->legs()->first()->fresh()->eoc_event_id);
+        $this->assertStringContainsString('Official Barcelona closure record', $result['leg_results'][0]['message']);
+        $this->assertEquals('Recommend Closure', $result['recommendation']);
+    }
 }

@@ -113,6 +113,28 @@ class AnalysisGeneratorTest extends TestCase
         $this->assertStringContainsString('already recorded', $analysis['recommendation']);
     }
 
+    public function test_unverified_lead_only_local_event_changes_recommendation(): void
+    {
+        $this->decider->method('decide')->willReturn([
+            'model' => 'pplx-decider-v1.3',
+            'error' => null,
+            'answers' => [],
+        ]);
+
+        $analysis = $this->generator()->generate(
+            [['title' => 'Heathrow Airport strike disruption', 'snippet' => 'LHR strike', 'date' => '2026-05-14']],
+            [['event_type' => 'airline_strike', 'grade' => 'unverified_lead', 'is_verified' => false]],
+            'LHR',
+            '2026-05-14',
+            0,
+            'United Kingdom',
+            false,
+        );
+
+        $this->assertStringContainsString('Only an unverified lead is recorded', $analysis['recommendation']);
+        $this->assertStringContainsString('a lead alone does not confirm', $analysis['recommendation']);
+    }
+
     public function test_ai_analysis_skipped_when_disabled_by_default(): void
     {
         config(['services.live_search.ai_analysis' => false]);

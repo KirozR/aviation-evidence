@@ -41,7 +41,7 @@
                 <div class="mb-4">
                     <p class="font-medium text-sm mb-1">Already in EoC database for this airport/date:</p>
                     @foreach($result['localEvents'] as $event)
-                        <p class="text-sm text-gray-700">{{ $event['start_label'] }}@if($event['end_label'] && $event['end_label'] !== $event['start_label']) – {{ $event['end_label'] }}@endif · {{ $event['event_type'] }} — {{ $event['description'] }}</p>
+                        <p class="text-sm text-gray-700">{{ $event['start_label'] }}@if($event['end_label'] && $event['end_label'] !== $event['start_label']) – {{ $event['end_label'] }}@endif · {{ $event['event_type'] }} — {{ $event['description'] }} ({{ ($event['grade'] ?? '') === 'official_record' ? 'Official Record' : (($event['grade'] ?? '') === 'reputable_reporting' ? 'Reputable Reporting' : 'Unverified Lead') }})</p>
                     @endforeach
                 </div>
             @endif
@@ -64,6 +64,7 @@
                         <input type="hidden" name="country_code" value="{{ $result['countryCode'] ?? '' }}">
                         <input type="hidden" name="title" value="{{ $item['title'] }}">
                         <input type="hidden" name="url" value="{{ $item['url'] }}">
+                        <input type="hidden" name="domain" value="{{ $item['domain'] ?? '' }}">
                         <input type="hidden" name="source" value="{{ $item['source'] }}">
                         <input type="hidden" name="tier_label" value="{{ $item['tierLabel'] ?? '' }}">
                         <input type="hidden" name="date" value="{{ $item['date'] ?? $result['date'] }}">
@@ -90,6 +91,7 @@
                             <input type="hidden" name="country_code" value="{{ $result['countryCode'] ?? '' }}">
                             <input type="hidden" name="title" value="{{ $item['title'] }}">
                             <input type="hidden" name="url" value="{{ $item['url'] }}">
+                        <input type="hidden" name="domain" value="{{ $item['domain'] ?? '' }}">
                             <input type="hidden" name="source" value="{{ $item['source'] }}">
                             <input type="hidden" name="tier_label" value="Unverified">
                             <input type="hidden" name="date" value="{{ $item['date'] ?? $result['date'] }}">

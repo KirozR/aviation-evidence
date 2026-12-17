@@ -91,8 +91,14 @@ class AnalysisGenerator
                 ->all();
         }
 
-        if (! empty($localEvents)) {
+        $hasCuratedEvent = collect($localEvents)->contains(
+            fn ($e) => ($e['grade'] ?? 'reputable_reporting') !== 'unverified_lead'
+        );
+
+        if ($hasCuratedEvent) {
             $recommendation = 'A matching EoC event is already recorded in the local database (see below). A human assessor should decide the claim outcome; the system only recommends.';
+        } elseif (! empty($localEvents)) {
+            $recommendation = 'Only an unverified lead is recorded in the local database (see below) — review it before relying on it; a lead alone does not confirm extra ordinary circumstances.';
         } elseif ($results !== []) {
             $recommendation = 'Live reports were found but no matching local EoC record exists. Verify the event from the sources below, then record it in the database (or assess manually) before relying on it.';
         } else {

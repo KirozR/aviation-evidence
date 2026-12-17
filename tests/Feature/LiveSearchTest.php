@@ -440,8 +440,62 @@ class LiveSearchTest extends TestCase
             'grade' => 'unverified_lead',
         ]);
 
+        // An unverified lead is not a verified record.
+        $event = EocEvent::where('source_url', 'https://unknown-news.example/strike-1')->firstOrFail();
+        $this->assertFalse($event->is_verified);
+
         // No tier label was confirmed, so the publisher is not learned as trusted.
         $this->assertDatabaseMissing('trusted_domains', ['domain' => 'unknown-news.example']);
+    }
+
+    public function test_tampered_tier_label_cannot_upgrade_unknown_source(): void
+    {
+        $country = Country::create(['name' => 'United Kingdom', 'code' => 'GB']);
+        Airport::create(['iata_code' => 'LHR', 'name' => 'London Heathrow Airport', 'country_id' => $country->id]);
+        $user = $this->makeUser('tampered@example.com');
+
+        $payload = [
+            'airport_code' => 'LHR',
+            'title' => 'Airline staff strike halts flights at Heathrow Airport',
+            'url' => 'https://unknown-news.example/strike-official',
+            'domain' => 'www.reuters.com',
+            'source' => 'Unknown News',
+            'tier_label' => 'Official',
+            'date' => '2026-05-14',
+            'snippet' => 'Flights cancelled amid a Heathrow Airport staff strike',
+        ];
+
+        $this->actingAs($user)->post('/search/live/save', $payload);
+
+        $event = EocEvent::where('source_url', 'https://unknown-news.example/strike-official')->firstOrFail();
+        $this->assertSame('unverified_lead', $event->grade);
+        $this->assertFalse($event->is_verified);
+        $this->assertDatabaseMissing('trusted_domains', ['domain' => 'unknown-news.example']);
+    }
+
+    public function test_google_news_redirect_save_derives_tier_from_publisher_domain(): void
+    {
+        $country = Country::create(['name' => 'United Kingdom', 'code' => 'GB']);
+        Airport::create(['iata_code' => 'LHR', 'name' => 'London Heathrow Airport', 'country_id' => $country->id]);
+        $user = $this->makeUser('google-redirect@example.com');
+
+        $payload = [
+            'airport_code' => 'LHR',
+            'title' => 'Heathrow Airport strike disruption hits travel',
+            'url' => 'https://news.google.com/rss/articles/redirect-token-1',
+            'domain' => 'www.reuters.com',
+            'source' => 'Reuters',
+            'tier_label' => 'Unverified',
+            'date' => '2026-05-14',
+            'snippet' => 'Flights at LHR disrupted amid strike action at Heathrow Airport',
+        ];
+
+        $this->actingAs($user)->post('/search/live/save', $payload);
+
+        $event = EocEvent::where('source_url', 'https://news.google.com/rss/articles/redirect-token-1')->firstOrFail();
+        $this->assertSame('reputable_reporting', $event->grade);
+        $this->assertTrue($event->is_verified);
+        $this->assertDatabaseHas('trusted_domains', ['domain' => 'reuters.com', 'tier' => 'Reputable']);
     }
 
     public function test_live_result_saved_with_search_date_spans_article_and_search_dates(): void
