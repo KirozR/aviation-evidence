@@ -9,17 +9,33 @@ use Illuminate\Support\Facades\Cache;
  * Deep module for source reputation: domain normalization, official /
  * reputable / local lists, and domains learned into trusted_domains.
  * Wikipedia domains are always excluded (product decision).
+ *
+ * Trust is exact-domain based only: a domain is Official when it is a
+ * government suffix or matches the curated official/airline lists, and
+ * Reputable/Local when it matches those lists or a learned domain.
+ * Matching is by registrable suffix (news.bbc.co.uk matches bbc.co.uk),
+ * never by substring, so lookalike domains (evilreuters.com,
+ * fakeairportblog.com) do not inherit trust.
  */
 class SourceTierEvaluator
 {
     /**
      * @return array{0: int, 1: string}|null [tier, label]
+     *
+     * The $distinctive parameter is retained for call-site compatibility
+     * and is intentionally unused: airport-name tokens must never confer
+     * Official status on a domain.
      */
     public function evaluate(string $domain, array $distinctive = []): ?array
     {
-        $d = strtolower(preg_replace('/^www\./', '', trim($domain)) ?? '');
+        $d = $this->normalize($domain);
         if ($d === '' || $d === 'wikipedia.org' || str_ends_with($d, '.wikipedia.org')) {
             return null;
+        }
+
+        if (str_ends_with($d, '.gov') || str_ends_with($d, '.gov.uk') || str_ends_with($d, '.gouv.fr')
+            || str_ends_with($d, '.europa.eu')) {
+            return [1, 'Official'];
         }
 
         $officialExact = [
@@ -37,31 +53,20 @@ class SourceTierEvaluator
             'aegeanair.com', 'lot.com', 'wizzair.com', 'jet2.com',
             'virginatlantic.com', 'emirates.com', 'qatarairways.com',
             'etihad.com', 'turkishairlines.com',
+            'lufthansa.com', 'lufthansagroup.com',
         ];
-        $airportDomain = str_contains($d, 'airport')
-            || str_contains($d, 'heathrow')
-            || str_starts_with($d, 'fly'.$this->domainToken($distinctive));
-        foreach ($distinctive as $token) {
-            if (strlen($token) >= 4 && (str_contains($d, $token.'-airport') || $d === $token.'.com')) {
-                $airportDomain = true;
-                break;
-            }
-        }
-        if (str_ends_with($d, '.gov') || str_ends_with($d, '.gov.uk') || str_ends_with($d, '.gouv.fr')
-            || str_ends_with($d, '.europa.eu')
-            || in_array($d, $officialExact, true)
-            || $airportDomain
-            || str_contains($d, 'lufthansa')
-            || in_array($d, $airlineOfficial, true)) {
+        if ($this->matchesAny($d, [...$officialExact, ...$airlineOfficial])) {
             return [1, 'Official'];
         }
 
         // Domains learned from verified imports / human-confirmed saves.
+        // Learned tiers win over the built-in reputable/local lists.
         $learned = Cache::remember('trusted-domains-map', 600, fn () => TrustedDomain::pluck('tier', 'domain')->all());
-        if (isset($learned[$d])) {
+        $learnedTier = $this->matchMap($d, $learned);
+        if ($learnedTier !== null) {
             $ranks = ['Official' => 1, 'Reputable' => 2, 'Local news' => 3];
-            if (isset($ranks[$learned[$d]])) {
-                return [$ranks[$learned[$d]], $learned[$d]];
+            if (isset($ranks[$learnedTier])) {
+                return [$ranks[$learnedTier], $learnedTier];
             }
         }
 
@@ -83,7 +88,7 @@ class SourceTierEvaluator
             'nytimes.com', 'wsj.com', 'washingtonpost.com',
             'thetimes.co.uk', 'telegraph.co.uk', 'economist.com', 'pbs.org',
         ];
-        if (in_array($d, $reputable, true)) {
+        if ($this->matchesAny($d, $reputable)) {
             return [2, 'Reputable'];
         }
 
@@ -98,7 +103,7 @@ class SourceTierEvaluator
             'dailyrecord.co.uk', 'scotsman.com', 'heraldscotland.com',
             'walesonline.co.uk', 'belfasttelegraph.co.uk',
         ];
-        if (in_array($d, $local, true)) {
+        if ($this->matchesAny($d, $local)) {
             return [3, 'Local news'];
         }
 
@@ -110,17 +115,43 @@ class SourceTierEvaluator
         return $this->evaluate($domain, $distinctive) !== null;
     }
 
-    /**
-     * @param  list<string>  $distinctive
-     */
-    private function domainToken(array $distinctive): string
+    private function normalize(string $domain): string
     {
-        foreach ($distinctive as $token) {
-            if (strlen($token) >= 4) {
-                return $token;
+        $d = strtolower(trim($domain));
+        $d = preg_replace('/^www\./', '', $d) ?? $d;
+
+        return rtrim($d, '.');
+    }
+
+    /**
+     * Registrable-suffix match: true when the domain equals a listed
+     * domain or is a subdomain of one. Longest match wins because the
+     * full domain is checked before stripping leading labels.
+     *
+     * @param  list<string>  $listed
+     */
+    private function matchesAny(string $domain, array $listed): bool
+    {
+        return $this->matchMap($domain, array_fill_keys($listed, true)) !== null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $map
+     */
+    private function matchMap(string $domain, array $map): mixed
+    {
+        $candidate = $domain;
+        while ($candidate !== '') {
+            if (array_key_exists($candidate, $map)) {
+                return $map[$candidate];
             }
+            $dot = strpos($candidate, '.');
+            if ($dot === false) {
+                return null;
+            }
+            $candidate = substr($candidate, $dot + 1);
         }
 
-        return '';
+        return null;
     }
 }

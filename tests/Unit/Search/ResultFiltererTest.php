@@ -267,4 +267,22 @@ class ResultFiltererTest extends TestCase
         $this->assertCount(1, $filtered);
         $this->assertSame('Unverified', $filtered[0]['tierLabel']);
     }
+
+    public function test_fake_airport_domain_is_unverified_not_official_and_ranks_below_reuters(): void
+    {
+        $fake = $this->makeResult([
+            'title' => 'Heathrow Airport strike disruption hits travel',
+            'url' => 'https://fakeheathrownews.com/story-9',
+            'domain' => 'fakeheathrownews.com',
+            'source' => 'Fake Heathrow News',
+            'snippet' => 'Flights at LHR disrupted amid strike action at Heathrow Airport',
+        ]);
+        $reuters = $this->makeResult();
+
+        $filtered = $this->filterer->filter([$fake, $reuters], $this->criteria());
+
+        $this->assertCount(2, $filtered);
+        $this->assertSame('https://www.reuters.com/story-1', $filtered[0]['url']);
+        $this->assertSame('Unverified', $filtered[1]['tierLabel']);
+    }
 }
