@@ -61,11 +61,14 @@ return [
     // Master switch for hosted AI calls (see NVIDIA_AI_ENABLED in .env).
     'nvidia_ai_enabled' => env('NVIDIA_AI_ENABLED', true),
 
-    // Live Search AI analysis (Perplexity Decider) is opt-in only: the
-    // deterministic report is the default, and no hosted call is made
-    // unless this is explicitly enabled.
+    // Live Search AI analysis is opt-in only: the deterministic report is the
+    // default, and no hosted call is made unless this is explicitly enabled.
     'live_search' => [
         'ai_analysis' => env('LIVE_SEARCH_AI_ANALYSIS', false),
+        'provider' => env('LIVE_SEARCH_AI_PROVIDER'),
+        'model' => env('LIVE_SEARCH_AI_MODEL'),
+        'freellmapi_model' => env('LIVE_SEARCH_AI_FREELLMAPI_MODEL'),
+        'timeout' => env('LIVE_SEARCH_AI_TIMEOUT_SECONDS', 20),
     ],
 
     /*

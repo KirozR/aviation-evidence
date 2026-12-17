@@ -195,10 +195,71 @@
     @endif
 
     @if($question !== '' && $result && !empty($result['report']))
-        @php $r = $result['report']; @endphp
+        @php
+            $r = $result['report'];
+            $aiS = $r['ai_synthesis'] ?? null;
+        @endphp
+        @if(is_array($aiS))
+            <section class="bg-white p-6 rounded shadow mb-6" id="ai-synthesis">
+                <h3 class="font-bold text-lg mb-1">AI-assisted synthesis — advisory only</h3>
+                @if(($aiS['status'] ?? '') === 'ok')
+                    <p class="text-xs text-gray-500 mb-3">
+                        Optional AI synthesis over the kept sources @if(!empty($aiS['model'])) ({{ $aiS['model'] }})@endif.
+                        Advisory only — it never changes source tiers, verification, approval defaults or saves anything.
+                    </p>
+                    <p class="text-sm text-gray-800 mb-3">{{ $aiS['summary'] }}</p>
+                    <dl class="grid grid-cols-1 gap-1 text-sm text-gray-700">
+                        <div>
+                            <dt class="inline font-semibold">AI suggested scope:</dt>
+                            <dd class="inline">
+                                @if(!empty($aiS['suggested_scope']))
+                                    {{ $aiS['suggested_scope']['scope'] }}@if(!empty($aiS['suggested_scope']['airports'])) — {{ implode(', ', $aiS['suggested_scope']['airports']) }}@endif
+                                    @if(!empty($aiS['suggested_scope']['date_from'])) · {{ $aiS['suggested_scope']['date_from'] }}@if(!empty($aiS['suggested_scope']['date_to']) && $aiS['suggested_scope']['date_to'] !== $aiS['suggested_scope']['date_from']) to {{ $aiS['suggested_scope']['date_to'] }}@endif @endif
+                                    @if(!empty($aiS['suggested_scope']['rationale'])) — {{ $aiS['suggested_scope']['rationale'] }}@endif
+                                @else
+                                    not suggested
+                                @endif
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="inline font-semibold">AI affected airports:</dt>
+                            <dd class="inline">{{ !empty($aiS['affected_airports']) ? implode(', ', $aiS['affected_airports']) : 'none identified' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="inline font-semibold">AI dates:</dt>
+                            <dd class="inline">{{ !empty($aiS['dates']) ? implode(', ', $aiS['dates']) : 'none identified' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="inline font-semibold">AI gaps / cautions:</dt>
+                            <dd class="inline">
+                                @forelse(($aiS['gaps'] ?? []) as $gap)
+                                    {{ $gap }}@if(!$loop->last); @endif
+                                @empty
+                                    none listed
+                                @endforelse
+                            </dd>
+                        </div>
+                    </dl>
+                    @if(!empty($aiS['citations']))
+                        <div class="mt-3 text-xs text-gray-600">
+                            <span class="font-semibold">Cited sources:</span>
+                            @foreach($aiS['citations'] as $citation)
+                                <span class="mr-2">[{{ $citation['id'] }}] <a href="{{ $citation['linkUrl'] }}" target="_blank" rel="noopener" class="text-blue-700 hover:underline">{{ $citation['publisher'] !== '' ? $citation['publisher'] : 'Source' }}</a>@if($citation['date']) ({{ $citation['date'] }})@endif</span>
+                            @endforeach
+                        </div>
+                    @endif
+                    <p class="text-xs text-amber-700 mt-3">Advisory only — the deterministic report below and its approval defaults are authoritative; review the linked sources yourself.</p>
+                @else
+                    <p class="text-sm text-gray-700"><span class="font-semibold">{{ $aiS['label'] ?? 'AI analysis unavailable' }}</span> — {{ $aiS['message'] ?? 'No AI synthesis was produced.' }}</p>
+                @endif
+            </section>
+        @endif
         <section class="bg-white p-6 rounded shadow mb-6">
             <h3 class="font-bold text-lg mb-1">Research Report — {{ $r['target_label'] }}@if($r['date_label']){{ $r['date_label'] }}@endif</h3>
-            <p class="text-xs text-gray-500 mb-3">Deterministic, source-only report from {{ $result['totalFound'] }} kept source(s) and {{ $result['filteredOutCount'] }} filtered-out candidate(s). No AI opinion is used; nothing is saved to EoC automatically.</p>
+            <p class="text-xs text-gray-500 mb-3">
+                Deterministic, source-only report from {{ $result['totalFound'] }} kept source(s) and {{ $result['filteredOutCount'] }} filtered-out candidate(s).
+                @if(($aiS['status'] ?? '') === 'ok') AI-assisted synthesis is shown separately above and is advisory only; this report is deterministic. @else No AI opinion is used; nothing is saved to EoC automatically. @endif
+            </p>
             <p class="text-sm text-gray-800 mb-4">{{ $r['summary'] }}</p>
 
             <table class="w-full text-sm text-left mb-4">
@@ -267,10 +328,12 @@
                 <p class="text-xs text-amber-700 mt-2">Advisory only — the suggestion saves nothing. A human must review the linked sources, choose the airport(s)/country scope and dates, and explicitly approve any EoC record in the form below.</p>
             </div>
 
-            <div class="bg-gray-50 border border-gray-200 rounded-md p-4 mb-4">
-                <h4 class="font-semibold text-sm mb-1">{{ $r['ai']['label'] }}</h4>
-                <p class="text-sm text-gray-700">{{ $r['ai']['message'] }}</p>
-            </div>
+            @if(!is_array($aiS))
+                <div class="bg-gray-50 border border-gray-200 rounded-md p-4 mb-4">
+                    <h4 class="font-semibold text-sm mb-1">{{ $r['ai']['label'] }}</h4>
+                    <p class="text-sm text-gray-700">{{ $r['ai']['message'] }}</p>
+                </div>
+            @endif
 
             <h4 class="font-bold mb-2">Sources (judged by real publisher)</h4>
             @if(!empty($r['sources']))

@@ -42,6 +42,7 @@ class LiveSearchService
         protected ?MetroClusterResolver $metroClusters = null,
         protected ?ResearchReportBuilder $reportBuilder = null,
         protected ?ReportTokenStore $reportTokens = null,
+        protected ?AiReportSynthesizer $aiSynthesizer = null,
     ) {
         $this->decider ??= app(PerplexityDecider::class);
         $this->tierEvaluator ??= new SourceTierEvaluator;
@@ -51,6 +52,7 @@ class LiveSearchService
         $this->engines ??= $this->defaultEngines();
         $this->reportBuilder ??= new ResearchReportBuilder;
         $this->reportTokens ??= app(ReportTokenStore::class);
+        $this->aiSynthesizer ??= app(AiReportSynthesizer::class);
     }
 
     /**
@@ -158,7 +160,7 @@ class LiveSearchService
             return $this->clarificationPayload($intent);
         }
 
-        $cacheKey = 'live-search:v7:question:'.sha1((string) json_encode($intent->canonical()));
+        $cacheKey = 'live-search:v8:question:'.sha1((string) json_encode($intent->canonical()));
         if (! $refresh && Cache::has($cacheKey)) {
             $cached = Cache::get($cacheKey);
             if (is_array($cached)) {
@@ -287,6 +289,7 @@ class LiveSearchService
             probeSearched: $plan->hasProbe(),
             filteredOut: $filteredOut,
         );
+        $report['ai_synthesis'] = $this->aiSynthesizer->synthesize($intent, $report);
 
         $payload = new LiveSearchPayload(
             airportCode: $code,
