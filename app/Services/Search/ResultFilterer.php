@@ -54,7 +54,16 @@ class ResultFilterer
         $kept = [];
         $date = $criteria->date;
 
+        // Undated ("live") searches must stay current: dated results older
+        // than 180 days are dropped. Undated results are kept (they sort
+        // below dated ones). Dated searches use the window below instead.
+        $recencyCutoff = $date ? null : now()->subDays(180)->toDateString();
+
         foreach ($results as $result) {
+            if ($recencyCutoff && ! empty($result['date']) && $result['date'] < $recencyCutoff) {
+                continue;
+            }
+
             $tier = $this->tierEvaluator->evaluate($result['domain'] ?? '', $distinctive);
             if ($tier === null) {
                 // Unknown publisher: keep only when location, date and
@@ -103,12 +112,13 @@ class ResultFilterer
                     continue;
                 }
             } else {
-                $mention = $this->airportMention($text, $criteria->code, $distinctive, $cityTokens, $criteria->countryName, $criteria->metroAirportCodes);
-                // Generic airport-event coverage (e.g. a regional ground-stop
-                // headline that does not name this airport in the snippet)
-                // counts, but less than an explicit airport mention.
-                $genericScore = preg_match('/\b(airports?|flights?|airspace|air traffic|ground stop|faa)\b/i', $text) ? 30 : 0;
-                $mentionScore = max($mention['score'], $genericScore);
+                // Airport searches require an explicit location signal:
+                // the airport code/name, its city, a metro sibling, a
+                // regional alias, or the country with scope wording.
+                // Generic aviation-event coverage alone (a story about a
+                // different airport) is not enough.
+                $mention = $this->airportMention($text, $criteria->code, $distinctive, $cityTokens, $criteria->countryName, $criteria->metroAirportCodes, $criteria->regionAliases);
+                $mentionScore = $mention['score'];
                 if ($mentionScore === 0) {
                     continue;
                 }
@@ -167,6 +177,12 @@ class ResultFilterer
             }
         }
 
+        foreach ($criteria->regionAliases as $alias) {
+            if ($alias !== '' && preg_match('/\b'.preg_quote($alias, '/').'\b/i', $text)) {
+                return true;
+            }
+        }
+
         return false;
     }
 
@@ -196,9 +212,10 @@ class ResultFilterer
      * @param  list<string>  $distinctive
      * @param  list<string>  $cityTokens
      * @param  list<string>  $metroAirportCodes
+     * @param  list<string>  $regionAliases
      * @return array{any: bool, score: int}
      */
-    private function airportMention(string $text, string $code, array $distinctive, array $cityTokens, ?string $countryName, array $metroAirportCodes = []): array
+    private function airportMention(string $text, string $code, array $distinctive, array $cityTokens, ?string $countryName, array $metroAirportCodes = [], array $regionAliases = []): array
     {
         $score = 0;
 
@@ -219,18 +236,28 @@ class ResultFilterer
                 break;
             }
         }
-        if ($cityMentioned && preg_match('/\b(airport|airspace|flight|airline|air traffic|atc)\b/i', $text)) {
+        if ($cityMentioned && preg_match('/\b(airport\w*|airspace|flight\w*|airline\w*|air traffic|atc)\b/i', $text)) {
             $score = max($score, 25);
         }
 
+        // Country name alone is not enough in airport mode: the source
+        // must use scope wording that points beyond a single airport.
         if ($countryName && stripos($text, $countryName) !== false
-            && preg_match('/\b(airspace|air traffic|atc|nationwide|country-wide|strike\w*|closure\w*|disrupt\w*|cancel\w*|ground stop)\b/i', $text)) {
+            && preg_match('/\b(nationwide|country-wide|countrywide|across the country|all airports|multiple airports|several airports|airspace)\b/i', $text)) {
             $score = max($score, 25);
+        }
+
+        foreach ($regionAliases as $alias) {
+            if ($alias !== '' && preg_match('/\b'.preg_quote($alias, '/').'\b/i', $text)
+                && preg_match('/\b(airport\w*|airspace|flight\w*|airline\w*|air traffic|atc|strike\w*|closure\w*|disrupt\w*|cancel\w*|ground stop\w*)\b/i', $text)) {
+                $score = max($score, 25);
+                break;
+            }
         }
 
         foreach ($metroAirportCodes as $metroCode) {
             if ($metroCode !== '' && $metroCode !== $code && preg_match('/\b'.preg_quote($metroCode, '/').'\b/', $text)
-                && preg_match('/\b(airport|airspace|flight|airline|air traffic|atc|strike\w*|closure\w*|disrupt\w*|cancel\w*|ground stop)\b/i', $text)) {
+                && preg_match('/\b(airport\w*|airspace|flight\w*|airline\w*|air traffic|atc|strike\w*|closure\w*|disrupt\w*|cancel\w*|ground stop\w*)\b/i', $text)) {
                 $score = max($score, 25);
                 break;
             }

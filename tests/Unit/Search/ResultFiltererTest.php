@@ -45,10 +45,11 @@ class ResultFiltererTest extends TestCase
             airportName: $overrides['airportName'] ?? 'London Heathrow Airport',
             city: $overrides['city'] ?? 'London',
             countryName: $overrides['countryName'] ?? 'United Kingdom',
-            date: $overrides['date'] ?? '2026-05-14',
+            date: array_key_exists('date', $overrides) ? $overrides['date'] : '2026-05-14',
             countryMode: $overrides['countryMode'] ?? false,
             countryAirportCodes: $overrides['countryAirportCodes'] ?? [],
             metroAirportCodes: $overrides['metroAirportCodes'] ?? [],
+            regionAliases: $overrides['regionAliases'] ?? [],
         );
     }
 
@@ -157,5 +158,113 @@ class ResultFiltererTest extends TestCase
 
         $this->assertCount(2, $filtered);
         $this->assertSame('Official', $filtered[0]['tierLabel']);
+    }
+
+    public function test_undated_search_drops_results_older_than_180_days(): void
+    {
+        $recent = $this->makeResult([
+            'date' => now()->subDays(10)->toDateString(),
+        ]);
+        $old = $this->makeResult([
+            'url' => 'https://www.reuters.com/story-old',
+            'date' => now()->subDays(400)->toDateString(),
+        ]);
+
+        $filtered = $this->filterer->filter([$old, $recent], $this->criteria(['date' => null]));
+
+        $this->assertCount(1, $filtered);
+        $this->assertSame('https://www.reuters.com/story-1', $filtered[0]['url']);
+    }
+
+    public function test_dated_search_drops_wrong_city_only_result(): void
+    {
+        $manchester = $this->makeResult([
+            'title' => 'Manchester Airport chaos as flights cancelled',
+            'url' => 'https://www.manchestereveningnews.co.uk/man-1',
+            'domain' => 'manchestereveningnews.co.uk',
+            'source' => 'Manchester Evening News',
+            'snippet' => 'More than 40 flights cancelled and delays mount amid UK travel disruption at Manchester Airport',
+            'date' => '2026-05-15',
+        ]);
+
+        $filtered = $this->filterer->filter([$manchester], $this->criteria());
+
+        $this->assertCount(0, $filtered);
+    }
+
+    public function test_country_name_without_scope_wording_dropped_in_airport_mode(): void
+    {
+        $generic = $this->makeResult([
+            'title' => 'UK travel disruption hits flights',
+            'url' => 'https://www.reuters.com/generic-1',
+            'snippet' => 'Flights cancelled and delayed amid United Kingdom travel disruption at airports',
+        ]);
+
+        $filtered = $this->filterer->filter([$generic], $this->criteria());
+
+        $this->assertCount(0, $filtered);
+    }
+
+    public function test_country_name_with_scope_wording_kept_in_airport_mode(): void
+    {
+        $scoped = $this->makeResult([
+            'title' => 'United Kingdom airspace closed nationwide',
+            'url' => 'https://www.reuters.com/scoped-1',
+            'snippet' => 'Airspace closed nationwide across the United Kingdom and flights were cancelled',
+        ]);
+
+        $filtered = $this->filterer->filter([$scoped], $this->criteria());
+
+        $this->assertCount(1, $filtered);
+    }
+
+    public function test_region_alias_keeps_dmv_result_for_iad(): void
+    {
+        $dmv = $this->makeResult([
+            'title' => 'Ground stops issued at all main airports across the DMV for stormy weather',
+            'url' => 'https://wjla.com/news/local/ground-stops-dmv',
+            'domain' => 'wjla.com',
+            'source' => 'WJLA',
+            'snippet' => 'Ground stops issued at all main airports across the DMV for stormy weather',
+            'date' => '2026-07-28',
+        ]);
+
+        $filtered = $this->filterer->filter([$dmv], $this->criteria([
+            'code' => 'IAD',
+            'airportName' => 'Washington Dulles International Airport',
+            'city' => 'Dulles',
+            'countryName' => 'United States',
+            'date' => '2026-07-28',
+            'metroAirportCodes' => ['DCA', 'BWI'],
+            'regionAliases' => ['DMV', 'Washington DC'],
+        ]));
+
+        $this->assertCount(1, $filtered);
+        $this->assertSame('Local news', $filtered[0]['tierLabel']);
+    }
+
+    public function test_region_alias_allows_unverified_dmv_result_for_iad(): void
+    {
+        $dmv = $this->makeResult([
+            'title' => 'Ground stops across the DMV halt flights in stormy weather',
+            'url' => 'https://unknown-travel-news.example.com/dmv-storm',
+            'domain' => 'unknown-travel-news.example.com',
+            'source' => 'Unknown Travel News',
+            'snippet' => 'Ground stops issued at airports across the DMV for stormy weather, flights cancelled',
+            'date' => '2026-07-28',
+        ]);
+
+        $filtered = $this->filterer->filter([$dmv], $this->criteria([
+            'code' => 'IAD',
+            'airportName' => 'Washington Dulles International Airport',
+            'city' => 'Dulles',
+            'countryName' => 'United States',
+            'date' => '2026-07-28',
+            'metroAirportCodes' => ['DCA', 'BWI'],
+            'regionAliases' => ['DMV', 'Washington DC'],
+        ]));
+
+        $this->assertCount(1, $filtered);
+        $this->assertSame('Unverified', $filtered[0]['tierLabel']);
     }
 }

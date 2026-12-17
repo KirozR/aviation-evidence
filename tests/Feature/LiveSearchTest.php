@@ -10,6 +10,7 @@ use App\Models\CourtDecision;
 use App\Models\EocEvent;
 use App\Models\TrustedDomain;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -545,5 +546,67 @@ class LiveSearchTest extends TestCase
             ->assertSee('Heathrow Airport strike disruption hits travel');
 
         Http::assertNotSent(fn ($request) => str_contains($request->url(), 'integrate.api.nvidia.com'));
+    }
+
+    public function test_dated_airport_search_drops_wrong_city_only_result(): void
+    {
+        $country = Country::create(['name' => 'United Kingdom', 'code' => 'GB']);
+        Airport::create(['iata_code' => 'LHR', 'name' => 'London Heathrow Airport', 'country_id' => $country->id]);
+
+        $googleRss = <<<'XML'
+        <?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0"><channel>
+          <item>
+            <title>Manchester Airport chaos: 40+ flights cancelled as UK travel disruption hits</title>
+            <link>https://www.manchestereveningnews.co.uk/man-1</link>
+            <pubDate>Thu, 14 May 2026 09:00:00 GMT</pubDate>
+            <source url="https://www.manchestereveningnews.co.uk">Manchester Evening News</source>
+            <description>More than 40 flights cancelled amid UK travel disruption at Manchester Airport</description>
+          </item>
+        </channel></rss>
+        XML;
+
+        Http::fake(['news.google.com/*' => Http::response($googleRss, 200)]);
+
+        $this->actingAs($this->makeUser('wrong-city@example.com'))
+            ->get('/search/live?airport=LHR&date=2026-05-14')
+            ->assertOk()
+            ->assertSee('Analytical Report')
+            ->assertDontSee('Manchester Airport chaos');
+    }
+
+    public function test_undated_search_drops_old_articles_and_keeps_recent(): void
+    {
+        $country = Country::create(['name' => 'United Kingdom', 'code' => 'GB']);
+        Airport::create(['iata_code' => 'LHR', 'name' => 'London Heathrow Airport', 'country_id' => $country->id]);
+
+        $recentPub = Carbon::now()->subDays(10)->format('D, d M Y H:i:s');
+        $oldPub = Carbon::now()->subDays(400)->format('D, d M Y H:i:s');
+
+        $googleRss = '<?xml version="1.0" encoding="UTF-8"?>'
+            .'<rss version="2.0"><channel>'
+            .'<item>'
+            .'<title>Heathrow Airport strike disruption hits travel</title>'
+            .'<link>https://www.reuters.com/recent-1</link>'
+            .'<pubDate>'.$recentPub.' GMT</pubDate>'
+            .'<source url="https://www.reuters.com">Reuters</source>'
+            .'<description>Flights at LHR disrupted amid strike action at Heathrow Airport</description>'
+            .'</item>'
+            .'<item>'
+            .'<title>Heathrow Airport security strike chaos in 2025</title>'
+            .'<link>https://www.reuters.com/old-1</link>'
+            .'<pubDate>'.$oldPub.' GMT</pubDate>'
+            .'<source url="https://www.reuters.com">Reuters</source>'
+            .'<description>Flights at LHR cancelled amid Heathrow Airport security strike action</description>'
+            .'</item>'
+            .'</channel></rss>';
+
+        Http::fake(['news.google.com/*' => Http::response($googleRss, 200)]);
+
+        $this->actingAs($this->makeUser('undated-recency@example.com'))
+            ->get('/search/live?airport=LHR')
+            ->assertOk()
+            ->assertSee('Heathrow Airport strike disruption hits travel')
+            ->assertDontSee('security strike chaos in 2025');
     }
 }

@@ -56,7 +56,7 @@ class LiveSearchService
     {
         $code = strtoupper(trim($airportCode));
         $countryMode = $code === '';
-        $cacheKey = 'live-search:v4:'.sha1($code.'|'.strtoupper(trim((string) $countryCode)).'|'.($date ?? 'all'));
+        $cacheKey = 'live-search:v5:'.sha1($code.'|'.strtoupper(trim((string) $countryCode)).'|'.($date ?? 'all'));
 
         if (! $refresh && Cache::has($cacheKey)) {
             return Cache::get($cacheKey);
@@ -108,6 +108,7 @@ class LiveSearchService
             countryMode: $countryMode,
             countryAirportCodes: $countryAirportCodes,
             metroAirportCodes: $metroAirportCodes,
+            regionAliases: $context['regionAliases'],
         ));
         $filteredOut = count($results) - count($filtered);
         $results = $filtered;
@@ -140,7 +141,7 @@ class LiveSearchService
     }
 
     /**
-     * @return array{airport: Airport|null, country: Country|null, countryName: string|null, airportName: string, corePhrase: string, countryAirportCodes: list<string>, metroAirportCodes: list<string>}
+     * @return array{airport: Airport|null, country: Country|null, countryName: string|null, airportName: string, corePhrase: string, countryAirportCodes: list<string>, metroAirportCodes: list<string>, regionAliases: list<string>}
      */
     private function resolveContext(string $code, bool $countryMode, ?string $countryCode): array
     {
@@ -156,6 +157,7 @@ class LiveSearchService
             ? Airport::where('country_id', $country->id)->pluck('iata_code')->all()
             : [];
         $metroAirportCodes = $countryMode ? [] : $this->metroClusters->getOtherCodes($code);
+        $regionAliases = $countryMode ? [] : $this->metroClusters->getRegionAliases($code);
 
         return [
             'airport' => $airport,
@@ -165,6 +167,7 @@ class LiveSearchService
             'corePhrase' => $corePhrase,
             'countryAirportCodes' => $countryAirportCodes,
             'metroAirportCodes' => $metroAirportCodes,
+            'regionAliases' => $regionAliases,
         ];
     }
 

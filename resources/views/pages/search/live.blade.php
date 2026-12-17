@@ -142,7 +142,7 @@
 
         <section class="mb-6">
             <h3 class="font-bold text-lg mb-3">Live results</h3>
-            @forelse($result['results'] as $item)
+            @forelse(collect($result['results'] ?? [])->where('tierLabel', '!=', 'Unverified') as $item)
                 <article class="bg-white p-4 rounded shadow mb-2">
                     <p class="font-semibold">
                         <a href="{{ $item['url'] }}" target="_blank" rel="noopener" class="text-blue-700 hover:underline">{{ $item['title'] }}</a>
@@ -202,7 +202,6 @@
             @endforeach
         </section>
         @endif
-        </section>
 
         @if($result['engineErrors'])
             <details class="text-sm text-gray-600">

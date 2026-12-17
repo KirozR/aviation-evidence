@@ -36,4 +36,12 @@ class MetroClusterResolverTest extends TestCase
         $this->assertSame([], $this->resolver->getOtherCodes('XXX'));
         $this->assertSame([], $this->resolver->getCluster(''));
     }
+
+    public function test_region_aliases_for_washington_dc_cluster(): void
+    {
+        $this->assertSame(['DMV', 'Washington DC'], $this->resolver->getRegionAliases('IAD'));
+        $this->assertSame(['DMV', 'Washington DC'], $this->resolver->getRegionAliases('DCA'));
+        $this->assertSame([], $this->resolver->getRegionAliases('LHR'));
+        $this->assertSame([], $this->resolver->getRegionAliases(''));
+    }
 }

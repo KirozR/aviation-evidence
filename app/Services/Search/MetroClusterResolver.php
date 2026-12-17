@@ -59,6 +59,18 @@ class MetroClusterResolver
     ];
 
     /**
+     * Regional names news uses for a metro area instead of naming a
+     * specific airport (e.g. "the DMV" / "Washington DC" for IAD/DCA/BWI).
+     *
+     * @var array<string, list<string>>
+     */
+    private const RegionAliases = [
+        'IAD' => ['DMV', 'Washington DC'],
+        'DCA' => ['DMV', 'Washington DC'],
+        'BWI' => ['DMV', 'Washington DC'],
+    ];
+
+    /**
      * Codes in the same metro cluster as the given airport, including itself.
      * Unknown airports resolve to just themselves; an empty code resolves empty.
      *
@@ -88,6 +100,21 @@ class MetroClusterResolver
             $this->getCluster($code),
             fn (string $other) => $other !== $code
         ));
+    }
+
+    /**
+     * Regional aliases for every airport in the same metro cluster.
+     *
+     * @return list<string>
+     */
+    public function getRegionAliases(string $airportCode): array
+    {
+        $aliases = [];
+        foreach ($this->getCluster($airportCode) as $code) {
+            $aliases = array_merge($aliases, self::RegionAliases[$code] ?? []);
+        }
+
+        return array_values(array_unique($aliases));
     }
 
     public function isInSameCluster(string $firstCode, string $secondCode): bool

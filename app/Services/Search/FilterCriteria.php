@@ -10,6 +10,7 @@ class FilterCriteria
     /**
      * @param  list<string>  $countryAirportCodes
      * @param  list<string>  $metroAirportCodes
+     * @param  list<string>  $regionAliases  Regional names for the airport's metro area (e.g. "DMV" for Washington DC airports)
      */
     public function __construct(
         public string $code,
@@ -20,5 +21,6 @@ class FilterCriteria
         public bool $countryMode,
         public array $countryAirportCodes = [],
         public array $metroAirportCodes = [],
+        public array $regionAliases = [],
     ) {}
 }
