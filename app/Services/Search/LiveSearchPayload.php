@@ -14,6 +14,9 @@ class LiveSearchPayload
      * @param  array<string, string>  $engineErrors
      * @param  array<int, array<string, mixed>>  $localEvents
      * @param  array<string, mixed>  $analysis
+     * @param  array<string, mixed>|null  $intent
+     * @param  array<string, mixed>|null  $report
+     * @param  list<array<string, mixed>>|null  $scopeProbe
      */
     public function __construct(
         public string $airportCode,
@@ -30,6 +33,10 @@ class LiveSearchPayload
         public array $localEvents,
         public array $analysis,
         public string $searchedAt,
+        public ?array $intent = null,
+        public ?array $report = null,
+        public ?array $scopeProbe = null,
+        public ?string $question = null,
     ) {}
 
     /**
@@ -52,6 +59,10 @@ class LiveSearchPayload
             'localEvents' => $this->localEvents,
             'analysis' => $this->analysis,
             'searchedAt' => $this->searchedAt,
+            'intent' => $this->intent,
+            'report' => $this->report,
+            'scopeProbe' => $this->scopeProbe,
+            'question' => $this->question,
         ];
     }
 }

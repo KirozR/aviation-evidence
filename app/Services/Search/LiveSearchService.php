@@ -40,6 +40,7 @@ class LiveSearchService
         protected ?ResultFilterer $filterer = null,
         protected ?AnalysisGenerator $analyzer = null,
         protected ?MetroClusterResolver $metroClusters = null,
+        protected ?ResearchReportBuilder $reportBuilder = null,
     ) {
         $this->decider ??= app(PerplexityDecider::class);
         $this->tierEvaluator ??= new SourceTierEvaluator;
@@ -47,6 +48,7 @@ class LiveSearchService
         $this->filterer ??= new ResultFilterer($this->tierEvaluator);
         $this->analyzer ??= new AnalysisGenerator($this->decider);
         $this->engines ??= $this->defaultEngines();
+        $this->reportBuilder ??= new ResearchReportBuilder;
     }
 
     /**
@@ -56,7 +58,7 @@ class LiveSearchService
     {
         $code = strtoupper(trim($airportCode));
         $countryMode = $code === '';
-        $cacheKey = 'live-search:v6:'.sha1($code.'|'.strtoupper(trim((string) $countryCode)).'|'.($date ?? 'all'));
+        $cacheKey = 'live-search:v7:'.sha1($code.'|'.strtoupper(trim((string) $countryCode)).'|'.($date ?? 'all'));
 
         if (! $refresh && Cache::has($cacheKey)) {
             return Cache::get($cacheKey);
@@ -141,6 +143,207 @@ class LiveSearchService
     }
 
     /**
+     * Natural-language question search: deterministic intent → planned live
+     * retrieval → verification → source-bound report. The report is cached
+     * by canonical intent (same target/dates/events/scope share a cache
+     * entry regardless of wording). Nothing is saved to EoC here.
+     *
+     * @return array<string, mixed>
+     */
+    public function searchQuestion(SearchIntent $intent, bool $refresh = false): array
+    {
+        if (! $intent->canSearch()) {
+            return $this->clarificationPayload($intent);
+        }
+
+        $cacheKey = 'live-search:v7:question:'.sha1((string) json_encode($intent->canonical()));
+        if (! $refresh && Cache::has($cacheKey)) {
+            $cached = Cache::get($cacheKey);
+            if (is_array($cached)) {
+                // Wording may differ while the canonical intent is shared.
+                $cached['question'] = $intent->question;
+                $cached['intent'] = $intent->toArray();
+
+                return $cached;
+            }
+        }
+
+        $primaryAirport = $intent->primaryAirport();
+        $code = strtoupper((string) ($primaryAirport['iata'] ?? ''));
+        $countryMode = $code === '';
+        $countryCode = $intent->countryCode;
+        $dateFrom = $intent->dateFrom;
+        $dateTo = $intent->dateTo;
+
+        $context = $this->resolveContext($code, $countryMode, $countryCode);
+        $airport = $context['airport'];
+        $country = $context['country'];
+        $countryName = $context['countryName'];
+        $airportName = $context['airportName'];
+
+        $plan = SearchQueryPlan::fromIntent($intent);
+        $localEvents = $this->localEvents($code, $dateFrom, $airport, $country, $context['metroAirportCodes'], $dateTo);
+
+        $rawPrimary = [];
+        $rawProbe = [];
+        $errors = [];
+        $perEngine = [];
+        foreach ($this->engines as $engine) {
+            $perEngine[$engine->getName()] = 0;
+        }
+
+        $enginesStartedAt = microtime(true);
+        foreach ($this->engines as $engine) {
+            $engineName = $engine->getName();
+            if (microtime(true) - $enginesStartedAt > 15) {
+                $errors[$engineName] = 'Skipped: live search time budget exceeded.';
+
+                continue;
+            }
+
+            try {
+                $engineResults = $engine->search($context['corePhrase'], $code, $dateFrom, $countryName, $countryMode, $plan);
+            } catch (\Throwable $e) {
+                $errors[$engineName] = $e->getMessage();
+
+                continue;
+            }
+
+            foreach ($engineResults as $result) {
+                if (! empty($result['scopeProbe'])) {
+                    $rawProbe[] = $result;
+                } else {
+                    $rawPrimary[] = $result;
+                }
+            }
+        }
+
+        $primaryDeduped = $this->filterer->dedupe($rawPrimary);
+        $filtered = $this->filterer->filter($primaryDeduped, new FilterCriteria(
+            code: $code,
+            airportName: $airportName,
+            city: $airport?->city,
+            countryName: $countryName,
+            date: $dateFrom,
+            countryMode: $countryMode,
+            countryAirportCodes: $context['countryAirportCodes'],
+            metroAirportCodes: $context['metroAirportCodes'],
+            regionAliases: $context['regionAliases'],
+            dateTo: $dateTo,
+            eventTypes: $intent->eventTypes,
+        ));
+        $filteredOut = count($primaryDeduped) - count($filtered);
+
+        foreach ($filtered as $result) {
+            $perEngine[$result['engine']] = ($perEngine[$result['engine']] ?? 0) + 1;
+        }
+
+        // Country-scope probe: context only, deduped against primary URLs and
+        // never treated as primary evidence.
+        $probeFiltered = [];
+        if ($plan->hasProbe()) {
+            $primaryUrls = [];
+            foreach ($rawPrimary as $result) {
+                $key = rtrim(trim((string) ($result['url'] ?? '')), '/');
+                if ($key !== '') {
+                    $primaryUrls[$key] = true;
+                }
+            }
+            $probeCandidates = array_values(array_filter($rawProbe, function ($result) use ($primaryUrls) {
+                $key = rtrim(trim((string) ($result['url'] ?? '')), '/');
+
+                return $key !== '' && ! isset($primaryUrls[$key]);
+            }));
+            $probeDeduped = $this->filterer->dedupe($probeCandidates);
+            $probeAirportCodes = $country
+                ? Airport::where('country_id', $country->id)->pluck('iata_code')->all()
+                : [];
+            $probeFiltered = $this->filterer->filter($probeDeduped, new FilterCriteria(
+                code: '',
+                airportName: (string) $countryName,
+                city: null,
+                countryName: $countryName,
+                date: $dateFrom,
+                countryMode: true,
+                countryAirportCodes: $probeAirportCodes,
+                dateTo: $dateTo,
+                eventTypes: $intent->eventTypes,
+            ));
+            foreach ($probeFiltered as &$probeResult) {
+                $probeResult['scopeProbe'] = true;
+                $probeResult['isPrimaryEvidence'] = false;
+            }
+            unset($probeResult);
+        }
+
+        $report = $this->reportBuilder->build(
+            intent: $intent,
+            results: $filtered,
+            localEvents: $localEvents,
+            probeResults: $probeFiltered,
+            engineErrors: $errors,
+            probeSearched: $plan->hasProbe(),
+            filteredOut: $filteredOut,
+        );
+
+        $payload = new LiveSearchPayload(
+            airportCode: $code,
+            airportName: $airportName,
+            countryCode: $country?->code,
+            countryName: $countryName,
+            countryMode: $countryMode,
+            date: $dateFrom,
+            results: $filtered,
+            totalFound: count($filtered),
+            perEngine: $perEngine,
+            engineErrors: $errors,
+            filteredOutCount: $filteredOut,
+            localEvents: $localEvents,
+            analysis: [],
+            searchedAt: now()->toDateTimeString(),
+            intent: $intent->toArray(),
+            report: $report,
+            scopeProbe: $probeFiltered,
+            question: $intent->question,
+        );
+
+        $payloadArray = $payload->toArray();
+        Cache::put($cacheKey, $payloadArray, now()->addMinutes(self::CacheMinutes));
+
+        return $payloadArray;
+    }
+
+    /**
+     * Payload shape for a question that needs clarification: no engines are
+     * called, no report is generated.
+     *
+     * @return array<string, mixed>
+     */
+    public function clarificationPayload(SearchIntent $intent): array
+    {
+        return (new LiveSearchPayload(
+            airportCode: (string) ($intent->airports[0]['iata'] ?? ''),
+            airportName: (string) ($intent->airports[0]['name'] ?? ''),
+            countryCode: $intent->countryCode,
+            countryName: $intent->countryName,
+            countryMode: $intent->airports === [],
+            date: $intent->dateFrom,
+            results: [],
+            totalFound: 0,
+            perEngine: [],
+            engineErrors: [],
+            filteredOutCount: 0,
+            localEvents: [],
+            analysis: [],
+            searchedAt: now()->toDateTimeString(),
+            intent: $intent->toArray(),
+            report: null,
+            scopeProbe: null,
+            question: $intent->question,
+        ))->toArray();
+    }
+
+    /**
      * @return array{airport: Airport|null, country: Country|null, countryName: string|null, airportName: string, corePhrase: string, countryAirportCodes: list<string>, metroAirportCodes: list<string>, regionAliases: list<string>}
      */
     private function resolveContext(string $code, bool $countryMode, ?string $countryCode): array
@@ -201,7 +404,7 @@ class LiveSearchService
      * @param  list<string>  $metroAirportCodes
      * @return array<int, array<string, mixed>>
      */
-    private function localEvents(string $code, ?string $date, ?Airport $airport, ?Country $country = null, array $metroAirportCodes = []): array
+    private function localEvents(string $code, ?string $date, ?Airport $airport, ?Country $country = null, array $metroAirportCodes = [], ?string $dateTo = null): array
     {
         $metroAirportIds = $metroAirportCodes !== []
             ? Airport::whereIn('iata_code', $metroAirportCodes)->pluck('id')->all()
@@ -229,7 +432,11 @@ class LiveSearchService
             ->orderByDesc('start_date');
 
         if ($date) {
-            $query->whereRaw('DATE(start_date) <= ?', [$date])
+            $rangeEnd = $dateTo ?: $date;
+            if ($rangeEnd < $date) {
+                [$date, $rangeEnd] = [$rangeEnd, $date];
+            }
+            $query->whereRaw('DATE(start_date) <= ?', [$rangeEnd])
                 ->where(function ($q) use ($date) {
                     $q->whereNull('end_date')->orWhereRaw('DATE(end_date) >= ?', [$date]);
                 });

@@ -52,29 +52,30 @@ class ResultFilterer
 
         $tierBonus = [1 => 40, 2 => 25, 3 => 15, 4 => 5];
         $kept = [];
-        $date = $criteria->date;
 
-        // Undated ("live") searches must stay current: dated results older
-        // than 180 days are dropped. Undated results are kept (they sort
-        // below dated ones). Dated searches use the window below instead.
-        $recencyCutoff = $date ? null : now()->subDays(180)->toDateString();
+        // Publication window: dateFrom - 7 days through dateTo + 30 days
+        // (single-date searches use dateFrom = dateTo = date). Undated
+        // ("live") searches stay current: dated results older than 180 days
+        // are dropped; undated results are kept and sort below dated ones.
+        $bounds = $this->publicationWindow($criteria);
+        $recencyCutoff = $criteria->date ? null : now()->subDays(180)->toDateString();
 
         foreach ($results as $result) {
             if ($recencyCutoff && ! empty($result['date']) && $result['date'] < $recencyCutoff) {
                 continue;
             }
 
-            $tier = $this->tierEvaluator->evaluate($result['domain'] ?? '', $distinctive);
+            $publisher = $this->resolvePublisher($result);
+            $tier = $publisher['resolved']
+                ? $this->tierEvaluator->evaluate($publisher['domain'], $distinctive)
+                : null;
             if ($tier === null) {
-                // Unknown publisher: keep only when location, date and
-                // circumstances all match, flagged as an unverified lead.
+                // Unknown or platform-only publisher: keep only when
+                // location, date and circumstances all match, flagged as
+                // an unverified lead.
                 $text = trim(($result['title'] ?? '').' '.($result['snippet'] ?? ''));
                 $hasLocation = $this->hasLocation($text, $criteria);
-                $hasDate = true;
-                if ($date && ! empty($result['date'])) {
-                    $days = (int) Carbon::parse($result['date'])->diffInDays(Carbon::parse($date), false);
-                    $hasDate = $days >= -7 && $days <= 30;
-                }
+                $hasDate = $this->withinPublicationWindow($result['date'] ?? null, $bounds);
                 $hasCircumstances = $this->eventCategories($text) !== [];
                 if (! ($hasLocation && $hasDate && $hasCircumstances)) {
                     continue;
@@ -91,16 +92,14 @@ class ResultFilterer
             if ($categories === []) {
                 continue;
             }
-
-            $daysFromSearch = null;
-            if ($date && ! empty($result['date'])) {
-                $daysFromSearch = (int) Carbon::parse($result['date'])->diffInDays(Carbon::parse($date), false);
-                // News may precede the event (warnings) by days or follow
-                // it (reporting/follow-ups) for weeks.
-                if ($daysFromSearch < -7 || $daysFromSearch > 30) {
-                    continue;
-                }
+            if ($criteria->eventTypes !== [] && array_intersect($categories, $criteria->eventTypes) === []) {
+                continue;
             }
+
+            if (! $this->withinPublicationWindow($result['date'] ?? null, $bounds)) {
+                continue;
+            }
+            $daysFromRange = $this->daysFromPublicationWindow($result['date'] ?? null, $criteria);
 
             if ($criteria->countryMode) {
                 // Country-wide search: the result must actually be about
@@ -127,7 +126,7 @@ class ResultFilterer
             $score = $mentionScore
                 + min(30, 10 * count($categories))
                 + ($tierBonus[$tier[0]] ?? 0)
-                + ($date && $daysFromSearch !== null && abs($daysFromSearch) <= 2 ? 15 : 0);
+                + ($daysFromRange !== null && abs($daysFromRange) <= 2 ? 15 : 0);
 
             if ($score < 40) {
                 continue;
@@ -136,6 +135,12 @@ class ResultFilterer
             $result['tier'] = $tier[0];
             $result['tierLabel'] = $tier[1];
             $result['score'] = $score;
+            $result['publisherDomain'] = $publisher['domain'];
+            $result['publisherResolved'] = $publisher['resolved'];
+            $result['publisherName'] = $tier[0] === 4 && ! $publisher['resolved']
+                ? 'Publisher not identified'
+                : $publisher['name'];
+            $result['linkUrl'] = $result['url'] ?? '';
             $kept[] = $result;
         }
 
@@ -154,6 +159,115 @@ class ResultFilterer
         });
 
         return $kept;
+    }
+
+    /**
+     * Publication window: dateFrom - 7 days through dateTo + 30 days.
+     * A single-date search has dateFrom = dateTo = date.
+     *
+     * @return array{from: Carbon, to: Carbon}|null
+     */
+    private function publicationWindow(FilterCriteria $criteria): ?array
+    {
+        if ($criteria->date === null || $criteria->date === '') {
+            return null;
+        }
+
+        $from = Carbon::parse($criteria->date)->startOfDay();
+        $to = Carbon::parse($criteria->dateTo ?: $criteria->date)->startOfDay();
+        if ($to->lt($from)) {
+            [$from, $to] = [$to, $from];
+        }
+
+        return [
+            'from' => $from->copy()->subDays(7),
+            'to' => $to->copy()->addDays(30),
+        ];
+    }
+
+    /**
+     * @param  array{from: Carbon, to: Carbon}|null  $bounds
+     */
+    private function withinPublicationWindow(?string $pubDate, ?array $bounds): bool
+    {
+        if ($bounds === null || $pubDate === null || $pubDate === '') {
+            return true;
+        }
+
+        $d = Carbon::parse($pubDate)->startOfDay();
+
+        return $d->greaterThanOrEqualTo($bounds['from']) && $d->lessThanOrEqualTo($bounds['to']);
+    }
+
+    /**
+     * Days between a publication date and the searched range (0 when inside
+     * it). Used only for ranking bonus near the event date.
+     */
+    private function daysFromPublicationWindow(?string $pubDate, FilterCriteria $criteria): ?int
+    {
+        if ($criteria->date === null || $criteria->date === '' || $pubDate === null || $pubDate === '') {
+            return null;
+        }
+
+        $d = Carbon::parse($pubDate)->startOfDay();
+        $from = Carbon::parse($criteria->date)->startOfDay();
+        $to = Carbon::parse($criteria->dateTo ?: $criteria->date)->startOfDay();
+        if ($to->lt($from)) {
+            [$from, $to] = [$to, $from];
+        }
+
+        if ($d->lt($from)) {
+            return (int) $d->diffInDays($from);
+        }
+        if ($d->gt($to)) {
+            return -(int) $to->diffInDays($d);
+        }
+
+        return 0;
+    }
+
+    /**
+     * Resolve the real publisher of a candidate. The clickable link may be
+     * a platform/aggregator/redirect host (news.google.com etc.); trust must
+     * come from the publisher domain when known. Platform hosts never count
+     * as a publisher, so results without real publisher metadata are
+     * unresolved ("Publisher not identified").
+     *
+     * @param  array<string, mixed>  $result
+     * @return array{domain: ?string, name: string, resolved: bool}
+     */
+    private function resolvePublisher(array $result): array
+    {
+        $urlHost = strtolower((string) (parse_url((string) ($result['url'] ?? ''), PHP_URL_HOST) ?: ''));
+        $urlHost = preg_replace('/^www\./', '', $urlHost) ?? $urlHost;
+
+        $rawDomain = strtolower(trim((string) ($result['domain'] ?? '')));
+        $rawDomain = preg_replace('/^www\./', '', $rawDomain) ?? $rawDomain;
+        $rawDomain = rtrim($rawDomain, '.');
+
+        $effective = null;
+        if ($rawDomain !== '' && ! PlatformDomainGuard::blocks($rawDomain)) {
+            $effective = $rawDomain;
+        } elseif ($urlHost !== '' && ! PlatformDomainGuard::blocks($urlHost)) {
+            $effective = $urlHost;
+        }
+
+        if ($effective === null) {
+            return ['domain' => null, 'name' => 'Publisher not identified', 'resolved' => false];
+        }
+
+        $source = trim((string) ($result['source'] ?? ''));
+        $hostLike = $source === ''
+            || strtolower($source) === $rawDomain
+            || strtolower($source) === $urlHost
+            || strtolower($source) === 'www.'.$rawDomain
+            || PlatformDomainGuard::blocks($source);
+
+        return [
+            'domain' => $effective,
+            'name' => $hostLike ? $effective : $source,
+            'resolved' => true,
+        ];
     }
 
     private function hasLocation(string $text, FilterCriteria $criteria): bool

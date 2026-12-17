@@ -2,6 +2,7 @@
 
 namespace App\Services\Search\Engines;
 
+use App\Services\Search\SearchQueryPlan;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Http;
 
@@ -29,11 +30,15 @@ class GoogleProgrammableSearchEngine implements SearchEngineInterface
         string $code,
         ?string $date,
         ?string $countryName,
-        bool $countryMode
+        bool $countryMode,
+        ?SearchQueryPlan $plan = null
     ): array {
-        $query = $countryMode
-            ? "{$countryName} airports strike disruption closure news"
-            : "{$corePhrase} strike disruption closure weather news";
+        $termsPhrase = $plan !== null ? trim(implode(' ', $plan->terms)) : '';
+        if ($countryMode) {
+            $query = "{$countryName} airports ".($termsPhrase !== '' ? $termsPhrase : 'strike disruption closure').' news';
+        } else {
+            $query = "{$corePhrase} ".($termsPhrase !== '' ? "{$termsPhrase} " : '').'strike disruption closure weather news';
+        }
 
         $response = Http::timeout(10)->connectTimeout(3)
             ->withHeaders(['Accept-Language' => 'en-GB,en;q=0.9'])

@@ -50,6 +50,8 @@ class ResultFiltererTest extends TestCase
             countryAirportCodes: $overrides['countryAirportCodes'] ?? [],
             metroAirportCodes: $overrides['metroAirportCodes'] ?? [],
             regionAliases: $overrides['regionAliases'] ?? [],
+            dateTo: $overrides['dateTo'] ?? null,
+            eventTypes: $overrides['eventTypes'] ?? [],
         );
     }
 
@@ -284,5 +286,87 @@ class ResultFiltererTest extends TestCase
         $this->assertCount(2, $filtered);
         $this->assertSame('https://www.reuters.com/story-1', $filtered[0]['url']);
         $this->assertSame('Unverified', $filtered[1]['tierLabel']);
+    }
+
+    public function test_range_search_uses_date_from_minus_7_through_date_to_plus_30(): void
+    {
+        $criteria = $this->criteria([
+            'date' => '2026-06-05',
+            'dateTo' => '2026-06-07',
+        ]);
+
+        $make = fn (string $url, string $date) => $this->makeResult([
+            'url' => $url,
+            'date' => $date,
+        ]);
+
+        $filtered = $this->filterer->filter([
+            $make('https://www.reuters.com/too-early', '2026-05-28'),
+            $make('https://www.reuters.com/earliest-kept', '2026-05-29'),
+            $make('https://www.reuters.com/inside-range', '2026-06-06'),
+            $make('https://www.reuters.com/latest-kept', '2026-07-07'),
+            $make('https://www.reuters.com/too-late', '2026-07-08'),
+        ], $criteria);
+
+        $urls = array_column($filtered, 'url');
+        sort($urls);
+
+        $this->assertSame([
+            'https://www.reuters.com/earliest-kept',
+            'https://www.reuters.com/inside-range',
+            'https://www.reuters.com/latest-kept',
+        ], $urls);
+    }
+
+    public function test_platform_host_is_not_trusted_and_real_publisher_is_resolved_from_domain(): void
+    {
+        $googleRedirect = $this->makeResult([
+            'url' => 'https://news.google.com/rss/articles/redirect-1',
+            'source' => 'Reuters',
+            'domain' => 'www.reuters.com',
+        ]);
+        $platformOnly = $this->makeResult([
+            'url' => 'https://news.google.com/rss/articles/platform-1',
+            'source' => 'Google News',
+            'domain' => 'news.google.com',
+        ]);
+
+        $filtered = $this->filterer->filter([$googleRedirect, $platformOnly], $this->criteria());
+
+        $this->assertCount(2, $filtered);
+        $byUrl = [];
+        foreach ($filtered as $item) {
+            $byUrl[$item['url']] = $item;
+        }
+
+        $real = $byUrl['https://news.google.com/rss/articles/redirect-1'];
+        $this->assertSame('Reputable', $real['tierLabel']);
+        $this->assertSame('reuters.com', $real['publisherDomain']);
+        $this->assertSame('Reuters', $real['publisherName']);
+        $this->assertTrue($real['publisherResolved']);
+        $this->assertSame('https://news.google.com/rss/articles/redirect-1', $real['linkUrl']);
+
+        $platform = $byUrl['https://news.google.com/rss/articles/platform-1'];
+        $this->assertSame('Unverified', $platform['tierLabel']);
+        $this->assertSame('Publisher not identified', $platform['publisherName']);
+        $this->assertFalse($platform['publisherResolved']);
+        $this->assertNull($platform['publisherDomain']);
+    }
+
+    public function test_event_types_criterion_requires_matching_category(): void
+    {
+        $strike = $this->makeResult();
+        $weather = $this->makeResult([
+            'title' => 'Heathrow Airport storm grounds flights',
+            'url' => 'https://www.reuters.com/weather-1',
+            'snippet' => 'Heathrow Airport flights cancelled amid severe storms and flooding',
+        ]);
+
+        $filtered = $this->filterer->filter([$strike, $weather], $this->criteria([
+            'eventTypes' => ['strike'],
+        ]));
+
+        $this->assertCount(1, $filtered);
+        $this->assertStringContainsString('strike', $filtered[0]['title']);
     }
 }

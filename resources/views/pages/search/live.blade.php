@@ -12,7 +12,27 @@
         30 minutes.
     </p>
 
-    <form method="GET" action="{{ route('search.live') }}" class="bg-white p-6 rounded shadow mb-6 flex flex-wrap gap-4 items-end">
+    <form method="GET" action="{{ route('search.live') }}" class="bg-white p-6 rounded shadow mb-4">
+        <label for="live-question" class="block text-sm font-semibold text-gray-700 mb-2">Ask a question in plain English</label>
+        <div class="flex flex-wrap gap-3 items-end">
+            <input id="live-question" type="text" name="q" value="{{ $question ?? '' }}"
+                   placeholder="e.g. Did AMS have a strike on 5 June 2026, and did it affect any other airports?"
+                   class="flex-1 min-w-[18rem] px-3 py-2 border rounded">
+            <label class="flex items-center gap-2 text-sm text-gray-600 pb-2">
+                <input type="checkbox" name="refresh" value="1"> Refresh (bypass cache)
+            </label>
+            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">Ask Live Search</button>
+        </div>
+        <p class="text-xs text-gray-500 mt-2">
+            The question is parsed deterministically (airport/country, date or date range, event type, scope).
+            If the target or date is ambiguous, you are asked to choose instead of guessing. Results are
+            judged by the real publisher (platform links such as Google News are not trusted as publishers).
+        </p>
+    </form>
+
+    <details class="mb-6" {{ ($question ?? '') === '' && ($result ?? null) ? 'open' : '' }}>
+        <summary class="cursor-pointer text-sm font-semibold text-gray-700 mb-2">Or search by airport / country fields (structured search)</summary>
+        <form method="GET" action="{{ route('search.live') }}" class="bg-white p-6 rounded shadow flex flex-wrap gap-4 items-end">
         <div>
             <label class="block text-xs font-medium text-gray-500 mb-1">Airport (IATA)</label>
             <input type="text" name="airport" value="{{ $airportInput }}" maxlength="3" placeholder="e.g. LHR"
@@ -35,7 +55,8 @@
             <input type="checkbox" name="refresh" value="1"> Refresh (bypass cache)
         </label>
         <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">Search Live</button>
-    </form>
+        </form>
+    </details>
 
     @if(session('success'))
         <div class="bg-green-50 border border-green-200 rounded-md p-4 mb-6">
@@ -49,7 +70,279 @@
         </div>
     @endif
 
-    @if($result)
+    @if($question !== '' && $questionIntent)
+        <section class="bg-blue-50 border border-blue-200 rounded-md p-4 mb-6">
+            <h3 class="font-semibold text-blue-900 mb-2">What I understood</h3>
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-sm text-blue-900">
+                <div>
+                    <dt class="inline font-semibold">Question target:</dt>
+                    <dd class="inline">
+                        @if(!empty($questionIntent->airports))
+                            @foreach($questionIntent->airports as $airport)
+                                {{ $airport['iata'] }} ({{ $airport['name'] }}@if(!empty($airport['city'])) · {{ $airport['city'] }}@endif @if(!empty($airport['countryName']))· {{ $airport['countryName'] }}@endif)@if(!$loop->last), @endif
+                            @endforeach
+                        @elseif($questionIntent->countryCode)
+                            Country-wide: {{ $questionIntent->countryName }} ({{ $questionIntent->countryCode }})
+                        @else
+                            Not resolved yet
+                        @endif
+                    </dd>
+                </div>
+                <div>
+                    <dt class="inline font-semibold">Date:</dt>
+                    <dd class="inline">
+                        @if($questionIntent->dateFrom && $questionIntent->dateTo && $questionIntent->dateFrom !== $questionIntent->dateTo)
+                            {{ \Carbon\Carbon::parse($questionIntent->dateFrom)->format('d/m/Y') }} to {{ \Carbon\Carbon::parse($questionIntent->dateTo)->format('d/m/Y') }}
+                        @elseif($questionIntent->dateFrom)
+                            {{ \Carbon\Carbon::parse($questionIntent->dateFrom)->format('d/m/Y') }}
+                        @elseif($questionIntent->dateAmbiguous)
+                            ambiguous — choose an option below
+                        @else
+                            none given (recent coverage)
+                        @endif
+                    </dd>
+                </div>
+                <div>
+                    <dt class="inline font-semibold">Event type:</dt>
+                    <dd class="inline">{{ $questionIntent->eventTypes ? implode(', ', $questionIntent->eventTypes) : 'any disruption' }}</dd>
+                </div>
+                <div>
+                    <dt class="inline font-semibold">Scope question:</dt>
+                    <dd class="inline">
+                        @switch($questionIntent->scopeQuestion)
+                            @case('other_airports') other airports affected @break
+                            @case('nationwide') nationwide impact @break
+                            @case('whole_country') whole country @break
+                            @default none
+                        @endswitch
+                    </dd>
+                </div>
+            </dl>
+            @if(!empty($questionIntent->assumptions))
+                <p class="text-xs text-blue-800 mt-2">Assumptions: {{ implode(' ', $questionIntent->assumptions) }}</p>
+            @endif
+        </section>
+    @endif
+
+    @if($question !== '' && $questionIntent && ($questionIntent->needsClarification() || $questionIntent->dateAmbiguous))
+        <section class="bg-amber-50 border border-amber-200 rounded-md p-4 mb-6">
+            <h3 class="font-semibold text-amber-900 mb-2">Clarification needed — no search was run</h3>
+            <ul class="list-disc ml-5 text-sm text-amber-900 space-y-1">
+                @foreach($questionIntent->clarifications as $clarification)
+                    <li>{{ $clarification }}</li>
+                @endforeach
+            </ul>
+
+            @if(!empty($questionIntent->dateOptions))
+                <div class="mt-3">
+                    <p class="text-sm font-semibold text-amber-900 mb-1">Choose the date reading:</p>
+                    <div class="flex flex-wrap gap-2">
+                        @foreach($questionIntent->dateOptions as $option)
+                            <form method="GET" action="{{ route('search.live') }}">
+                                <input type="hidden" name="q" value="{{ $question }}">
+                                <input type="hidden" name="confirm_date_from" value="{{ $option['date_from'] }}">
+                                <input type="hidden" name="confirm_date_to" value="{{ $option['date_to'] }}">
+                                <button type="submit" class="text-sm bg-amber-600 text-white px-3 py-1 rounded hover:bg-amber-700">{{ $option['label'] }}</button>
+                            </form>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
+            @php $pendingAirports = $questionIntent->pending['airports']['options'] ?? []; @endphp
+            @if(!empty($pendingAirports))
+                <div class="mt-3">
+                    <p class="text-sm font-semibold text-amber-900 mb-1">Choose the airport:</p>
+                    <div class="flex flex-wrap gap-2">
+                        @foreach($pendingAirports as $option)
+                            <form method="GET" action="{{ route('search.live') }}">
+                                <input type="hidden" name="q" value="{{ $question }}">
+                                <input type="hidden" name="confirm_airport" value="{{ $option['iata'] }}">
+                                <button type="submit" class="text-sm bg-amber-600 text-white px-3 py-1 rounded hover:bg-amber-700">{{ $option['iata'] }} — {{ $option['name'] }}@if(!empty($option['city'])) ({{ $option['city'] }})@endif</button>
+                            </form>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
+            @php $pendingCountries = $questionIntent->pending['countries']['options'] ?? []; @endphp
+            @if(!empty($pendingCountries))
+                <div class="mt-3">
+                    <p class="text-sm font-semibold text-amber-900 mb-1">Choose the country:</p>
+                    <div class="flex flex-wrap gap-2">
+                        @foreach($pendingCountries as $option)
+                            <form method="GET" action="{{ route('search.live') }}">
+                                <input type="hidden" name="q" value="{{ $question }}">
+                                <input type="hidden" name="confirm_country" value="{{ $option['code'] }}">
+                                <button type="submit" class="text-sm bg-amber-600 text-white px-3 py-1 rounded hover:bg-amber-700">{{ $option['name'] }}</button>
+                            </form>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+        </section>
+    @endif
+
+    @if($question !== '' && $result && !empty($result['report']))
+        @php $r = $result['report']; @endphp
+        <section class="bg-white p-6 rounded shadow mb-6">
+            <h3 class="font-bold text-lg mb-1">Research Report — {{ $r['target_label'] }}@if($r['date_label']){{ $r['date_label'] }}@endif</h3>
+            <p class="text-xs text-gray-500 mb-3">Deterministic, source-only report from {{ $result['totalFound'] }} kept source(s) and {{ $result['filteredOutCount'] }} filtered-out candidate(s). No AI opinion is used; nothing is saved to EoC automatically.</p>
+            <p class="text-sm text-gray-800 mb-4">{{ $r['summary'] }}</p>
+
+            <table class="w-full text-sm text-left mb-4">
+                <tbody>
+                    <tr class="border-t">
+                        <th class="py-1 pr-3 w-44 align-top text-gray-500 font-medium">Event summary</th>
+                        <td class="py-1">{{ $r['summary'] }}</td>
+                    </tr>
+                    <tr class="border-t">
+                        <th class="py-1 pr-3 align-top text-gray-500 font-medium">Start / end dates</th>
+                        <td class="py-1">
+                            @if($r['date_range']['event_from'])
+                                {{ \Carbon\Carbon::parse($r['date_range']['event_from'])->format('d/m/Y') }}@if($r['date_range']['event_to'] && $r['date_range']['event_to'] !== $r['date_range']['event_from']) to {{ \Carbon\Carbon::parse($r['date_range']['event_to'])->format('d/m/Y') }}@endif
+                                @if($r['date_range']['dates_from_sources'])
+                                    <span class="text-xs text-gray-500">(from source publication dates — confirm)</span>
+                                @endif
+                            @else
+                                Not established from the sources found
+                            @endif
+                        </td>
+                    </tr>
+                    <tr class="border-t">
+                        <th class="py-1 pr-3 align-top text-gray-500 font-medium">Affected airports</th>
+                        <td class="py-1">
+                            @forelse($r['affected_airports'] as $airport)
+                                {{ $airport['iata'] }} ({{ $airport['name'] }}) — primary sources: {{ $airport['source_count'] }}@if($airport['probe_source_count']), probe context: {{ $airport['probe_source_count'] }}@endif @if(!$airport['same_country'])<span class="text-xs text-gray-500">(outside target country)</span>@endif @if(!$loop->last)<br>@endif
+                            @empty
+                                None identified in the sources found.
+                            @endforelse
+                        </td>
+                    </tr>
+                    <tr class="border-t">
+                        <th class="py-1 pr-3 align-top text-gray-500 font-medium">Country / region</th>
+                        <td class="py-1">
+                            {{ $r['country_region']['country'] ?? 'n/a' }} — {{ $r['country_region']['supported'] ? 'supported by sources' : 'not explicitly supported by sources' }}
+                            @if(!empty($r['country_region']['scope_wording']))
+                                · scope wording: “{{ implode('”, “', $r['country_region']['scope_wording']) }}”
+                            @endif
+                        </td>
+                    </tr>
+                    <tr class="border-t">
+                        <th class="py-1 pr-3 align-top text-gray-500 font-medium">Confidence</th>
+                        <td class="py-1"><span class="font-semibold uppercase">{{ $r['confidence']['level'] }}</span> — {{ $r['confidence']['explanation'] }}</td>
+                    </tr>
+                    <tr class="border-t">
+                        <th class="py-1 pr-3 align-top text-gray-500 font-medium">Gaps / cautions</th>
+                        <td class="py-1">
+                            @forelse($r['gaps'] as $gap)
+                                <div>• {{ $gap }}</div>
+                            @empty
+                                No specific gaps were detected by the deterministic checks.
+                            @endforelse
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="bg-gray-50 border border-gray-200 rounded-md p-4 mb-4">
+                <h4 class="font-semibold text-sm mb-1">Suggested EoC scope — advisory only</h4>
+                <p class="text-sm text-gray-800">
+                    <span class="font-semibold">{{ $r['suggested_scope']['label'] }}</span>
+                    @if(!empty($r['suggested_scope']['airports'])) · airports: {{ implode(', ', $r['suggested_scope']['airports']) }}@endif
+                    @if($r['suggested_scope']['date_from']) · {{ \Carbon\Carbon::parse($r['suggested_scope']['date_from'])->format('d/m/Y') }}@if($r['suggested_scope']['date_to']) to {{ \Carbon\Carbon::parse($r['suggested_scope']['date_to'])->format('d/m/Y') }}@endif @endif
+                </p>
+                <p class="text-sm text-gray-600 mt-1">{{ $r['suggested_scope']['rationale'] }}</p>
+                <p class="text-xs text-amber-700 mt-2">Advisory only — a human must choose the airport(s), country scope and date range and explicitly approve any EoC record. Nothing is saved automatically and no approval action exists in this report.</p>
+            </div>
+
+            <div class="bg-gray-50 border border-gray-200 rounded-md p-4 mb-4">
+                <h4 class="font-semibold text-sm mb-1">{{ $r['ai']['label'] }}</h4>
+                <p class="text-sm text-gray-700">{{ $r['ai']['message'] }}</p>
+            </div>
+
+            <h4 class="font-bold mb-2">Sources (judged by real publisher)</h4>
+            @if(!empty($r['sources']))
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left border">
+                        <thead class="bg-gray-50 text-xs uppercase text-gray-500">
+                            <tr>
+                                <th class="p-2 border-b">Publisher</th>
+                                <th class="p-2 border-b">Domain</th>
+                                <th class="p-2 border-b">Tier</th>
+                                <th class="p-2 border-b">Date</th>
+                                <th class="p-2 border-b">Source</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($r['sources'] as $source)
+                                <tr class="border-b align-top">
+                                    <td class="p-2">{{ $source['publisher'] !== '' ? $source['publisher'] : 'Publisher not identified' }}</td>
+                                    <td class="p-2 text-gray-600">{{ $source['publisherDomain'] ?: '—' }}</td>
+                                    <td class="p-2 font-semibold">{{ $source['tierLabel'] }}</td>
+                                    <td class="p-2 whitespace-nowrap">{{ $source['date'] ? \Carbon\Carbon::parse($source['date'])->format('d/m/Y') : '—' }}</td>
+                                    <td class="p-2">
+                                        <a href="{{ $source['linkUrl'] ?: $source['url'] }}" target="_blank" rel="noopener" class="text-blue-700 hover:underline font-medium">{{ $source['title'] ?: $source['url'] }}</a>
+                                        @if($source['snippet'])<div class="text-xs text-gray-600 mt-1">{{ $source['snippet'] }}</div>@endif
+                                        <div class="text-xs text-gray-400 mt-1">via {{ $source['engine'] }}</div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @else
+                <p class="text-sm text-gray-500">No matching sources were kept for this question.</p>
+            @endif
+        </section>
+
+        @if($r['probe']['searched'])
+            <section class="bg-white p-6 rounded shadow mb-6">
+                <h3 class="font-bold text-lg mb-1">Other airports / country-wide check — {{ $r['probe']['country'] }}</h3>
+                <p class="text-xs text-gray-500 mb-3">{{ $r['probe']['note'] }} {{ $r['probe']['reason'] }}</p>
+                @if(!empty($r['probe']['results']))
+                    <ul class="space-y-2 text-sm">
+                        @foreach($r['probe']['results'] as $probeSource)
+                            <li class="border-t pt-2">
+                                <a href="{{ $probeSource['linkUrl'] ?: $probeSource['url'] }}" target="_blank" rel="noopener" class="text-blue-700 hover:underline font-medium">{{ $probeSource['title'] ?: $probeSource['url'] }}</a>
+                                <div class="text-xs text-gray-500 mt-1">
+                                    {{ $probeSource['publisher'] !== '' ? $probeSource['publisher'] : 'Publisher not identified' }} · {{ $probeSource['publisherDomain'] ?: '—' }} · <span class="font-semibold">{{ $probeSource['tierLabel'] }}</span>@if($probeSource['date']) · {{ \Carbon\Carbon::parse($probeSource['date'])->format('d/m/Y') }}@endif
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                @else
+                    <p class="text-sm text-gray-500">The probe returned no additional source-backed airports or nationwide coverage.</p>
+                @endif
+            </section>
+        @endif
+
+        <section class="mb-6">
+            <h3 class="font-bold text-lg mb-3">In our EoC database (existing records only)</h3>
+            @forelse($result['localEvents'] as $event)
+                <article class="bg-white p-4 rounded shadow mb-2">
+                    <p class="font-semibold">{{ $event['start_label'] }}@if($event['end_label'] && $event['end_label'] !== $event['start_label']) – {{ $event['end_label'] }} @endif · {{ $event['event_type'] }} · {{ $event['scope'] }} · {{ ($event['grade'] ?? '') === 'official_record' ? 'Official Record' : (($event['grade'] ?? '') === 'reputable_reporting' ? 'Reputable Reporting' : 'Unverified Lead') }}</p>
+                    <p class="text-sm text-gray-700 mt-1">{{ $event['description'] }}</p>
+                    @if($event['source_url'])
+                        <p class="text-xs mt-1"><a href="{{ $event['source_url'] }}" target="_blank" rel="noopener" class="text-blue-600 hover:underline">Source: {{ $event['source_name'] ?? $event['source_url'] }}</a></p>
+                    @endif
+                </article>
+            @empty
+                <p class="text-gray-500 text-sm">No EoC event recorded locally for this search.</p>
+            @endforelse
+        </section>
+
+        @if(!empty($result['engineErrors']))
+            <details class="text-sm text-gray-600 mb-6">
+                <summary class="cursor-pointer">Sources that could not be searched ({{ count($result['engineErrors']) }})</summary>
+                <ul class="list-disc ml-5 mt-2">
+                    @foreach($result['engineErrors'] as $engine => $message)
+                        <li>{{ $engine }}: {{ $message }}</li>
+                    @endforeach
+                </ul>
+            </details>
+        @endif
+    @elseif($result && empty($result['question']))
         @php $a = $result['analysis']; @endphp
 
         <section class="bg-white p-6 rounded shadow mb-6">

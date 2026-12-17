@@ -3,6 +3,7 @@
 namespace Tests\Unit\Search;
 
 use App\Models\TrustedDomain;
+use App\Services\Search\PlatformDomainGuard;
 use App\Services\Search\SourceTierEvaluator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -98,5 +99,39 @@ class SourceTierEvaluatorTest extends TestCase
 
         $this->assertSame([3, 'Local news'], $this->evaluator->evaluate('www.reuters.com'));
         $this->assertSame([3, 'Local news'], $this->evaluator->evaluate('news.reuters.com'));
+    }
+
+    public function test_platform_hosts_never_confer_trust_even_when_stored_in_trusted_domains(): void
+    {
+        TrustedDomain::create(['domain' => 'news.google.com', 'tier' => 'Official']);
+        TrustedDomain::create(['domain' => 'perplexity.ai', 'tier' => 'Reputable']);
+        Cache::forget('trusted-domains-map');
+
+        $this->assertNull($this->evaluator->evaluate('news.google.com'));
+        $this->assertNull($this->evaluator->evaluate('news.google.co.uk'));
+        $this->assertNull($this->evaluator->evaluate('perplexity.ai'));
+        $this->assertNull($this->evaluator->evaluate('www.perplexity.ai'));
+        $this->assertNull($this->evaluator->evaluate('aol.com'));
+        $this->assertNull($this->evaluator->evaluate('zendesk.com'));
+        $this->assertFalse($this->evaluator->isTrusted('news.google.com'));
+    }
+
+    public function test_platform_hosts_cannot_be_learned_as_trusted_domains(): void
+    {
+        TrustedDomain::register('news.google.com', 'Official');
+        TrustedDomain::register('www.perplexity.ai', 'Reputable');
+
+        $this->assertDatabaseCount('trusted_domains', 0);
+        $this->assertNull($this->evaluator->evaluate('news.google.com'));
+        $this->assertNull($this->evaluator->evaluate('perplexity.ai'));
+    }
+
+    public function test_platform_guard_does_not_block_lookalike_domains(): void
+    {
+        $this->assertTrue(PlatformDomainGuard::blocks('news.google.com'));
+        $this->assertTrue(PlatformDomainGuard::blocks('rss.cdn.news.google.com'));
+        $this->assertFalse(PlatformDomainGuard::blocks('notgoogle.com'));
+        $this->assertFalse(PlatformDomainGuard::blocks('google.com.example.org'));
+        $this->assertSame([2, 'Reputable'], $this->evaluator->evaluate('news.bbc.co.uk'));
     }
 }

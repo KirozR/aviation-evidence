@@ -2,6 +2,7 @@
 
 namespace App\Services\Search\Engines;
 
+use App\Services\Search\SearchQueryPlan;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Http;
 
@@ -19,36 +20,107 @@ class GoogleNewsRssEngine implements SearchEngineInterface
     }
 
     /**
-     * @return array<int, array{title: string, url: string, source: string, domain: string, snippet: string, date: string|null, engine: string}>
+     * @return array<int, array{title: string, url: string, source: string, domain: string, snippet: string, date: string|null, engine: string, scopeProbe?: bool}>
      */
     public function search(
         string $corePhrase,
         string $code,
         ?string $date,
         ?string $countryName,
-        bool $countryMode
+        bool $countryMode,
+        ?SearchQueryPlan $plan = null
     ): array {
+        if ($plan !== null) {
+            return $this->plannedSearch($corePhrase, $code, $countryName, $countryMode, $plan);
+        }
+
         $suffix = $date
             ? " after:{$date} before:".Carbon::parse($date)->addDays(2)->toDateString()
             : '';
 
         if ($countryMode) {
             $queries = [
-                "{$countryName} airports strike{$suffix}",
-                "{$countryName} air traffic control strike{$suffix}",
-                "{$countryName} flights cancelled disruption{$suffix}",
-                "{$countryName} airport closed storm{$suffix}",
+                ['query' => "{$countryName} airports strike{$suffix}", 'probe' => false],
+                ['query' => "{$countryName} air traffic control strike{$suffix}", 'probe' => false],
+                ['query' => "{$countryName} flights cancelled disruption{$suffix}", 'probe' => false],
+                ['query' => "{$countryName} airport closed storm{$suffix}", 'probe' => false],
             ];
         } else {
             $queries = [
-                "{$corePhrase} ground stop{$suffix}",
-                "{$corePhrase} strike{$suffix}",
-                "{$code} ground stop storm{$suffix}",
-                "{$corePhrase} disruption cancelled flights{$suffix}",
-                "{$corePhrase} weather closure{$suffix}",
+                ['query' => "{$corePhrase} ground stop{$suffix}", 'probe' => false],
+                ['query' => "{$corePhrase} strike{$suffix}", 'probe' => false],
+                ['query' => "{$code} ground stop storm{$suffix}", 'probe' => false],
+                ['query' => "{$corePhrase} disruption cancelled flights{$suffix}", 'probe' => false],
+                ['query' => "{$corePhrase} weather closure{$suffix}", 'probe' => false],
             ];
         }
 
+        return $this->runQueries($queries);
+    }
+
+    /**
+     * Natural-question queries: event terms, the asked date/range, and —
+     * only when the question asks about other airports — two concurrent
+     * country-scope probe queries tagged with scopeProbe so they are never
+     * treated as primary evidence.
+     *
+     * @return array<int, array{title: string, url: string, source: string, domain: string, snippet: string, date: string|null, engine: string, scopeProbe?: bool}>
+     */
+    private function plannedSearch(
+        string $corePhrase,
+        string $code,
+        ?string $countryName,
+        bool $countryMode,
+        SearchQueryPlan $plan
+    ): array {
+        $suffix = $plan->dateSuffix();
+        $termsPhrase = trim(implode(' ', $plan->terms));
+        $queries = [];
+
+        if ($countryMode) {
+            $country = (string) $countryName;
+            if ($termsPhrase !== '') {
+                $queries[] = ['query' => "{$country} airports {$termsPhrase}{$suffix}", 'probe' => false];
+                $queries[] = ['query' => "{$country} {$termsPhrase} flights{$suffix}", 'probe' => false];
+                $queries[] = ['query' => "{$country} airports disruption closure{$suffix}", 'probe' => false];
+            } else {
+                $queries[] = ['query' => "{$country} airports strike{$suffix}", 'probe' => false];
+                $queries[] = ['query' => "{$country} air traffic control strike{$suffix}", 'probe' => false];
+                $queries[] = ['query' => "{$country} flights cancelled disruption{$suffix}", 'probe' => false];
+                $queries[] = ['query' => "{$country} airport closed storm{$suffix}", 'probe' => false];
+            }
+
+            return $this->runQueries($queries);
+        }
+
+        if ($termsPhrase !== '') {
+            $queries[] = ['query' => "{$corePhrase} {$termsPhrase}{$suffix}", 'probe' => false];
+            $queries[] = ['query' => "{$code} airport {$termsPhrase}{$suffix}", 'probe' => false];
+            $queries[] = ['query' => "{$corePhrase} {$termsPhrase} flights cancelled{$suffix}", 'probe' => false];
+        } else {
+            $queries[] = ['query' => "{$corePhrase} ground stop{$suffix}", 'probe' => false];
+            $queries[] = ['query' => "{$corePhrase} strike{$suffix}", 'probe' => false];
+            $queries[] = ['query' => "{$code} ground stop storm{$suffix}", 'probe' => false];
+            $queries[] = ['query' => "{$corePhrase} disruption cancelled flights{$suffix}", 'probe' => false];
+            $queries[] = ['query' => "{$corePhrase} weather closure{$suffix}", 'probe' => false];
+        }
+
+        if ($plan->hasProbe()) {
+            $probe = (string) $plan->probeCountryName;
+            $probeTerms = $termsPhrase !== '' ? $termsPhrase : 'strike disruption';
+            $queries[] = ['query' => "{$probe} airports {$probeTerms}{$suffix}", 'probe' => true];
+            $queries[] = ['query' => "{$probe} airports nationwide disruption closure{$suffix}", 'probe' => true];
+        }
+
+        return $this->runQueries($queries);
+    }
+
+    /**
+     * @param  list<array{query: string, probe: bool}>  $queries
+     * @return array<int, array{title: string, url: string, source: string, domain: string, snippet: string, date: string|null, engine: string, scopeProbe?: bool}>
+     */
+    private function runQueries(array $queries): array
+    {
         $results = [];
         $lastError = null;
 
@@ -61,18 +133,26 @@ class GoogleNewsRssEngine implements SearchEngineInterface
                 ->withHeaders(['User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36', 'Accept-Language' => 'en-GB,en;q=0.9'])
                 ->async()
                 ->get('https://news.google.com/rss/search', [
-                    'q' => $query,
+                    'q' => $query['query'],
                     'hl' => 'en-GB',
                     'gl' => 'GB',
                     'ceid' => 'GB:en',
                 ]);
         }
 
-        foreach ($promises as $promise) {
+        foreach ($promises as $index => $promise) {
+            $isProbe = $queries[$index]['probe'] ?? false;
             try {
                 $response = $promise->wait();
                 $response->throw();
-                $results = array_merge($results, $this->parseGoogleRss($response->body()));
+                $parsed = $this->parseGoogleRss($response->body());
+                if ($isProbe) {
+                    foreach ($parsed as &$item) {
+                        $item['scopeProbe'] = true;
+                    }
+                    unset($item);
+                }
+                $results = array_merge($results, $parsed);
                 $lastError = null;
             } catch (\Throwable $e) {
                 $lastError = $e;

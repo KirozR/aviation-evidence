@@ -2,6 +2,7 @@
 
 namespace App\Services\Search\Engines;
 
+use App\Services\Search\SearchQueryPlan;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Http;
 
@@ -29,11 +30,15 @@ class SearXngEngine implements SearchEngineInterface
         string $code,
         ?string $date,
         ?string $countryName,
-        bool $countryMode
+        bool $countryMode,
+        ?SearchQueryPlan $plan = null
     ): array {
-        $query = $countryMode
-            ? "{$corePhrase} airports strike disruption closure"
-            : "{$corePhrase} strike closure disruption weather";
+        $termsPhrase = $plan !== null ? trim(implode(' ', $plan->terms)) : '';
+        if ($countryMode) {
+            $query = "{$corePhrase} airports ".($termsPhrase !== '' ? $termsPhrase : 'strike disruption closure');
+        } else {
+            $query = "{$corePhrase} ".($termsPhrase !== '' ? "{$termsPhrase} " : '')."strike closure disruption weather";
+        }
 
         $response = Http::timeout(10)->connectTimeout(3)
             ->withHeaders(['User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36', 'Accept-Language' => 'en-GB,en;q=0.9'])

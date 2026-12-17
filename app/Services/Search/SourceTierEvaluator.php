@@ -33,6 +33,13 @@ class SourceTierEvaluator
             return null;
         }
 
+        // Platform / aggregator / CDN hosts (search engines, portals, social
+        // networks, helpdesk CDNs) never confer trust, even when an old
+        // trusted_domains row exists for them. Their links still display.
+        if (PlatformDomainGuard::blocks($d)) {
+            return null;
+        }
+
         if (str_ends_with($d, '.gov') || str_ends_with($d, '.gov.uk') || str_ends_with($d, '.gouv.fr')
             || str_ends_with($d, '.europa.eu')) {
             return [1, 'Official'];

@@ -8,14 +8,18 @@ use App\Models\Country;
 use App\Models\EocEvent;
 use App\Models\TrustedDomain;
 use App\Services\Search\LiveSearchService;
+use App\Services\Search\SearchIntentParser;
 use App\Services\Search\SourceTierEvaluator;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class LiveSearchController extends Controller
 {
-    public function index(Request $request, LiveSearchService $liveSearch)
+    public function index(Request $request, LiveSearchService $liveSearch, SearchIntentParser $intentParser)
     {
+        $question = trim((string) $request->query('q', ''));
+        $questionIntent = null;
+        $questionResult = null;
         $airportRaw = trim((string) $request->query('airport', ''));
         $countryRaw = strtoupper(trim((string) $request->query('country', '')));
         $dateRaw = trim((string) $request->query('date', ''));
@@ -23,42 +27,69 @@ class LiveSearchController extends Controller
         $date = null;
         $result = null;
 
-        if ($airportRaw !== '' && ! preg_match('/^[A-Za-z]{3}$/', $airportRaw)) {
-            $formError = 'Enter a 3-letter airport code (e.g. LHR).';
-        }
-
-        if ($countryRaw !== '' && ! preg_match('/^[A-Z]{2}$/', $countryRaw)) {
-            $formError = trim("{$formError} Choose a country from the list.");
-        } elseif ($countryRaw !== '' && ! Country::where('code', $countryRaw)->exists()) {
-            $formError = trim("{$formError} Unknown country — choose one from the list.");
-        }
-
-        // Search by airport, or country-wide when only a country is chosen.
-        // No error on the untouched form (initial page visit).
-        if ($airportRaw === '' && $countryRaw === '' && $request->hasAny(['airport', 'country', 'date'])) {
-            $formError = trim("{$formError} Enter an airport code or choose a country.");
-        }
-
-        if ($dateRaw !== '') {
-            $date = $this->parseDate($dateRaw);
-            if ($date === null) {
-                $formError = trim("{$formError} Enter the date as DD/MM/YYYY or DD-MM-YYYY (e.g. 14/05/2026).");
+        if ($question !== '') {
+            $confirmations = [];
+            $confirmFrom = trim((string) $request->query('confirm_date_from', ''));
+            $confirmTo = trim((string) $request->query('confirm_date_to', ''));
+            if ($confirmFrom !== '' && $confirmTo !== '') {
+                $confirmations['date_from'] = $confirmFrom;
+                $confirmations['date_to'] = $confirmTo;
             }
-        }
+            $confirmAirport = strtoupper(trim((string) $request->query('confirm_airport', '')));
+            if ($confirmAirport !== '') {
+                $confirmations['airport'] = $confirmAirport;
+            }
+            $confirmCountry = strtoupper(trim((string) $request->query('confirm_country', '')));
+            if ($confirmCountry !== '') {
+                $confirmations['country'] = $confirmCountry;
+            }
 
-        if ($formError === null && ($airportRaw !== '' || $countryRaw !== '')) {
-            // A live search fans out to several engines plus the AI
-            // analysis call and routinely exceeds PHP's default 30s
-            // execution limit; hitting it mid-request is a fatal error
-            // that also prevents the result from being cached.
-            set_time_limit(300);
+            $questionIntent = $intentParser->parse($question, $confirmations);
+            if ($questionIntent->canSearch()) {
+                set_time_limit(300);
+                $questionResult = $liveSearch->searchQuestion($questionIntent, $request->boolean('refresh'));
+            } else {
+                $questionResult = $liveSearch->clarificationPayload($questionIntent);
+            }
+            $result = $questionResult;
+        } else {
+            if ($airportRaw !== '' && ! preg_match('/^[A-Za-z]{3}$/', $airportRaw)) {
+                $formError = 'Enter a 3-letter airport code (e.g. LHR).';
+            }
 
-            $result = $liveSearch->search(
-                strtoupper($airportRaw),
-                $date,
-                $request->boolean('refresh'),
-                $countryRaw !== '' ? $countryRaw : null
-            );
+            if ($countryRaw !== '' && ! preg_match('/^[A-Z]{2}$/', $countryRaw)) {
+                $formError = trim("{$formError} Choose a country from the list.");
+            } elseif ($countryRaw !== '' && ! Country::where('code', $countryRaw)->exists()) {
+                $formError = trim("{$formError} Unknown country — choose one from the list.");
+            }
+
+            // Search by airport, or country-wide when only a country is chosen.
+            // No error on the untouched form (initial page visit).
+            if ($airportRaw === '' && $countryRaw === '' && $request->hasAny(['airport', 'country', 'date'])) {
+                $formError = trim("{$formError} Enter an airport code or choose a country.");
+            }
+
+            if ($dateRaw !== '') {
+                $date = $this->parseDate($dateRaw);
+                if ($date === null) {
+                    $formError = trim("{$formError} Enter the date as DD/MM/YYYY or DD-MM-YYYY (e.g. 14/05/2026).");
+                }
+            }
+
+            if ($formError === null && ($airportRaw !== '' || $countryRaw !== '')) {
+                // A live search fans out to several engines plus the AI
+                // analysis call and routinely exceeds PHP's default 30s
+                // execution limit; hitting it mid-request is a fatal error
+                // that also prevents the result from being cached.
+                set_time_limit(300);
+
+                $result = $liveSearch->search(
+                    strtoupper($airportRaw),
+                    $date,
+                    $request->boolean('refresh'),
+                    $countryRaw !== '' ? $countryRaw : null
+                );
+            }
         }
 
         return view('pages.search.live', [
@@ -68,6 +99,8 @@ class LiveSearchController extends Controller
             'countries' => Country::orderBy('name')->get(['code', 'name']),
             'dateDisplay' => $date ? Carbon::parse($date)->format('d/m/Y') : $dateRaw,
             'formError' => $formError,
+            'question' => $question,
+            'questionIntent' => $questionIntent,
         ]);
     }
 

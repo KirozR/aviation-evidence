@@ -1,0 +1,665 @@
+<?php
+
+namespace App\Services\Search;
+
+use App\Models\Airport;
+use App\Models\Country;
+use Carbon\Carbon;
+
+/**
+ * Deterministic, source-bound research report for natural-language Live
+ * Search questions. No LLM is called: every statement is derived from the
+ * kept sources, the parsed intent and the local EoC database. The suggested
+ * EoC scope is advisory only — nothing is saved without explicit human
+ * approval (that approval flow is not part of this report).
+ */
+class ResearchReportBuilder
+{
+    /**
+     * Uppercase acronyms that exist as IATA codes somewhere but are ordinary
+     * words/abbreviations in news text.
+     *
+     * @var list<string>
+     */
+    private const StopWords = [
+        'THE', 'CAN', 'FOR', 'AND', 'ARE', 'WAS', 'WERE', 'HAS', 'HAVE', 'ONE',
+        'TWO', 'NEW', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC',
+        'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN', 'GMT', 'UTC', 'ALL',
+        'OUT', 'OFF', 'NOW', 'GET', 'GOT', 'SAID', 'SAYS', 'ATC', 'USA', 'UAE',
+        'API', 'CEO', 'CFO', 'PDF', 'FAQ', 'VIP', 'UK', 'EU', 'UN', 'UK.', 'U.S',
+    ];
+
+    /**
+     * @param  list<array<string, mixed>>  $results  Kept primary results (already filtered/ranked).
+     * @param  list<array<string, mixed>>  $localEvents  Local EoC events from the payload.
+     * @param  list<array<string, mixed>>  $probeResults  Kept country-scope probe results (not primary evidence).
+     * @param  array<string, string>  $engineErrors
+     * @return array<string, mixed>
+     */
+    public function build(
+        SearchIntent $intent,
+        array $results,
+        array $localEvents = [],
+        array $probeResults = [],
+        array $engineErrors = [],
+        bool $probeSearched = false,
+        int $filteredOut = 0,
+    ): array {
+        $primary = $intent->airports[0] ?? null;
+        $primaryIata = $primary['iata'] ?? null;
+        $targetCountryCode = $intent->countryCode;
+        $targetCountryName = $intent->countryName;
+
+        $targetLabel = $this->targetLabel($intent);
+        $dateLabel = $this->dateLabel($intent);
+
+        $byTier = ['Official' => 0, 'Reputable' => 0, 'Local news' => 0, 'Unverified' => 0];
+        foreach ($results as $result) {
+            $label = (string) ($result['tierLabel'] ?? 'Unverified');
+            $byTier[$label] = ($byTier[$label] ?? 0) + 1;
+        }
+
+        $sources = array_map(fn ($r) => $this->mapSource($r, true), $results);
+        $probeSources = array_map(fn ($r) => $this->mapSource($r, false), $probeResults);
+
+        $airports = $this->airportCatalogue();
+        $support = $this->airportSupport($primary, $results, $probeResults, $airports);
+        $affectedAirports = $this->formatAffectedAirports($support, $targetCountryCode, $airports);
+
+        $scopeSignals = $this->scopeSignals($results, $probeResults, $targetCountryName);
+        $sameCountrySupported = array_values(array_filter(
+            $affectedAirports,
+            fn ($a) => ($targetCountryCode === null || $a['same_country'])
+                && ($a['source_count'] > 0 || $a['probe_source_count'] > 0)
+                && $a['iata'] !== $primaryIata
+        ));
+        $sameCountryCodes = array_map(fn ($a) => $a['iata'], $sameCountrySupported);
+
+        $sourceDates = array_values(array_filter(array_map(fn ($r) => $r['date'] ?? null, $results)));
+        sort($sourceDates);
+        $primarySourceDates = [
+            'earliest' => $sourceDates[0] ?? null,
+            'latest' => $sourceDates[count($sourceDates) - 1] ?? null,
+        ];
+
+        $countryMentioned = $targetCountryName !== null
+            && $this->combinedText($results) !== ''
+            && stripos($this->combinedText($results), $targetCountryName) !== false;
+        $countrySupport = [
+            'country' => $targetCountryName,
+            'code' => $targetCountryCode,
+            'supported' => $countryMentioned || $scopeSignals !== [] || ($intent->isCountryOnly() && $results !== []),
+            'name_mentioned' => $countryMentioned,
+            'scope_wording' => $scopeSignals,
+        ];
+
+        $suggestion = $this->scopeSuggestion(
+            $intent,
+            $primary,
+            $results,
+            $probeResults,
+            $probeSearched,
+            $scopeSignals,
+            $sameCountryCodes,
+            $affectedAirports,
+            $primarySourceDates,
+        );
+
+        $confidence = $this->confidence($byTier, count($results));
+        $gaps = $this->gaps($intent, $results, $byTier, $localEvents, $probeSearched, $probeResults, $engineErrors, $sourceDates);
+
+        $summary = $results === []
+            ? "No source-backed matches were found for {$targetLabel}{$dateLabel} in the live sources searched.".$this->askedAboutSuffix($intent)
+            : count($results)." source(s) matched {$targetLabel}{$dateLabel}: ".$this->tierBreakdown($byTier).'. The sources are listed below with their publisher and tier; the report describes what the sources say and leaves the event decision to a human assessor.'.$this->askedAboutSuffix($intent);
+
+        return [
+            'status' => $results !== [] ? 'ok' : 'no_sources',
+            'target_label' => $targetLabel,
+            'date_label' => $dateLabel,
+            'asked_about' => $intent->eventTypes,
+            'scope_question' => $intent->scopeQuestion,
+            'summary' => $summary,
+            'counts' => [
+                'total' => count($results),
+                'by_tier' => $byTier,
+                'probe_total' => count($probeResults),
+                'filtered_out' => $filteredOut,
+            ],
+            'by_tier' => $byTier,
+            'source_dates' => $primarySourceDates,
+            'date_range' => [
+                'asked_from' => $intent->dateFrom,
+                'asked_to' => $intent->dateTo,
+                'event_from' => $suggestion['date_from'],
+                'event_to' => $suggestion['date_to'],
+                'dates_from_sources' => $intent->dateFrom === null && $primarySourceDates['earliest'] !== null,
+            ],
+            'affected_airports' => $affectedAirports,
+            'country_region' => $countrySupport,
+            'confidence' => $confidence,
+            'gaps' => $gaps,
+            'suggested_scope' => $suggestion,
+            'sources' => $sources,
+            'probe' => [
+                'searched' => $probeSearched,
+                'country' => $probeSearched ? $targetCountryName : null,
+                'reason' => $probeSearched
+                    ? 'The question asked whether other airports were affected; a country-scope probe was run.'
+                    : null,
+                'results' => $probeSources,
+                'note' => 'Scope-probe results are context only and are not primary evidence.',
+            ],
+            'ai' => $this->aiStatus(),
+            'engine_errors' => $engineErrors,
+            'local_eoc' => [
+                'count' => count($localEvents),
+                'verified_count' => count(array_filter($localEvents, fn ($e) => ($e['grade'] ?? '') !== 'unverified_lead')),
+            ],
+        ];
+    }
+
+    /**
+     * @return array{status: string, label: string, message: string}
+     */
+    private function aiStatus(): array
+    {
+        $enabled = (bool) config('services.live_search.ai_analysis', false);
+        $hostedEnabled = (bool) config('services.nvidia_ai_enabled', true);
+        $keyConfigured = trim((string) config('services.nemotron_decision.key', '')) !== '';
+
+        if (! $enabled) {
+            return [
+                'status' => 'disabled',
+                'label' => 'AI analysis disabled',
+                'message' => 'AI analysis is disabled. No AI summary, opinion or generated claim was produced; this is a deterministic, source-only report.',
+            ];
+        }
+
+        if (! $hostedEnabled) {
+            return [
+                'status' => 'unavailable',
+                'label' => 'AI analysis unavailable',
+                'message' => 'AI analysis is enabled but hosted AI is disabled, so no AI summary was produced. This is a deterministic, source-only report.',
+            ];
+        }
+
+        if (! $keyConfigured) {
+            return [
+                'status' => 'unavailable',
+                'label' => 'AI analysis unavailable',
+                'message' => 'AI analysis is enabled but the Perplexity/NVIDIA decision API key is not configured, so no AI summary was produced. This is a deterministic, source-only report.',
+            ];
+        }
+
+        return [
+            'status' => 'not_used',
+            'label' => 'AI analysis not used',
+            'message' => 'AI analysis is enabled but is not used in this report. This is a deterministic, source-only report; no AI opinion was generated.',
+        ];
+    }
+
+    private function targetLabel(SearchIntent $intent): string
+    {
+        $primary = $intent->airports[0] ?? null;
+        if ($primary !== null) {
+            $name = $primary['name'] ?? '';
+            $suffix = $name !== '' && $name !== $primary['iata'] ? " ({$name})" : '';
+
+            return "{$primary['iata']}{$suffix}";
+        }
+
+        if ($intent->countryName !== null) {
+            return "{$intent->countryName} (country-wide)";
+        }
+
+        return 'your question';
+    }
+
+    private function dateLabel(SearchIntent $intent): string
+    {
+        if ($intent->dateFrom === null || $intent->dateFrom === '') {
+            return '';
+        }
+        if ($intent->dateTo !== null && $intent->dateTo !== $intent->dateFrom) {
+            return ' from '.$this->formatDate($intent->dateFrom).' to '.$this->formatDate($intent->dateTo);
+        }
+
+        return ' on '.$this->formatDate($intent->dateFrom);
+    }
+
+    private function formatDate(string $iso): string
+    {
+        return Carbon::parse($iso)->format('j F Y');
+    }
+
+    private function askedAboutSuffix(SearchIntent $intent): string
+    {
+        if ($intent->eventTypes === []) {
+            return '';
+        }
+
+        return ' Asked about: '.implode(', ', $intent->eventTypes).'.';
+    }
+
+    /**
+     * @param  array<string, int>  $byTier
+     */
+    private function tierBreakdown(array $byTier): string
+    {
+        $parts = [];
+        foreach (['Official', 'Reputable', 'Local news', 'Unverified'] as $label) {
+            if (($byTier[$label] ?? 0) > 0) {
+                $parts[] = "{$byTier[$label]} {$label}";
+            }
+        }
+
+        return $parts === [] ? 'no tiered sources' : implode(', ', $parts);
+    }
+
+    /**
+     * @param  array<string, mixed>  $result
+     * @return array<string, mixed>
+     */
+    private function mapSource(array $result, bool $primaryEvidence): array
+    {
+        return [
+            'title' => (string) ($result['title'] ?? ''),
+            'url' => (string) ($result['url'] ?? ''),
+            'linkUrl' => (string) ($result['linkUrl'] ?? $result['url'] ?? ''),
+            'publisher' => (string) ($result['publisherName'] ?? $result['source'] ?? ''),
+            'publisherDomain' => (string) ($result['publisherDomain'] ?? $result['domain'] ?? ''),
+            'publisherResolved' => (bool) ($result['publisherResolved'] ?? true),
+            'source' => (string) ($result['source'] ?? ''),
+            'domain' => (string) ($result['domain'] ?? ''),
+            'tier' => (int) ($result['tier'] ?? 4),
+            'tierLabel' => (string) ($result['tierLabel'] ?? 'Unverified'),
+            'date' => $result['date'] ?? null,
+            'snippet' => (string) ($result['snippet'] ?? ''),
+            'engine' => (string) ($result['engine'] ?? ''),
+            'isPrimaryEvidence' => $primaryEvidence,
+            'scopeProbe' => ! $primaryEvidence,
+        ];
+    }
+
+    /**
+     * @return array<string, array{name: string, city: ?string, countryCode: ?string}>
+     */
+    private function airportCatalogue(): array
+    {
+        $countries = Country::pluck('code', 'id');
+        $catalogue = [];
+        foreach (Airport::get(['iata_code', 'name', 'city', 'country_id']) as $airport) {
+            $code = strtoupper(trim((string) $airport->iata_code));
+            if ($code === '') {
+                continue;
+            }
+            $catalogue[$code] = [
+                'name' => (string) $airport->name,
+                'city' => $airport->city !== null && $airport->city !== '' ? (string) $airport->city : null,
+                'countryCode' => $countries[$airport->country_id] ?? null,
+            ];
+        }
+
+        return $catalogue;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $primaryResults
+     * @param  list<array<string, mixed>>  $probeResults
+     * @param  array<string, array{name: string, city: ?string, countryCode: ?string}>  $catalogue
+     * @return array<string, array{iata: string, name: string, source_count: int, probe_source_count: int}>
+     */
+    private function airportSupport(?array $primary, array $primaryResults, array $probeResults, array $catalogue): array
+    {
+        $stop = array_flip(self::StopWords);
+        $support = [];
+
+        if ($primary !== null) {
+            $support[$primary['iata']] = [
+                'iata' => $primary['iata'],
+                'name' => $primary['name'],
+                'source_count' => 0,
+                'probe_source_count' => 0,
+            ];
+        }
+
+        $collect = function (array $sourceResults, bool $isProbe) use (&$support, $catalogue, $stop, $primary) {
+            foreach ($sourceResults as $result) {
+                $text = trim(($result['title'] ?? '').' '.($result['snippet'] ?? ''));
+                if ($text === '') {
+                    continue;
+                }
+
+                $seen = [];
+                if ($primary !== null && $this->mentionsAirport($text, $primary['iata'], $primary['name'], $primary['city'] ?? null)) {
+                    $seen[$primary['iata']] = true;
+                }
+
+                if (preg_match_all('/\b[A-Z]{3}\b/', $text, $matches)) {
+                    foreach (array_unique($matches[0]) as $code) {
+                        if (isset($stop[$code]) || ! isset($catalogue[$code])) {
+                            continue;
+                        }
+                        $seen[$code] = true;
+                    }
+                }
+
+                foreach (array_keys($seen) as $code) {
+                    if (! isset($support[$code])) {
+                        $support[$code] = [
+                            'iata' => $code,
+                            'name' => $catalogue[$code]['name'] ?? $code,
+                            'source_count' => 0,
+                            'probe_source_count' => 0,
+                        ];
+                    }
+                    if ($isProbe) {
+                        $support[$code]['probe_source_count']++;
+                    } else {
+                        $support[$code]['source_count']++;
+                    }
+                }
+            }
+        };
+
+        $collect($primaryResults, false);
+        $collect($probeResults, true);
+
+        return $support;
+    }
+
+    private function mentionsAirport(string $text, string $iata, string $name, ?string $city): bool
+    {
+        if ($iata !== '' && preg_match('/\b'.preg_quote($iata, '/').'\b/i', $text)) {
+            return true;
+        }
+
+        $normalizedName = AirportNameNormalizer::normalize($name);
+        if ($normalizedName !== '' && stripos($text, $normalizedName) !== false) {
+            return true;
+        }
+
+        $generic = ['airport', 'international', 'regional', 'national', 'municipal', 'main', 'the', 'of', 'and', 'de', 'del', 'la', 'le', 'du', 'des', 'da', 'do', 'van', 'am', 'an', 'in', 'at', 'by', 'for'];
+        $cityTokens = $city !== null
+            ? array_filter(preg_split('/[^a-z0-9]+/', strtolower(AirportNameNormalizer::normalize($city))) ?: [], fn ($t) => strlen($t) >= 4)
+            : [];
+        if ($cityTokens !== []) {
+            foreach ($cityTokens as $token) {
+                if (stripos($text, $token) !== false) {
+                    return true;
+                }
+            }
+        }
+
+        foreach (preg_split('/[^a-z0-9]+/', strtolower($normalizedName)) ?: [] as $token) {
+            if (strlen($token) >= 4 && ! in_array($token, $generic, true) && ! in_array($token, $cityTokens, true) && stripos($text, $token) !== false) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param  array<string, array{iata: string, name: string, source_count: int, probe_source_count: int}>  $support
+     * @param  array<string, array{name: string, city: ?string, countryCode: ?string}>  $catalogue
+     * @return list<array{iata: string, name: string, source_count: int, probe_source_count: int, same_country: bool}>
+     */
+    private function formatAffectedAirports(array $support, ?string $targetCountryCode, array $catalogue): array
+    {
+        $out = [];
+        foreach ($support as $code => $item) {
+            $countryCode = $catalogue[$code]['countryCode'] ?? null;
+            $out[] = [
+                'iata' => $item['iata'],
+                'name' => $item['name'],
+                'source_count' => $item['source_count'],
+                'probe_source_count' => $item['probe_source_count'],
+                'same_country' => $targetCountryCode === null ? false : $countryCode === $targetCountryCode,
+            ];
+        }
+
+        usort($out, function ($a, $b) {
+            $aScore = $a['source_count'] * 10 + $a['probe_source_count'];
+            $bScore = $b['source_count'] * 10 + $b['probe_source_count'];
+            if ($aScore !== $bScore) {
+                return $bScore <=> $aScore;
+            }
+
+            return $a['iata'] <=> $b['iata'];
+        });
+
+        return $out;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $primaryResults
+     * @param  list<array<string, mixed>>  $probeResults
+     * @return list<string>
+     */
+    private function scopeSignals(array $primaryResults, array $probeResults, ?string $countryName): array
+    {
+        $text = $this->combinedText($primaryResults).' '.$this->combinedText($probeResults);
+        if (trim($text) === '') {
+            return [];
+        }
+
+        $patterns = [
+            'nationwide' => '/\bnation[-\s]?wide\b/i',
+            'country-wide' => '/\bcountry[-\s]?wide\b/i',
+            'across the country' => '/\bacross the country\b/i',
+            'all airports' => '/\ball airports\b/i',
+            'multiple airports' => '/\bmultiple airports\b/i',
+            'several airports' => '/\bseveral airports\b/i',
+            'airspace' => '/\bairspace\b/i',
+        ];
+
+        if ($countryName !== null && $countryName !== '') {
+            $escaped = preg_quote($countryName, '/');
+            $patterns["{$countryName} airports"] = "/\b{$escaped}(?:'s)?\s+airports\b/i";
+            $patterns["airports across {$countryName}"] = "/\bairports\s+across\s+{$escaped}\b/i";
+        }
+
+        $found = [];
+        foreach ($patterns as $label => $regex) {
+            if (preg_match($regex, $text)) {
+                $found[] = $label;
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $results
+     */
+    private function combinedText(array $results): string
+    {
+        return implode(' ', array_map(fn ($r) => trim(($r['title'] ?? '').' '.($r['snippet'] ?? '')), $results));
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $results
+     * @param  list<array<string, mixed>>  $probeResults
+     * @param  list<string>  $sameCountryCodes
+     * @param  list<array<string, mixed>>  $affectedAirports
+     * @param  array{earliest: ?string, latest: ?string}  $sourceDates
+     * @return array<string, mixed>
+     */
+    private function scopeSuggestion(
+        SearchIntent $intent,
+        ?array $primary,
+        array $results,
+        array $probeResults,
+        bool $probeSearched,
+        array $scopeSignals,
+        array $sameCountryCodes,
+        array $affectedAirports,
+        array $sourceDates,
+    ): array {
+        $primaryIata = $primary['iata'] ?? null;
+        $sourcesExist = $results !== [] || $probeResults !== [];
+        $nationalSignals = array_values(array_intersect(
+            $scopeSignals,
+            ['nationwide', 'country-wide', 'across the country', 'all airports']
+        ));
+
+        $wholeCountry = $sourcesExist && (
+            ($nationalSignals !== [] && ($primary !== null || $intent->isCountryOnly()))
+            || ($intent->isCountryOnly() && ($scopeSignals !== [] || count($sameCountryCodes) >= 2))
+        );
+
+        $scope = 'airport';
+        $airports = [];
+        $rationale = '';
+
+        if ($wholeCountry) {
+            $scope = 'country';
+            $airports = $sameCountryCodes;
+            $rationale = 'Source wording points beyond a single airport'.($scopeSignals !== [] ? ' ('.implode(', ', $scopeSignals).')' : '').'.';
+        } elseif ($intent->isCountryOnly()) {
+            if (count($sameCountryCodes) >= 2) {
+                $scope = 'multiple_airports';
+                $airports = $sameCountryCodes;
+                $rationale = 'Sources mention several airports in the country: '.implode(', ', $sameCountryCodes).'.';
+            } elseif (count($sameCountryCodes) === 1) {
+                $scope = 'airport';
+                $airports = $sameCountryCodes;
+                $rationale = "Only one airport in the country has source support ({$sameCountryCodes[0]}); a narrower scope avoids over-broad country coverage.";
+            } elseif ($sourcesExist) {
+                $scope = 'country';
+                $rationale = 'Sources discuss the country but do not identify specific airports; verify scope before relying on this.';
+            } else {
+                $scope = 'country';
+                $rationale = 'No matching sources were found; this is a placeholder suggestion, not evidence.';
+            }
+        } elseif ($primaryIata !== null) {
+            $others = array_values(array_filter($sameCountryCodes, fn ($code) => $code !== $primaryIata));
+            if ($others !== []) {
+                $scope = 'multiple_airports';
+                $airports = array_values(array_unique(array_merge([$primaryIata], $others)));
+                $rationale = 'Sources mention other airports in the same country: '.implode(', ', $others).'.';
+            } else {
+                $scope = 'airport';
+                $airports = [$primaryIata];
+                $rationale = $sourcesExist
+                    ? "Only {$primaryIata} has primary source support in the results found."
+                    : 'No matching sources were found; this is a placeholder suggestion, not evidence.';
+            }
+        }
+
+        $dateFrom = $intent->dateFrom;
+        $dateTo = $intent->dateTo;
+        $datesFromSources = false;
+        if ($dateFrom === null && $sourceDates['earliest'] !== null) {
+            $dateFrom = $sourceDates['earliest'];
+            $dateTo = $sourceDates['latest'];
+            $datesFromSources = true;
+        }
+
+        return [
+            'scope' => $scope,
+            'label' => match ($scope) {
+                'country' => 'Whole country'.($intent->countryName ? " — {$intent->countryName}" : ''),
+                'multiple_airports' => 'Multiple airports — '.implode(', ', $airports),
+                default => 'Single airport'.($airports !== [] ? ' — '.implode(', ', $airports) : ''),
+            },
+            'airports' => array_values($airports),
+            'date_from' => $dateFrom,
+            'date_to' => $dateTo,
+            'dates_from_sources' => $datesFromSources,
+            'rationale' => $rationale,
+            'advisory' => true,
+            'requires_human_approval' => true,
+            'probe_considered' => $probeSearched,
+        ];
+    }
+
+    /**
+     * @param  array<string, int>  $byTier
+     * @return array{level: string, explanation: string}
+     */
+    private function confidence(array $byTier, int $total): array
+    {
+        $official = $byTier['Official'] ?? 0;
+        $reliable = ($byTier['Reputable'] ?? 0) + ($byTier['Local news'] ?? 0);
+        $unverified = $byTier['Unverified'] ?? 0;
+
+        if ($total === 0) {
+            return [
+                'level' => 'none',
+                'explanation' => 'No matching sources were found — this is a coverage gap, not proof that nothing happened.',
+            ];
+        }
+        if ($official > 0) {
+            return [
+                'level' => 'high',
+                'explanation' => "At least one official source was found ({$official} Official, {$reliable} Reputable/Local, {$unverified} Unverified lead(s)).",
+            ];
+        }
+        if ($reliable > 0) {
+            return [
+                'level' => 'medium',
+                'explanation' => "No official source was found; trust rests on {$reliable} Reputable/Local source(s) and {$unverified} Unverified lead(s).",
+            ];
+        }
+
+        return [
+            'level' => 'low',
+            'explanation' => "Only {$unverified} unverified lead(s) were found — treat them as leads, not verified evidence.",
+        ];
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $results
+     * @param  array<string, int>  $byTier
+     * @param  list<array<string, mixed>>  $localEvents
+     * @param  list<array<string, mixed>>  $probeResults
+     * @param  array<string, string>  $engineErrors
+     * @param  list<string>  $sourceDates
+     * @return list<string>
+     */
+    private function gaps(
+        SearchIntent $intent,
+        array $results,
+        array $byTier,
+        array $localEvents,
+        bool $probeSearched,
+        array $probeResults,
+        array $engineErrors,
+        array $sourceDates,
+    ): array {
+        $gaps = [];
+
+        if ($intent->dateFrom === null) {
+            $gaps[] = 'No date was given in the question — coverage may include unrelated dates.';
+        }
+        if ($results === []) {
+            $gaps[] = 'No matching sources were found in the live engines; treat this as a coverage gap, not proof that nothing happened.';
+        }
+        if ($results !== [] && ($byTier['Unverified'] ?? 0) === count($results)) {
+            $gaps[] = 'Only unverified leads were found — no official, reputable or local-news source confirmed the event.';
+        } elseif ($results !== [] && ($byTier['Official'] ?? 0) === 0) {
+            $gaps[] = 'No official source was found; reliance is on reputable/local reporting and unverified leads.';
+        }
+        if ($probeSearched && $probeResults === []) {
+            $gaps[] = 'The country-scope probe found no additional airports or nationwide source.';
+        }
+        if ($results !== [] && $sourceDates === []) {
+            $gaps[] = 'Sources found carry no usable publication date; event dates cannot be confirmed from them.';
+        }
+        if ($intent->dateFrom === null && $results !== [] && $sourceDates !== []) {
+            $gaps[] = 'Suggested dates use source publication dates because no event dates were given — confirm before saving.';
+        }
+        if ($localEvents === []) {
+            $gaps[] = 'No matching record in the local EoC database.';
+        } elseif (array_filter($localEvents, fn ($e) => ($e['grade'] ?? '') !== 'unverified_lead') === []) {
+            $gaps[] = 'The local EoC database has only unverified lead(s) for this search.';
+        }
+        if ($engineErrors !== []) {
+            $gaps[] = 'Some engines could not be searched: '.implode(', ', array_keys($engineErrors)).'.';
+        }
+
+        return $gaps;
+    }
+}
