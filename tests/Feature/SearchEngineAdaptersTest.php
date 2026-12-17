@@ -38,6 +38,48 @@ class SearchEngineAdaptersTest extends TestCase
         $this->assertSame('2026-05-14', $results[0]['date']);
     }
 
+    public function test_google_news_adapter_returns_partial_results_when_one_query_fails(): void
+    {
+        $rss = <<<'XML'
+        <?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0"><channel>
+          <item>
+            <title>Heathrow Airport strike disruption hits travel</title>
+            <link>https://www.reuters.com/news-1</link>
+            <pubDate>Thu, 14 May 2026 09:00:00 GMT</pubDate>
+            <source url="https://www.reuters.com">Reuters</source>
+            <description>Flights at LHR disrupted amid strike action</description>
+          </item>
+        </channel></rss>
+        XML;
+
+        Http::fake([
+            'news.google.com/*' => Http::sequence()
+                ->push('upstream error', 500)
+                ->push($rss, 200)
+                ->push($rss, 200)
+                ->push($rss, 200)
+                ->push($rss, 200),
+        ]);
+
+        $engine = new GoogleNewsRssEngine;
+        $results = $engine->search('Heathrow Airport', 'LHR', '2026-05-14', 'United Kingdom', false);
+
+        $this->assertNotEmpty($results);
+        $this->assertSame('Heathrow Airport strike disruption hits travel', $results[0]['title']);
+    }
+
+    public function test_google_news_adapter_throws_when_all_queries_fail(): void
+    {
+        Http::fake(['news.google.com/*' => Http::response('upstream error', 500)]);
+
+        $engine = new GoogleNewsRssEngine;
+
+        $this->expectException(\Throwable::class);
+
+        $engine->search('Heathrow Airport', 'LHR', '2026-05-14', 'United Kingdom', false);
+    }
+
     public function test_searxng_adapter_returns_normalized_results(): void
     {
         Http::fake([

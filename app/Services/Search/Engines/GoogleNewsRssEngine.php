@@ -51,23 +51,26 @@ class GoogleNewsRssEngine implements SearchEngineInterface
 
         $results = [];
         $lastError = null;
-        $startedAt = microtime(true);
-        foreach ($queries as $query) {
-            // 5 sequential queries at up to 15s each could reach 75s; stop
-            // once 10s have been spent and keep whatever was found so far.
-            if (microtime(true) - $startedAt > 10) {
-                break;
-            }
 
+        // Fire all queries concurrently: wall-clock is bounded by the
+        // slowest single request (6s timeout) instead of the sum of
+        // 4-5 sequential requests. Results are merged in query order.
+        $promises = [];
+        foreach ($queries as $index => $query) {
+            $promises[$index] = Http::timeout(6)->connectTimeout(3)
+                ->withHeaders(['User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36', 'Accept-Language' => 'en-GB,en;q=0.9'])
+                ->async()
+                ->get('https://news.google.com/rss/search', [
+                    'q' => $query,
+                    'hl' => 'en-GB',
+                    'gl' => 'GB',
+                    'ceid' => 'GB:en',
+                ]);
+        }
+
+        foreach ($promises as $promise) {
             try {
-                $response = Http::timeout(6)->connectTimeout(3)
-                    ->withHeaders(['User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36', 'Accept-Language' => 'en-GB,en;q=0.9'])
-                    ->get('https://news.google.com/rss/search', [
-                        'q' => $query,
-                        'hl' => 'en-GB',
-                        'gl' => 'GB',
-                        'ceid' => 'GB:en',
-                    ]);
+                $response = $promise->wait();
                 $response->throw();
                 $results = array_merge($results, $this->parseGoogleRss($response->body()));
                 $lastError = null;
