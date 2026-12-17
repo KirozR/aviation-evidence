@@ -79,6 +79,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/search/live', [LiveSearchController::class, 'index'])->name('search.live');
     Route::post('/search/live/save', [LiveSearchController::class, 'saveEoc'])->name('search.live.save');
+    Route::post('/search/live/approve', [LiveSearchController::class, 'approveEoc'])->name('search.live.approve');
     Route::get('/eoc', [EocEventController::class, 'index'])->name('eoc.index');
     Route::get('/eoc/export', EocExportController::class)->name('eoc.export');
 

@@ -41,6 +41,7 @@ class LiveSearchService
         protected ?AnalysisGenerator $analyzer = null,
         protected ?MetroClusterResolver $metroClusters = null,
         protected ?ResearchReportBuilder $reportBuilder = null,
+        protected ?ReportTokenStore $reportTokens = null,
     ) {
         $this->decider ??= app(PerplexityDecider::class);
         $this->tierEvaluator ??= new SourceTierEvaluator;
@@ -49,6 +50,7 @@ class LiveSearchService
         $this->analyzer ??= new AnalysisGenerator($this->decider);
         $this->engines ??= $this->defaultEngines();
         $this->reportBuilder ??= new ResearchReportBuilder;
+        $this->reportTokens ??= app(ReportTokenStore::class);
     }
 
     /**
@@ -150,7 +152,7 @@ class LiveSearchService
      *
      * @return array<string, mixed>
      */
-    public function searchQuestion(SearchIntent $intent, bool $refresh = false): array
+    public function searchQuestion(SearchIntent $intent, bool $refresh = false, ?int $userId = null): array
     {
         if (! $intent->canSearch()) {
             return $this->clarificationPayload($intent);
@@ -164,7 +166,7 @@ class LiveSearchService
                 $cached['question'] = $intent->question;
                 $cached['intent'] = $intent->toArray();
 
-                return $cached;
+                return $this->attachReportToken($cached, $intent, $userId);
             }
         }
 
@@ -310,7 +312,49 @@ class LiveSearchService
         $payloadArray = $payload->toArray();
         Cache::put($cacheKey, $payloadArray, now()->addMinutes(self::CacheMinutes));
 
-        return $payloadArray;
+        return $this->attachReportToken($payloadArray, $intent, $userId);
+    }
+
+    /**
+     * Mint a fresh user-bound approval token for a generated report and
+     * attach it (never cached) to the returned payload.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    private function attachReportToken(array $payload, SearchIntent $intent, ?int $userId): array
+    {
+        $report = $payload['report'] ?? null;
+        if (! is_array($report)) {
+            return $payload;
+        }
+
+        // Only a report with at least one primary source row can be approved;
+        // probe sources are never part of the report's approval sources.
+        $usableSources = array_filter(
+            (array) ($report['sources'] ?? []),
+            fn ($row) => is_array($row) && trim((string) ($row['url'] ?? '')) !== ''
+        );
+        if ($usableSources === []) {
+            unset($payload['report_token'], $payload['approval']);
+
+            return $payload;
+        }
+
+        $userId ??= auth()->id();
+        $token = $this->reportTokens->issue($intent, $report, $userId !== null ? (int) $userId : null);
+        $tokenData = $this->reportTokens->get($token);
+
+        $payload['report_token'] = $token;
+        $payload['approval'] = [
+            'candidate_airports' => $tokenData['candidate_airports'] ?? [],
+            'suggested_airports' => $tokenData['suggested_airports'] ?? [],
+            'country_code' => $tokenData['country_code'] ?? null,
+            'country_name' => $tokenData['country_name'] ?? null,
+            'ttl_minutes' => $this->reportTokens->ttlMinutes(),
+        ];
+
+        return $payload;
     }
 
     /**

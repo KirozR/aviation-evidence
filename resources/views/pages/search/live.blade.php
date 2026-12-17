@@ -70,6 +70,17 @@
         </div>
     @endif
 
+    @if($errors->any())
+        <div class="bg-red-50 border border-red-200 rounded-md p-4 mb-6">
+            <p class="text-red-700 text-sm font-medium mb-1">The approval could not be saved — please fix the following:</p>
+            <ul class="list-disc list-inside text-red-700 text-sm">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     @if($question !== '' && $questionIntent)
         <section class="bg-blue-50 border border-blue-200 rounded-md p-4 mb-6">
             <h3 class="font-semibold text-blue-900 mb-2">What I understood</h3>
@@ -253,7 +264,7 @@
                     @if($r['suggested_scope']['date_from']) · {{ \Carbon\Carbon::parse($r['suggested_scope']['date_from'])->format('d/m/Y') }}@if($r['suggested_scope']['date_to']) to {{ \Carbon\Carbon::parse($r['suggested_scope']['date_to'])->format('d/m/Y') }}@endif @endif
                 </p>
                 <p class="text-sm text-gray-600 mt-1">{{ $r['suggested_scope']['rationale'] }}</p>
-                <p class="text-xs text-amber-700 mt-2">Advisory only — a human must choose the airport(s), country scope and date range and explicitly approve any EoC record. Nothing is saved automatically and no approval action exists in this report.</p>
+                <p class="text-xs text-amber-700 mt-2">Advisory only — the suggestion saves nothing. A human must review the linked sources, choose the airport(s)/country scope and dates, and explicitly approve any EoC record in the form below.</p>
             </div>
 
             <div class="bg-gray-50 border border-gray-200 rounded-md p-4 mb-4">
@@ -293,6 +304,155 @@
                 </div>
             @else
                 <p class="text-sm text-gray-500">No matching sources were kept for this question.</p>
+            @endif
+
+            @if(!empty($result['report_token']) && !empty($r['sources']))
+                @php
+                    $approval = $result['approval'] ?? [];
+                    $candidateAirports = $approval['candidate_airports'] ?? [];
+                    $suggestedAirports = $approval['suggested_airports'] ?? ($r['suggested_scope']['airports'] ?? []);
+                    $suggestedScope = $r['suggested_scope']['scope'] ?? 'airport';
+                    if (!in_array($suggestedScope, ['airport', 'multiple_airports', 'country'], true)) {
+                        $suggestedScope = 'airport';
+                    }
+                    $countryForScope = $approval['country_name'] ?? ($r['country_region']['country'] ?? null);
+                    $askedFirst = $r['asked_about'][0] ?? '';
+                    $defaultEventType = match ($askedFirst) {
+                        'strike' => 'airline_strike',
+                        'atc' => 'atc_strike',
+                        'weather' => 'weather',
+                        'closure' => 'airport_closure',
+                        'security' => 'drone_incident',
+                        'political' => 'political_instability',
+                        'technical' => 'power_outage',
+                        default => 'disruption',
+                    };
+                    $commonEventTypes = ['airline_strike', 'airport_closure', 'atc_strike', 'weather', 'drone_incident', 'power_outage', 'cyberattack', 'political_instability', 'security_incident', 'disruption'];
+                    $selectedAirportsOld = old('airports', $suggestedAirports);
+                    $selectedAirportsOld = is_array($selectedAirportsOld) ? array_map('strval', $selectedAirportsOld) : [];
+                    $selectedScopeOld = old('scope', $suggestedScope);
+                    $selectedSourceOld = old('source_url', $r['sources'][0]['url'] ?? '');
+                @endphp
+
+                <div id="approve-eoc" class="border-t mt-6 pt-6">
+                    <h4 class="font-bold text-lg mb-1">Review and add to EoC</h4>
+                    <p class="text-xs text-gray-500 mb-4">
+                        Human approval only — nothing is saved until you submit this form. Check the linked sources,
+                        edit the details, choose the scope and dates, then confirm. The stored grade and verified
+                        status are re-derived server-side from the selected source's publisher; any tier or domain
+                        sent by the browser is ignored.
+                    </p>
+
+                    <form method="POST" action="{{ route('search.live.approve') }}" class="grid gap-4">
+                        @csrf
+                        <input type="hidden" name="report_token" value="{{ $result['report_token'] }}">
+
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <label class="block">
+                                <span class="block text-xs font-medium text-gray-500 mb-1">Event type *</span>
+                                <input type="text" name="event_type" value="{{ old('event_type', $defaultEventType) }}" required maxlength="100" list="live-eoc-types" class="w-full px-3 py-2 border rounded">
+                                <datalist id="live-eoc-types">
+                                    @foreach($commonEventTypes as $type)
+                                        <option value="{{ $type }}">
+                                    @endforeach
+                                </datalist>
+                            </label>
+                            <div class="text-xs text-gray-500 flex items-end pb-2">
+                                Suggested scope: <span class="font-semibold ml-1">{{ $r['suggested_scope']['label'] }}</span>
+                            </div>
+                        </div>
+
+                        <label class="block">
+                            <span class="block text-xs font-medium text-gray-500 mb-1">Description *</span>
+                            <textarea name="description" rows="4" required maxlength="5000" class="w-full px-3 py-2 border rounded">{{ old('description', $r['summary']) }}</textarea>
+                        </label>
+
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <label class="block">
+                                <span class="block text-xs font-medium text-gray-500 mb-1">Start date *</span>
+                                <input type="date" name="start_date" value="{{ old('start_date', $r['suggested_scope']['date_from'] ?? '') }}" required class="w-full px-3 py-2 border rounded">
+                            </label>
+                            <label class="block">
+                                <span class="block text-xs font-medium text-gray-500 mb-1">End date</span>
+                                <input type="date" name="end_date" value="{{ old('end_date', $r['suggested_scope']['date_to'] ?? '') }}" class="w-full px-3 py-2 border rounded">
+                            </label>
+                        </div>
+
+                        <fieldset>
+                            <legend class="block text-xs font-medium text-gray-500 mb-1">Primary source *</legend>
+                            <div class="grid gap-2">
+                                @foreach($r['sources'] as $source)
+                                    <label class="flex items-start gap-2 text-sm border rounded p-2 cursor-pointer">
+                                        <input type="radio" name="source_url" value="{{ $source['url'] }}" required @checked($selectedSourceOld === $source['url']) class="mt-1">
+                                        <span>
+                                            <span class="font-medium">{{ $source['title'] ?: $source['url'] }}</span>
+                                            <span class="block text-xs text-gray-500">
+                                                {{ $source['publisher'] !== '' ? $source['publisher'] : 'Publisher not identified' }}
+                                                · {{ $source['publisherDomain'] ?: '—' }}
+                                                · <span class="font-semibold">{{ $source['tierLabel'] }}</span>
+                                                @if($source['date']) · {{ \Carbon\Carbon::parse($source['date'])->format('d/m/Y') }}@endif
+                                            </span>
+                                        </span>
+                                    </label>
+                                @endforeach
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">Only the primary report sources above can be selected for approval.</p>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend class="block text-xs font-medium text-gray-500 mb-1">Scope *</legend>
+                            <div class="flex flex-wrap gap-4 text-sm">
+                                <label class="flex items-center gap-2">
+                                    <input type="radio" name="scope" value="airport" @checked($selectedScopeOld === 'airport')> One airport
+                                </label>
+                                <label class="flex items-center gap-2">
+                                    <input type="radio" name="scope" value="multiple_airports" @checked($selectedScopeOld === 'multiple_airports')> Multiple airports
+                                </label>
+                                <label class="flex items-center gap-2">
+                                    <input type="radio" name="scope" value="country" @checked($selectedScopeOld === 'country')> Whole country @if($countryForScope) — {{ $countryForScope }}@endif
+                                </label>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">
+                                One airport: check exactly one airport. Multiple airports: check at least two (only the checked airports are covered).
+                                Whole country: covers every airport in {{ $countryForScope ?: 'the report country' }}; checked airports are recorded as the affected list.
+                            </p>
+
+                            <div class="mt-3">
+                                <p class="text-xs font-medium text-gray-500 mb-1">Affected airports</p>
+                                @if(!empty($candidateAirports))
+                                    <div class="grid gap-2 sm:grid-cols-2">
+                                        @foreach($candidateAirports as $airportOption)
+                                            <label class="flex items-center gap-2 text-sm">
+                                                <input type="checkbox" name="airports[]" value="{{ $airportOption['iata'] }}" @checked(in_array($airportOption['iata'], $selectedAirportsOld, true))>
+                                                <span>{{ $airportOption['iata'] }} — {{ $airportOption['name'] }}</span>
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <p class="text-xs text-gray-500">No specific airport is listed in the reviewed report; only whole-country scope can be approved.</p>
+                                @endif
+                            </div>
+
+                            <div class="bg-amber-50 border border-amber-200 rounded-md p-3 mt-3 text-sm text-amber-900">
+                                <p class="font-semibold mb-1">Country scope warning</p>
+                                <p class="mb-2">Choosing "Whole country" records a country-wide event covering all airports in {{ $countryForScope ?: 'the report country' }}. Only choose it when the reviewed sources support nationwide impact.</p>
+                                <label class="flex items-start gap-2">
+                                    <input type="checkbox" name="country_scope_ack" value="1" @checked(old('country_scope_ack')) class="mt-0.5">
+                                    <span>I understand that whole-country scope covers all airports in {{ $countryForScope ?: 'the report country' }} and confirm the reviewed sources support it.</span>
+                                </label>
+                            </div>
+                        </fieldset>
+
+                        <label class="flex items-start gap-2 text-sm font-medium bg-gray-50 border border-gray-200 rounded-md p-3">
+                            <input type="checkbox" name="reviewed" value="1" required @checked(old('reviewed')) class="mt-0.5">
+                            <span>I reviewed the linked sources.</span>
+                        </label>
+
+                        <div>
+                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded">Approve and Add to EoC Database</button>
+                        </div>
+                    </form>
+                </div>
             @endif
         </section>
 
