@@ -21,6 +21,11 @@ class AnalysisGeneratorTest extends TestCase
     {
         parent::setUp();
 
+        config([
+            'services.live_search.ai_analysis' => true,
+            'services.nvidia_ai_enabled' => true,
+        ]);
+
         $this->decider = $this->createMock(PerplexityDecider::class);
     }
 
@@ -106,5 +111,48 @@ class AnalysisGeneratorTest extends TestCase
         );
 
         $this->assertStringContainsString('already recorded', $analysis['recommendation']);
+    }
+
+    public function test_ai_analysis_skipped_when_disabled_by_default(): void
+    {
+        config(['services.live_search.ai_analysis' => false]);
+
+        $this->decider->expects($this->never())->method('decide');
+
+        $analysis = $this->generator()->generate(
+            [['title' => 'Heathrow Airport strike disruption', 'snippet' => 'LHR strike', 'date' => '2026-05-14']],
+            [],
+            'LHR',
+            '2026-05-14',
+            0,
+            'United Kingdom',
+            false,
+        );
+
+        $this->assertSame('skipped', $analysis['aiAnalysis']['status']);
+        $this->assertSame('AI analysis disabled.', $analysis['aiAnalysis']['error']);
+    }
+
+    public function test_ai_analysis_skipped_when_hosted_ai_disabled(): void
+    {
+        config([
+            'services.live_search.ai_analysis' => true,
+            'services.nvidia_ai_enabled' => false,
+        ]);
+
+        $this->decider->expects($this->never())->method('decide');
+
+        $analysis = $this->generator()->generate(
+            [['title' => 'Heathrow Airport strike disruption', 'snippet' => 'LHR strike', 'date' => '2026-05-14']],
+            [],
+            'LHR',
+            '2026-05-14',
+            0,
+            'United Kingdom',
+            false,
+        );
+
+        $this->assertSame('skipped', $analysis['aiAnalysis']['status']);
+        $this->assertSame('Hosted AI is disabled.', $analysis['aiAnalysis']['error']);
     }
 }

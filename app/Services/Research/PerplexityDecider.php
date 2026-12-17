@@ -2,8 +2,6 @@
 
 namespace App\Services\Research;
 
-use Illuminate\Http\Client\Response;
-
 /**
  * Perplexity Decider — structured decisions via NVIDIA's Perplexity Decider
  * endpoint (POST /v1/decisions).
@@ -34,6 +32,7 @@ use Illuminate\Http\Client\Response;
 class PerplexityDecider
 {
     private NvidiaApiClient $client;
+
     private string $model;
 
     public function __construct(?NvidiaApiClient $client = null)
@@ -53,6 +52,15 @@ class PerplexityDecider
      */
     public function decide(string $state, array $questions): array
     {
+        if (! (bool) config('services.nvidia_ai_enabled', true)) {
+            return [
+                'model' => $this->model,
+                'answers' => [],
+                'usage' => null,
+                'error' => 'Hosted AI is disabled.',
+            ];
+        }
+
         if (! $this->client->hasApiKey()) {
             return [
                 'model' => $this->model,
@@ -96,6 +104,7 @@ class PerplexityDecider
             foreach ($answers as $name => $answer) {
                 if (! is_array($answer)) {
                     $answers[$name] = ['type' => 'unknown', 'value' => $answer];
+
                     continue;
                 }
                 if (! isset($answer['type'])) {

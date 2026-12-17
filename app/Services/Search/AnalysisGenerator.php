@@ -145,6 +145,20 @@ class AnalysisGenerator
             ];
         }
 
+        if (! (bool) config('services.live_search.ai_analysis', false)) {
+            return [
+                'status' => 'skipped',
+                'error' => 'AI analysis disabled.',
+            ];
+        }
+
+        if (! (bool) config('services.nvidia_ai_enabled', true)) {
+            return [
+                'status' => 'skipped',
+                'error' => 'Hosted AI is disabled.',
+            ];
+        }
+
         $questions = [];
         if ($code !== '' || $countryMode) {
             $questions['disruption_cause'] = [

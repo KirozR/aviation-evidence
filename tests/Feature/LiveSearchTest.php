@@ -7,6 +7,8 @@ use App\Models\Claim;
 use App\Models\ClaimLeg;
 use App\Models\Country;
 use App\Models\CourtDecision;
+use App\Models\EocEvent;
+use App\Models\TrustedDomain;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -23,11 +25,16 @@ class LiveSearchTest extends TestCase
         // The local .env enables a real SearXNG instance; tests must opt in
         // explicitly (the dedicated SearXNG test sets its own URL).
         config(['services.searxng.url' => null]);
+
+        // Live Search tests must never make real hosted calls. AI analysis
+        // is opt-in and disabled by default; this guards that behaviour.
+        Http::preventStrayRequests();
+        config(['services.live_search.ai_analysis' => false]);
     }
 
     private function fakeEngines(): void
     {
-        $googleRss = <<<XML
+        $googleRss = <<<'XML'
         <?xml version="1.0" encoding="UTF-8"?>
         <rss version="2.0"><channel>
           <item>
@@ -202,9 +209,9 @@ class LiveSearchTest extends TestCase
     {
         $country = Country::create(['name' => 'United Kingdom', 'code' => 'GB']);
         Airport::create(['iata_code' => 'LHR', 'name' => 'London Heathrow Airport', 'country_id' => $country->id]);
-        \App\Models\TrustedDomain::create(['domain' => 'learnednews.example', 'tier' => 'Local news']);
+        TrustedDomain::create(['domain' => 'learnednews.example', 'tier' => 'Local news']);
 
-        $googleRss = <<<XML
+        $googleRss = <<<'XML'
         <?xml version="1.0" encoding="UTF-8"?>
         <rss version="2.0"><channel>
           <item>
@@ -235,7 +242,7 @@ class LiveSearchTest extends TestCase
         Airport::create(['iata_code' => 'FRA', 'name' => 'Frankfurt Main Airport', 'country_id' => $de->id]);
         Airport::create(['iata_code' => 'LHR', 'name' => 'London Heathrow Airport', 'country_id' => $gb->id]);
 
-        $googleRss = <<<XML
+        $googleRss = <<<'XML'
         <?xml version="1.0" encoding="UTF-8"?>
         <rss version="2.0"><channel>
           <item>
@@ -362,7 +369,7 @@ class LiveSearchTest extends TestCase
         $country = Country::create(['name' => 'United Kingdom', 'code' => 'GB']);
         Airport::create(['iata_code' => 'LHR', 'name' => 'London Heathrow Airport', 'country_id' => $country->id]);
 
-        $googleRss = <<<XML
+        $googleRss = <<<'XML'
         <?xml version="1.0" encoding="UTF-8"?>
         <rss version="2.0"><channel>
           <item>
@@ -460,7 +467,7 @@ class LiveSearchTest extends TestCase
             ->post('/search/live/save', $payload)
             ->assertRedirect(route('search.live', ['airport' => 'LHR', 'date' => '11/08/2026']));
 
-        $event = \App\Models\EocEvent::where('source_url', 'https://www.reuters.com/span-test-1')->firstOrFail();
+        $event = EocEvent::where('source_url', 'https://www.reuters.com/span-test-1')->firstOrFail();
         $this->assertSame('2026-08-09', substr((string) $event->start_date, 0, 10));
         $this->assertSame('2026-08-11', substr((string) $event->end_date, 0, 10));
         $this->assertSame($airport->id, $event->airport_id);
@@ -490,7 +497,7 @@ class LiveSearchTest extends TestCase
             'dep_date' => '2026-05-14',
         ]);
 
-        $googleRss = <<<XML
+        $googleRss = <<<'XML'
         <?xml version="1.0" encoding="UTF-8"?>
         <rss version="2.0"><channel>
           <item>
@@ -523,5 +530,20 @@ class LiveSearchTest extends TestCase
             ->assertSee('Leg 1 arrival: FRA')
             ->assertSee('Heathrow Airport strike disruption hits travel')
             ->assertSee('Add to EoC Database');
+    }
+
+    public function test_live_search_makes_no_ai_request_by_default(): void
+    {
+        $country = Country::create(['name' => 'United Kingdom', 'code' => 'GB']);
+        Airport::create(['iata_code' => 'LHR', 'name' => 'London Heathrow Airport', 'country_id' => $country->id]);
+
+        $this->fakeEngines();
+
+        $this->actingAs($this->makeUser('no-ai@example.com'))
+            ->get('/search/live?airport=LHR&date=2026-05-14')
+            ->assertOk()
+            ->assertSee('Heathrow Airport strike disruption hits travel');
+
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), 'integrate.api.nvidia.com'));
     }
 }
