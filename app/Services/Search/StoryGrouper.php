@@ -17,10 +17,15 @@ use Carbon\Carbon;
  * Matching is intentionally conservative: a missed duplicate is better than
  * merging two different events. Fuzzy matches require compatible dates,
  * overlapping event categories and very high title/snippet similarity.
- * Official sources are only ever fuzzy-merged with another Official row from
- * the same publisher domain; an official statement and a news report about
- * it stay separate groups. Platform rows keep their own Unverified tier and
- * resolved flag and can never become primary over a resolved publisher.
+ * Because engines format snippets differently (Google News RSS descriptions
+ * include the headline + source, whereas Brave returns a publisher
+ * description), the same resolved publisher and compatible dates with a
+ * near-identical headline also group across different engines. Official
+ * sources are only ever fuzzy-merged with another Official row from the
+ * same publisher domain; an official statement and a news report about
+ * it stay separate groups (including across engines). Platform rows keep
+ * their own Unverified tier and resolved flag and can never become primary
+ * over a resolved publisher.
  */
 class StoryGrouper
 {
@@ -197,6 +202,8 @@ class StoryGrouper
             'tier' => $tier,
             'resolved' => (bool) ($row['publisherResolved'] ?? false),
             'publisher_key' => $publisherDomain,
+            'engine' => trim((string) ($row['engine'] ?? '')),
+            'redirect_host' => $this->isAggregatorRedirect($url),
             'url_sort' => $url,
         ];
     }
@@ -252,7 +259,34 @@ class StoryGrouper
         $titleSimilarity = $this->dice($a['title_tokens'], $b['title_tokens']);
         $snippetSimilarity = $this->dice($a['snippet_tokens'], $b['snippet_tokens']);
 
-        return $titleSimilarity >= self::TitleThreshold && $snippetSimilarity >= self::SnippetThreshold;
+        if ($titleSimilarity >= self::TitleThreshold && $snippetSimilarity >= self::SnippetThreshold) {
+            return true;
+        }
+
+        // Cross-engine copies of the same story: engines present snippets
+        // differently (Google News RSS descriptions repeat the headline plus
+        // source, Brave returns the publisher description), so a low snippet
+        // overlap must not leave two groups for one article. Require a
+        // non-empty resolved publisher match, different engines and a
+        // near-identical headline; dates are already required to be present
+        // and compatible above (missing dates only pass exactText).
+        // Official rows never take this looser path.
+        if ($a['official'] || $b['official']) {
+            return false;
+        }
+
+        $samePublisher = $a['publisher_key'] !== '' && $a['publisher_key'] === $b['publisher_key'];
+        $crossEngine = $a['engine'] !== '' && $b['engine'] !== '' && $a['engine'] !== $b['engine'];
+
+        return $samePublisher && $crossEngine && $titleSimilarity >= self::TitleThreshold;
+    }
+
+    private function isAggregatorRedirect(string $url): bool
+    {
+        $host = strtolower((string) (parse_url($url, PHP_URL_HOST) ?: ''));
+        $host = preg_replace('/^www\./', '', $host) ?? $host;
+
+        return $host === 'news.google.com' || str_ends_with($host, '.news.google.com');
     }
 
     private function datesCompatible(string $a, string $b): bool
@@ -262,8 +296,9 @@ class StoryGrouper
 
     /**
      * Primary selection order: best tier, then resolved publisher, then the
-     * earliest publication date (original before reprint), then publisher
-     * domain, then URL. The final URL key makes the order total and stable.
+     * earliest publication date (original before reprint), then a direct
+     * publisher link over a Google News redirect, then publisher domain and
+     * URL. The final URL key makes the order total and stable.
      *
      * @param  array<string, mixed>  $a
      * @param  array<string, mixed>  $b
@@ -287,6 +322,10 @@ class StoryGrouper
             }
 
             return $a['date'] <=> $b['date'];
+        }
+
+        if ($a['redirect_host'] !== $b['redirect_host']) {
+            return $a['redirect_host'] ? 1 : -1;
         }
 
         if ($a['publisher_key'] !== $b['publisher_key']) {

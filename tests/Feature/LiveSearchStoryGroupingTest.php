@@ -262,6 +262,133 @@ class LiveSearchStoryGroupingTest extends TestCase
         $this->assertDatabaseCount('audit_log', 0);
     }
 
+    public function test_google_news_redirect_and_brave_direct_url_group_as_one_story_without_inflating_confidence(): void
+    {
+        $this->makeNetherlandsAirports();
+        config(['services.brave_search.key' => 'test-brave-key']);
+
+        $googleRss = $this->rss([$this->item(
+            'Amsterdam Schiphol Airport strike disrupts flights',
+            self::ReutersUrl,
+            '2026-06-05',
+            'Reuters',
+            'https://www.reuters.com',
+            'Amsterdam Schiphol Airport strike disrupts flights Reuters'
+        )]);
+        $braveUrl = 'https://www.reuters.com/world/europe/ams-strike-2026-06-05/';
+        $brave = ['web' => ['results' => [[
+            'title' => 'Amsterdam Schiphol Airport strike disrupts flights',
+            'url' => $braveUrl,
+            'description' => 'A walkout over pay grounded flights at Amsterdam Schiphol on Friday.',
+            'page_age' => '2026-06-05T09:30:00Z',
+        ]]]];
+
+        Http::fake([
+            'news.google.com/*' => Http::response($googleRss, 200),
+            'api.search.brave.com/*' => Http::response($brave, 200),
+        ]);
+
+        $response = $this->actingAs($this->makeUser())
+            ->get($this->askUrl('Did AMS airport have a strike on 5 June 2026?'));
+
+        $response->assertOk();
+        $response->assertSee('Story group G1');
+        $response->assertSee('2 linked copies of the same story');
+        $response->assertSee($braveUrl);
+        $response->assertSee(self::ReutersUrl);
+
+        $result = $response->viewData('result');
+        $report = $result['report'];
+
+        $this->assertSame(2, $result['totalFound']);
+        $this->assertSame(2, $report['counts']['total']);
+        $this->assertSame(2, $report['counts']['total_sources']);
+        $this->assertSame(1, $report['counts']['total_groups']);
+        $this->assertSame(2, $report['counts']['by_tier']['Reputable']);
+        $this->assertSame(1, $report['counts']['by_tier_groups']['Reputable']);
+        $this->assertSame(0, $report['counts']['by_tier_groups']['Unverified']);
+        $this->assertCount(1, $report['source_groups']);
+        $this->assertCount(2, $report['sources']);
+
+        $group = $report['source_groups'][0];
+        $this->assertSame('G1', $group['group_id']);
+        $this->assertSame(2, $group['source_count']);
+        $this->assertSame($braveUrl, $group['primary']['url']);
+        $this->assertSame('Brave Search', $group['primary']['engine']);
+        $this->assertSame('reuters.com', $group['primary']['publisherDomain']);
+        $this->assertCount(1, $group['alternates']);
+        $this->assertSame(self::ReutersUrl, $group['alternates'][0]['url']);
+        $this->assertSame('Google News', $group['alternates'][0]['engine']);
+
+        // One group counts once for trust even though both engines returned
+        // the same article.
+        $this->assertSame('medium', $report['confidence']['level']);
+        $this->assertStringContainsString(
+            'trust rests on 1 Reputable/Local source(s) and 0 Unverified lead(s)',
+            $report['confidence']['explanation']
+        );
+        $this->assertStringContainsString('1 story group(s) (2 source row(s))', $report['summary']);
+        $this->assertSame('2026-06-05', $report['source_dates']['earliest']);
+        $this->assertSame('2026-06-05', $report['source_dates']['latest']);
+        $this->assertSame(0, $report['source_dates']['missing_count']);
+    }
+
+    public function test_undated_brave_web_result_is_listed_separately_and_never_counts_as_dated_evidence(): void
+    {
+        $this->makeNetherlandsAirports();
+        config(['services.brave_search.key' => 'test-brave-key']);
+
+        $googleRss = $this->rss([$this->item(
+            'Amsterdam Schiphol Airport strike disrupts flights',
+            self::ReutersUrl,
+            '2026-06-05',
+            'Reuters',
+            'https://www.reuters.com',
+            'Amsterdam Schiphol Airport strike disrupts flights Reuters'
+        )]);
+        $braveUrl = 'https://unknown-news.example/amsterdam-schiphol-strike';
+        $brave = ['web' => ['results' => [[
+            'title' => 'Amsterdam Schiphol Airport strike grounds flights',
+            'url' => $braveUrl,
+            'description' => 'Amsterdam Schiphol airport walkout cancelled flights on 5 June 2026.',
+        ]]]];
+
+        Http::fake([
+            'news.google.com/*' => Http::response($googleRss, 200),
+            'api.search.brave.com/*' => Http::response($brave, 200),
+        ]);
+
+        $response = $this->actingAs($this->makeUser())
+            ->get($this->askUrl('Did AMS airport have a strike on 5 June 2026?'));
+
+        $response->assertOk();
+        $response->assertSee('Date not stated (1)');
+        $response->assertSee($braveUrl);
+        $response->assertSee('1 additional source(s) carry no publication date');
+
+        $result = $response->viewData('result');
+        $report = $result['report'];
+
+        $this->assertSame(1, $report['counts']['total_groups']);
+        $this->assertSame(1, $report['counts']['undated_total']);
+        $this->assertCount(1, $report['sources']);
+        $this->assertCount(1, $report['undated_sources']);
+        $undated = $report['undated_sources'][0];
+        $this->assertSame($braveUrl, $undated['url']);
+        $this->assertNull($undated['date']);
+        $this->assertTrue($undated['dateMissing']);
+        $this->assertFalse($undated['isPrimaryEvidence']);
+        $this->assertSame(1, $report['source_dates']['missing_count']);
+        $this->assertSame('2026-06-05', $report['source_dates']['earliest']);
+        $this->assertSame('2026-06-05', $report['source_dates']['latest']);
+        $this->assertSame('medium', $report['confidence']['level']);
+        $this->assertStringContainsString(
+            'trust rests on 1 Reputable/Local source(s) and 0 Unverified lead(s)',
+            $report['confidence']['explanation']
+        );
+        $this->assertStringContainsString('1 source(s) without a publication date are not counted', $report['confidence']['explanation']);
+    }
+
     public function test_primary_approval_uses_reuters_publisher_grade_and_learns_domain(): void
     {
         $this->makeNetherlandsAirports();
