@@ -57,7 +57,7 @@ class AiReportSynthesizerTest extends TestCase
             ]],
             countryCode: $overrides['countryCode'] ?? null,
             countryName: $overrides['countryName'] ?? null,
-            dateFrom: $overrides['dateFrom'] ?? '2026-06-05',
+            dateFrom: array_key_exists('dateFrom', $overrides) ? $overrides['dateFrom'] : '2026-06-05',
             dateTo: array_key_exists('dateTo', $overrides) ? $overrides['dateTo'] : null,
             eventTypes: ['strike'],
         );
@@ -204,7 +204,8 @@ class AiReportSynthesizerTest extends TestCase
             $this->assertSame('user', $body['messages'][1]['role']);
 
             $payload = json_decode($body['messages'][1]['content'], true, 512, JSON_THROW_ON_ERROR);
-            $this->assertSame(['intent', 'source_groups'], array_keys($payload));
+            $this->assertSame(['intent', 'date_anchors', 'source_groups'], array_keys($payload));
+            $this->assertSame(['2026-06-05'], $payload['date_anchors']);
             $this->assertCount(1, $payload['source_groups']);
             $this->assertSame(['group_id', 'primary', 'alternates'], array_keys($payload['source_groups'][0]));
             $this->assertSame([], $payload['source_groups'][0]['alternates']);
@@ -296,11 +297,81 @@ class AiReportSynthesizerTest extends TestCase
         $this->assertSame('ok', $result['status']);
         $this->assertNull($result['suggested_scope']);
         $this->assertSame(['AMS'], $result['affected_airports']);
-        $this->assertSame(['2026-06-05', '2026-06-06'], $result['dates']);
+        // 2026-06-06 is inside the asked window but is neither an asked date
+        // nor an actual source publication date, so it is rejected.
+        $this->assertSame(['2026-06-05'], $result['dates']);
         $this->assertSame(['Gap one', 'Gap two', 'Gap three', 'Gap four', 'Gap five'], $result['gaps']);
         $this->assertSame(['S1'], $result['source_ids']);
         $this->assertCount(1, $result['citations']);
         $this->assertArrayNotHasKey('extra', $result);
+    }
+
+    public function test_ai_invented_dates_inside_the_window_are_rejected(): void
+    {
+        Http::fake(['integrate.api.nvidia.com/*' => Http::response($this->aiBody([
+            'summary' => 'AMS was affected [S1].',
+            'suggested_scope' => [
+                'scope' => 'airport',
+                'airports' => ['AMS'],
+                'date_from' => '2026-06-05',
+                'date_to' => '2026-06-06',
+                'rationale' => 'Dates are not anchored.',
+            ],
+            'dates' => ['2026-06-05', '2026-06-06'],
+            'source_ids' => ['S1'],
+        ]), 200)]);
+
+        $result = $this->synthesize($this->report(), $this->intent(['dateTo' => '2026-06-07']));
+
+        $this->assertSame('ok', $result['status']);
+        $this->assertSame(['2026-06-05'], $result['dates']);
+        // The invented scope end date invalidates the AI scope suggestion.
+        $this->assertNull($result['suggested_scope']);
+        $this->assertSame(['AMS'], $result['affected_airports']);
+    }
+
+    public function test_empty_date_anchors_force_no_ai_dates_and_null_scope_dates(): void
+    {
+        Http::fake(['integrate.api.nvidia.com/*' => Http::response($this->aiBody([
+            'summary' => 'AMS was affected [S1].',
+            'suggested_scope' => [
+                'scope' => 'airport',
+                'airports' => ['AMS'],
+                'date_from' => '2026-06-05',
+                'date_to' => '2026-06-05',
+                'rationale' => 'Undated sources do not anchor dates.',
+            ],
+            'dates' => ['2026-06-05'],
+            'source_ids' => ['S1'],
+        ]), 200)]);
+
+        $report = $this->report([
+            'date' => null,
+            'dateMissing' => true,
+        ]);
+        $report['source_dates'] = ['earliest' => null, 'latest' => null, 'missing_count' => 1];
+        $intent = $this->intent(['dateFrom' => null, 'dateTo' => null]);
+
+        $result = $this->synthesize($report, $intent);
+
+        $this->assertSame('ok', $result['status']);
+        $this->assertSame([], $result['dates']);
+        $this->assertNotNull($result['suggested_scope']);
+        $this->assertSame('airport', $result['suggested_scope']['scope']);
+        $this->assertSame(['AMS'], $result['suggested_scope']['airports']);
+        $this->assertNull($result['suggested_scope']['date_from']);
+        $this->assertNull($result['suggested_scope']['date_to']);
+        $this->assertSame(['S1'], $result['source_ids']);
+
+        Http::assertSent(function (Request $request) {
+            $body = json_decode($request->body(), true, 512, JSON_THROW_ON_ERROR);
+            $this->assertStringContainsString('never infer, calculate or invent dates', $body['messages'][0]['content']);
+            $this->assertStringContainsString('If date_anchors is empty', $body['messages'][0]['content']);
+            $payload = json_decode($body['messages'][1]['content'], true, 512, JSON_THROW_ON_ERROR);
+            $this->assertSame([], $payload['date_anchors']);
+
+            return true;
+        });
     }
 
     public function test_rejects_summary_with_unknown_citation_or_link(): void

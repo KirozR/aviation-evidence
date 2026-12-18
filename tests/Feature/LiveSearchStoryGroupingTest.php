@@ -592,7 +592,7 @@ class LiveSearchStoryGroupingTest extends TestCase
             $this->assertStringContainsString('Do not treat alternates as independent confirmation', $system);
 
             $payload = json_decode($body['messages'][1]['content'], true, 512, JSON_THROW_ON_ERROR);
-            $this->assertSame(['intent', 'source_groups'], array_keys($payload));
+            $this->assertSame(['intent', 'date_anchors', 'source_groups'], array_keys($payload));
             $this->assertCount(1, $payload['source_groups']);
             $group = $payload['source_groups'][0];
             $this->assertSame(['group_id', 'primary', 'alternates'], array_keys($group));

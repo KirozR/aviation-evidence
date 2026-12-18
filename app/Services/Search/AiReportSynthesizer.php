@@ -107,6 +107,7 @@ class AiReportSynthesizer
 
         $allowedAirports = $this->allowedAirportCodes($intent, $report);
         [$windowFrom, $windowTo] = $this->dateWindow($intent, $report);
+        $dateAnchors = $this->dateAnchors($intent, $sources, $report, $windowFrom, $windowTo);
         $targetCountryCode = strtoupper(trim((string) ($intent->countryCode ?? ($report['country_region']['code'] ?? ''))));
         if ($targetCountryCode === '') {
             $targetCountryCode = null;
@@ -154,6 +155,7 @@ class AiReportSynthesizer
                 'allowed_airport_codes' => $allowedAirports,
                 'date_window' => ['from' => $windowFrom, 'to' => $windowTo],
             ],
+            'date_anchors' => $dateAnchors,
             'source_groups' => $promptGroups,
         ];
 
@@ -257,12 +259,11 @@ class AiReportSynthesizer
         $scope = $this->sanitizeScope(
             $decoded['suggested_scope'],
             $allowedAirports,
-            $windowFrom,
-            $windowTo,
+            $dateAnchors,
             $targetCountryCode
         );
         $affectedAirports = $this->sanitizeAirports($decoded['affected_airports'], $allowedAirports);
-        $dates = $this->sanitizeDates($decoded['dates'], $windowFrom, $windowTo);
+        $dates = $this->sanitizeDates($decoded['dates'], $dateAnchors);
         $gaps = $this->sanitizeGaps($decoded['gaps']);
         $citations = $this->citations($sourceIds, $sourceIdMap);
 
@@ -428,7 +429,7 @@ class AiReportSynthesizer
             'Write a cautious advisory synthesis using only facts stated in the provided sources. Do not browse, do not add outside facts, and never include web links or site addresses.',
             'The sources are organized into source_groups. Each group is ONE story: primary is the original or highest-quality copy and alternates are duplicate or syndicated copies of the same reporting. Do not treat alternates as independent confirmation or as separate corroborating reports, and cite at most one copy per story for a claim.',
             'Cite sources with bracketed ids such as [S1] that appear in source_groups (primary or alternates). Only cite ids from those groups.',
-            'Use only airport IATA codes from intent.allowed_airport_codes and only dates inside intent.date_window.',
+            'Use only airport IATA codes from intent.allowed_airport_codes. Use only dates listed in date_anchors; never infer, calculate or invent dates. A source whose date is null has no stated publication date: never assign it a date. If date_anchors is empty, return "dates": [] and set suggested_scope date_from and date_to to null.',
             'Return ONLY strict JSON (no markdown fences, no prose) with exactly these keys:',
             '{"summary":"string with [S1] citations","suggested_scope":{"scope":"airport|multiple_airports|country","airports":["IATA"],"date_from":"YYYY-MM-DD or null","date_to":"YYYY-MM-DD or null","rationale":"string"},"affected_airports":["IATA"],"dates":["YYYY-MM-DD"],"gaps":["string"],"source_ids":["S1"]}',
             'This output is advisory only and never approves or saves anything.',
@@ -567,6 +568,55 @@ class AiReportSynthesizer
         return [$from, $to];
     }
 
+    /**
+     * Dates the AI may return: dates stated in the question plus actual
+     * publication dates from the report sources, limited to the date window.
+     * A source with no publication date contributes no anchor; when the list
+     * is empty the AI must return no dates and no scope dates.
+     *
+     * @param  list<array<string, mixed>>  $sources
+     * @param  array<string, mixed>  $report
+     * @return list<string>
+     */
+    private function dateAnchors(
+        SearchIntent $intent,
+        array $sources,
+        array $report,
+        ?string $windowFrom,
+        ?string $windowTo,
+    ): array {
+        $candidates = [];
+        $explicit = [
+            $intent->dateFrom,
+            $intent->dateTo,
+            $report['source_dates']['earliest'] ?? null,
+            $report['source_dates']['latest'] ?? null,
+        ];
+        foreach ($explicit as $value) {
+            $date = $this->strictDate($value);
+            if ($date !== null) {
+                $candidates[] = $date;
+            }
+        }
+        foreach ($sources as $source) {
+            $date = $this->strictDate($source['date'] ?? null);
+            if ($date !== null) {
+                $candidates[] = $date;
+            }
+        }
+
+        $anchors = [];
+        foreach ($candidates as $date) {
+            if ($this->dateInWindow($date, $windowFrom, $windowTo)) {
+                $anchors[$date] = true;
+            }
+        }
+        $anchors = array_keys($anchors);
+        sort($anchors);
+
+        return $anchors;
+    }
+
     private function strictDate(mixed $value): ?string
     {
         if (! is_string($value)) {
@@ -621,13 +671,13 @@ class AiReportSynthesizer
 
     /**
      * @param  list<string>  $allowed
+     * @param  list<string>  $dateAnchors
      * @return array<string, mixed>|null
      */
     private function sanitizeScope(
         array $raw,
         array $allowed,
-        ?string $windowFrom,
-        ?string $windowTo,
+        array $dateAnchors,
         ?string $targetCountryCode,
     ): ?array {
         $scope = is_string($raw['scope'] ?? null) ? strtolower(trim($raw['scope'])) : '';
@@ -648,16 +698,20 @@ class AiReportSynthesizer
 
         $dateFrom = null;
         $dateTo = null;
-        if (($raw['date_from'] ?? null) !== null && $raw['date_from'] !== '') {
-            $dateFrom = $this->strictDate($raw['date_from']);
-            if ($dateFrom === null || ! $this->dateInWindow($dateFrom, $windowFrom, $windowTo)) {
-                return null;
+        // With no anchors the model receives no usable date: ignore any scope
+        // dates it still returns instead of letting them leak into the report.
+        if ($dateAnchors !== []) {
+            if (($raw['date_from'] ?? null) !== null && $raw['date_from'] !== '') {
+                $dateFrom = $this->strictDate($raw['date_from']);
+                if ($dateFrom === null || ! in_array($dateFrom, $dateAnchors, true)) {
+                    return null;
+                }
             }
-        }
-        if (($raw['date_to'] ?? null) !== null && $raw['date_to'] !== '') {
-            $dateTo = $this->strictDate($raw['date_to']);
-            if ($dateTo === null || ! $this->dateInWindow($dateTo, $windowFrom, $windowTo)) {
-                return null;
+            if (($raw['date_to'] ?? null) !== null && $raw['date_to'] !== '') {
+                $dateTo = $this->strictDate($raw['date_to']);
+                if ($dateTo === null || ! in_array($dateTo, $dateAnchors, true)) {
+                    return null;
+                }
             }
         }
         if ($dateFrom !== null && $dateTo !== null && $dateTo < $dateFrom) {
@@ -684,17 +738,19 @@ class AiReportSynthesizer
     }
 
     /**
+     * @param  list<string>  $dateAnchors
      * @return list<string>
      */
-    private function sanitizeDates(mixed $raw, ?string $windowFrom, ?string $windowTo): array
+    private function sanitizeDates(mixed $raw, array $dateAnchors): array
     {
-        if (! is_array($raw)) {
+        if (! is_array($raw) || $dateAnchors === []) {
             return [];
         }
+        $anchorSet = array_flip($dateAnchors);
         $dates = [];
         foreach ($raw as $value) {
             $date = $this->strictDate($value);
-            if ($date !== null && $this->dateInWindow($date, $windowFrom, $windowTo)) {
+            if ($date !== null && isset($anchorSet[$date])) {
                 $dates[$date] = true;
             }
         }
