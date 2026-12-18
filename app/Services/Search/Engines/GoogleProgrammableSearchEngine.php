@@ -2,16 +2,24 @@
 
 namespace App\Services\Search\Engines;
 
+use App\Services\Search\Engines\Concerns\BoundsHttpTimeout;
 use App\Services\Search\SearchQueryPlan;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Http;
 
 /**
  * Google Programmable Search adapter (only when GOOGLE_SEARCH_API_KEY +
- * GOOGLE_SEARCH_CX configured; free tier 100 queries/day).
+ * GOOGLE_SEARCH_CX configured).
+ *
+ * Deprecated: Google's Custom Search JSON API is closed to new customers
+ * and existing customers can use it only until 1 January 2027. Do not
+ * enable this for new deployments; Brave Search is the supported optional
+ * second engine.
  */
 class GoogleProgrammableSearchEngine implements SearchEngineInterface
 {
+    use BoundsHttpTimeout;
+
     public function __construct(
         protected string $key,
         protected string $cx
@@ -31,7 +39,8 @@ class GoogleProgrammableSearchEngine implements SearchEngineInterface
         ?string $date,
         ?string $countryName,
         bool $countryMode,
-        ?SearchQueryPlan $plan = null
+        ?SearchQueryPlan $plan = null,
+        ?int $timeoutSeconds = null
     ): array {
         $termsPhrase = $plan !== null ? trim(implode(' ', $plan->terms)) : '';
         if ($countryMode) {
@@ -40,7 +49,8 @@ class GoogleProgrammableSearchEngine implements SearchEngineInterface
             $query = "{$corePhrase} ".($termsPhrase !== '' ? "{$termsPhrase} " : '').'strike disruption closure weather news';
         }
 
-        $response = Http::timeout(10)->connectTimeout(3)
+        $timeout = $this->boundedHttpTimeout($timeoutSeconds, 10);
+        $response = Http::timeout($timeout)->connectTimeout(min(3, $timeout))
             ->withHeaders(['Accept-Language' => 'en-GB,en;q=0.9'])
             ->get('https://www.googleapis.com/customsearch/v1', [
                 'key' => $this->key,

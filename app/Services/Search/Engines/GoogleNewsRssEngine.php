@@ -2,6 +2,7 @@
 
 namespace App\Services\Search\Engines;
 
+use App\Services\Search\Engines\Concerns\BoundsHttpTimeout;
 use App\Services\Search\SearchQueryPlan;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -14,6 +15,8 @@ use Illuminate\Support\Facades\Http;
  */
 class GoogleNewsRssEngine implements SearchEngineInterface
 {
+    use BoundsHttpTimeout;
+
     public function getName(): string
     {
         return 'Google News';
@@ -28,10 +31,11 @@ class GoogleNewsRssEngine implements SearchEngineInterface
         ?string $date,
         ?string $countryName,
         bool $countryMode,
-        ?SearchQueryPlan $plan = null
+        ?SearchQueryPlan $plan = null,
+        ?int $timeoutSeconds = null
     ): array {
         if ($plan !== null) {
-            return $this->plannedSearch($corePhrase, $code, $countryName, $countryMode, $plan);
+            return $this->plannedSearch($corePhrase, $code, $countryName, $countryMode, $plan, $timeoutSeconds);
         }
 
         $suffix = $date
@@ -55,7 +59,7 @@ class GoogleNewsRssEngine implements SearchEngineInterface
             ];
         }
 
-        return $this->runQueries($queries);
+        return $this->runQueries($queries, $timeoutSeconds);
     }
 
     /**
@@ -71,7 +75,8 @@ class GoogleNewsRssEngine implements SearchEngineInterface
         string $code,
         ?string $countryName,
         bool $countryMode,
-        SearchQueryPlan $plan
+        SearchQueryPlan $plan,
+        ?int $timeoutSeconds = null
     ): array {
         $suffix = $plan->dateSuffix();
         $termsPhrase = trim(implode(' ', $plan->terms));
@@ -90,7 +95,7 @@ class GoogleNewsRssEngine implements SearchEngineInterface
                 $queries[] = ['query' => "{$country} airport closed storm{$suffix}", 'probe' => false];
             }
 
-            return $this->runQueries($queries);
+            return $this->runQueries($queries, $timeoutSeconds);
         }
 
         if ($termsPhrase !== '') {
@@ -112,24 +117,26 @@ class GoogleNewsRssEngine implements SearchEngineInterface
             $queries[] = ['query' => "{$probe} airports nationwide disruption closure{$suffix}", 'probe' => true];
         }
 
-        return $this->runQueries($queries);
+        return $this->runQueries($queries, $timeoutSeconds);
     }
 
     /**
      * @param  list<array{query: string, probe: bool}>  $queries
      * @return array<int, array{title: string, url: string, source: string, domain: string, snippet: string, date: string|null, engine: string, scopeProbe?: bool}>
      */
-    private function runQueries(array $queries): array
+    private function runQueries(array $queries, ?int $timeoutSeconds = null): array
     {
         $results = [];
         $lastError = null;
+        $timeout = $this->boundedHttpTimeout($timeoutSeconds, 6);
 
         // Fire all queries concurrently: wall-clock is bounded by the
-        // slowest single request (6s timeout) instead of the sum of
-        // 4-5 sequential requests. Results are merged in query order.
+        // slowest single request (capped at 6s, or the caller's remaining
+        // budget when smaller) instead of the sum of 4-5 sequential
+        // requests. Results are merged in query order.
         $promises = [];
         foreach ($queries as $index => $query) {
-            $promises[$index] = Http::timeout(6)->connectTimeout(3)
+            $promises[$index] = Http::timeout($timeout)->connectTimeout(min(3, $timeout))
                 ->withHeaders(['User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36', 'Accept-Language' => 'en-GB,en;q=0.9'])
                 ->async()
                 ->get('https://news.google.com/rss/search', [

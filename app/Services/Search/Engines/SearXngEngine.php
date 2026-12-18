@@ -2,6 +2,7 @@
 
 namespace App\Services\Search\Engines;
 
+use App\Services\Search\Engines\Concerns\BoundsHttpTimeout;
 use App\Services\Search\SearchQueryPlan;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -13,6 +14,8 @@ use Illuminate\Support\Facades\Http;
  */
 class SearXngEngine implements SearchEngineInterface
 {
+    use BoundsHttpTimeout;
+
     public function __construct(
         protected string $baseUrl
     ) {}
@@ -31,16 +34,18 @@ class SearXngEngine implements SearchEngineInterface
         ?string $date,
         ?string $countryName,
         bool $countryMode,
-        ?SearchQueryPlan $plan = null
+        ?SearchQueryPlan $plan = null,
+        ?int $timeoutSeconds = null
     ): array {
         $termsPhrase = $plan !== null ? trim(implode(' ', $plan->terms)) : '';
         if ($countryMode) {
             $query = "{$corePhrase} airports ".($termsPhrase !== '' ? $termsPhrase : 'strike disruption closure');
         } else {
-            $query = "{$corePhrase} ".($termsPhrase !== '' ? "{$termsPhrase} " : '')."strike closure disruption weather";
+            $query = "{$corePhrase} ".($termsPhrase !== '' ? "{$termsPhrase} " : '').'strike closure disruption weather';
         }
 
-        $response = Http::timeout(10)->connectTimeout(3)
+        $timeout = $this->boundedHttpTimeout($timeoutSeconds, 10);
+        $response = Http::timeout($timeout)->connectTimeout(min(3, $timeout))
             ->withHeaders(['User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36', 'Accept-Language' => 'en-GB,en;q=0.9'])
             ->get(rtrim($this->baseUrl, '/').'/search', [
                 'q' => $query,

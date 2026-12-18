@@ -4,6 +4,7 @@ namespace App\Services\Search;
 
 use App\Models\CourtSource;
 use App\Services\Research\PerplexityDecider;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -45,6 +46,7 @@ class CourtDecisionSearchService
     }
 
     private LiveSearchService $liveSearch;
+
     private PerplexityDecider $decider;
 
     /**
@@ -52,8 +54,8 @@ class CourtDecisionSearchService
      * candidates classified by the decider.
      *
      * @param  string|null  $jurisdiction  Filter by EC261, UK261, or null for all
-     * @param  string|null  $countryCode   ISO country code for country-specific searches
-     * @param  string|null  $onlyDomain    Restrict site: queries to this one domain (quick-add flow)
+     * @param  string|null  $countryCode  ISO country code for country-specific searches
+     * @param  string|null  $onlyDomain  Restrict site: queries to this one domain (quick-add flow)
      * @return array<string, mixed>
      */
     public function search(string $query, ?string $jurisdiction = null, ?string $countryCode = null, bool $useCourtSources = true, ?string $onlyDomain = null): array
@@ -304,9 +306,10 @@ class CourtDecisionSearchService
         }
 
         if (! $response->successful()) {
-            // HTTP 403 usually means the free daily quota (100 queries/day,
-            // resetting at midnight Pacific Time) is exhausted. Fall through
-            // to the next engine instead of failing the search.
+            // Deprecated: Google Custom Search JSON API is closed to new
+            // customers and ends for existing customers on 2027-01-01. HTTP
+            // 403 usually means the existing daily quota is exhausted. Fall
+            // through to the next engine instead of failing the search.
             Log::warning('Google Custom Search returned HTTP '.$response->status().' (falling back to other engines)', [
                 'status' => $response->status(),
                 'detail' => substr($response->body(), 0, 300),
@@ -503,7 +506,7 @@ class CourtDecisionSearchService
                 'source' => isset($item->source) ? trim((string) $item->source) : 'Google News',
                 'domain' => $host,
                 'snippet' => trim(strip_tags((string) ($item->description ?? ''))),
-                'date' => isset($item->pubDate) ? \Carbon\Carbon::parse((string) $item->pubDate)->toDateString() : null,
+                'date' => isset($item->pubDate) ? Carbon::parse((string) $item->pubDate)->toDateString() : null,
                 'engine' => 'Google News RSS (site:)',
                 'court_source' => $courtName,
             ];

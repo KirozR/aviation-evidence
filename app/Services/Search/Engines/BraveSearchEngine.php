@@ -2,16 +2,23 @@
 
 namespace App\Services\Search\Engines;
 
+use App\Services\Search\Engines\Concerns\BoundsHttpTimeout;
 use App\Services\Search\SearchQueryPlan;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Http;
 
 /**
  * Brave Search API adapter (independent index, only when
- * BRAVE_SEARCH_API_KEY configured; free tier 2,000 queries/month).
+ * BRAVE_SEARCH_API_KEY configured).
+ *
+ * Current vendor pricing (checked 2026-12-18): $5 per 1,000 requests with
+ * $5 in free credits every month (~1,000 requests) and 50 queries/second
+ * capacity. The old 2,000/month free-tier description is outdated.
  */
 class BraveSearchEngine implements SearchEngineInterface
 {
+    use BoundsHttpTimeout;
+
     public function __construct(
         protected string $key
     ) {}
@@ -30,7 +37,8 @@ class BraveSearchEngine implements SearchEngineInterface
         ?string $date,
         ?string $countryName,
         bool $countryMode,
-        ?SearchQueryPlan $plan = null
+        ?SearchQueryPlan $plan = null,
+        ?int $timeoutSeconds = null
     ): array {
         $termsPhrase = $plan !== null ? trim(implode(' ', $plan->terms)) : '';
         if ($countryMode) {
@@ -39,7 +47,8 @@ class BraveSearchEngine implements SearchEngineInterface
             $query = "{$corePhrase} ".($termsPhrase !== '' ? "{$termsPhrase} " : '').'strike disruption closure weather news';
         }
 
-        $response = Http::timeout(10)->connectTimeout(3)
+        $timeout = $this->boundedHttpTimeout($timeoutSeconds, 10);
+        $response = Http::timeout($timeout)->connectTimeout(min(3, $timeout))
             ->withHeaders([
                 'Accept' => 'application/json',
                 'Accept-Encoding' => 'gzip',

@@ -35,25 +35,28 @@ return [
         ],
     ],
 
-    // Optional self-hosted SearXNG metasearch (free/open-source, no API key).
-    // Empty by default: Live Search then uses Google News only. Set
-    // SEARXNG_URL (e.g. http://searxng:8080) to also query your instance,
-    // which widens retrieval across its engines; results still pass the
-    // same trusted-source verification below.
+    // Optional self-hosted SearXNG metasearch (AGPL-3.0, no API key).
+    // Empty by default: Live Search then uses Google News only. Opt in by
+    // setting SEARXNG_URL (e.g. http://searxng:8080) to also query your
+    // instance, which widens retrieval across its engines; results still
+    // pass the same trusted-source verification below.
     'searxng' => [
         'url' => env('SEARXNG_URL'),
     ],
 
-    // Optional Google Programmable Search (official Google web results).
-    // Free tier: 100 queries/day. Needs an API key (Google Cloud) and a
-    // Programmable Search Engine ID (CX). Both must be set to enable.
+    // Deprecated: Google's Custom Search JSON API is closed to new customers
+    // and existing customers can use it only until 1 January 2027. Kept for
+    // existing deployments that already have a key + CX; do not configure
+    // for new setups. Both values must be set to enable.
     'google_search' => [
         'key' => env('GOOGLE_SEARCH_API_KEY'),
         'cx' => env('GOOGLE_SEARCH_CX'),
     ],
 
-    // Optional Brave Search API (independent index). Free tier: 2,000
-    // queries/month. Set BRAVE_SEARCH_API_KEY to enable.
+    // Optional Brave Search API (independent index). Current pricing
+    // (checked 2026-12-18): $5 per 1,000 requests with $5 in free credits
+    // every month (~1,000 requests) and 50 queries/second capacity. Set
+    // BRAVE_SEARCH_API_KEY to enable; empty keeps Google News only.
     'brave_search' => [
         'key' => env('BRAVE_SEARCH_API_KEY'),
     ],
@@ -63,12 +66,14 @@ return [
 
     // Live Search AI analysis is opt-in only: the deterministic report is the
     // default, and no hosted call is made unless this is explicitly enabled.
+    // search_budget_seconds is the hard wall-clock cap across engines.
     'live_search' => [
         'ai_analysis' => env('LIVE_SEARCH_AI_ANALYSIS', false),
         'provider' => env('LIVE_SEARCH_AI_PROVIDER'),
         'model' => env('LIVE_SEARCH_AI_MODEL'),
         'freellmapi_model' => env('LIVE_SEARCH_AI_FREELLMAPI_MODEL'),
         'timeout' => env('LIVE_SEARCH_AI_TIMEOUT_SECONDS', 20),
+        'search_budget_seconds' => env('LIVE_SEARCH_SEARCH_BUDGET_SECONDS', 15),
     ],
 
     /*

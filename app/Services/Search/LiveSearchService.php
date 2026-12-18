@@ -19,16 +19,27 @@ use Illuminate\Support\Facades\Cache;
  * is searched instead).
  *
  * This module is the deep seam: retrieve via SearchEngineInterface adapters
- * (Google News RSS always; SearXNG, Google Programmable Search and Brave
- * when configured), verify/rank via ResultFilterer + SourceTierEvaluator,
- * summarize via AnalysisGenerator, and merge with the local EoC database.
- * Engine failures are reported, not hidden. Payloads contain plain arrays
- * only (cache-safe). Wikipedia was removed by product decision; Bing News
- * RSS / GDELT / DuckDuckGo were tested and rejected (see git history).
+ * (Google News RSS always; SearXNG, Brave Search and the deprecated Google
+ * Programmable Search when configured), verify/rank via ResultFilterer +
+ * SourceTierEvaluator, summarize via AnalysisGenerator, and merge with the
+ * local EoC database. Engine failures and deadline skips are reported, not
+ * hidden. Payloads contain plain arrays only (cache-safe). Wikipedia was
+ * removed by product decision; Bing News RSS / GDELT / DuckDuckGo were
+ * tested and rejected (see git history).
  */
 class LiveSearchService
 {
     private const CacheMinutes = 30;
+
+    /**
+     * Hard wall-clock budget (seconds) for retrieving results across all
+     * engines in one request. Each engine's HTTP timeout is clamped to the
+     * remaining budget; engines that cannot start with at least
+     * MinimumEngineSeconds left are skipped and reported honestly.
+     */
+    private const SearchBudgetSeconds = 15;
+
+    private const MinimumEngineSeconds = 2;
 
     /**
      * @param  iterable<SearchEngineInterface>|null  $engines
@@ -62,7 +73,7 @@ class LiveSearchService
     {
         $code = strtoupper(trim($airportCode));
         $countryMode = $code === '';
-        $cacheKey = 'live-search:v8:'.sha1($code.'|'.strtoupper(trim((string) $countryCode)).'|'.($date ?? 'all'));
+        $cacheKey = 'live-search:v9:'.sha1($code.'|'.strtoupper(trim((string) $countryCode)).'|'.($date ?? 'all').'|'.$this->engineSignature());
 
         if (! $refresh && Cache::has($cacheKey)) {
             return Cache::get($cacheKey);
@@ -80,29 +91,16 @@ class LiveSearchService
         $localEvents = $this->localEvents($code, $date, $airport, $country, $metroAirportCodes);
 
         $results = [];
-        $errors = [];
         $perEngine = [];
         foreach ($this->engines as $engine) {
             $perEngine[$engine->getName()] = 0;
         }
 
-        $enginesStartedAt = microtime(true);
-        foreach ($this->engines as $engine) {
-            $engineName = $engine->getName();
-            // Stay well under PHP's 30s web execution limit: skip remaining
-            // engines once the budget is spent instead of timing out mid-call.
-            if (microtime(true) - $enginesStartedAt > 15) {
-                $errors[$engineName] = 'Skipped: live search time budget exceeded.';
-
-                continue;
-            }
-
-            try {
-                $results = array_merge($results, $engine->search($corePhrase, $code, $date, $countryName, $countryMode));
-            } catch (\Throwable $e) {
-                $errors[$engineName] = $e->getMessage();
-            }
-        }
+        $engineRun = $this->runEngines(function (SearchEngineInterface $engine, int $timeout) use ($corePhrase, $code, $date, $countryName, $countryMode): array {
+            return $engine->search($corePhrase, $code, $date, $countryName, $countryMode, null, $timeout);
+        });
+        $results = $engineRun['results'];
+        $errors = $engineRun['errors'];
 
         $results = $this->filterer->dedupe($results);
         $filtered = $this->filterer->filter($results, new FilterCriteria(
@@ -160,7 +158,7 @@ class LiveSearchService
             return $this->clarificationPayload($intent);
         }
 
-        $cacheKey = 'live-search:v10:question:'.sha1((string) json_encode($intent->canonical()));
+        $cacheKey = $this->questionCacheKey($intent);
         if (! $refresh && Cache::has($cacheKey)) {
             $cached = Cache::get($cacheKey);
             if (is_array($cached)) {
@@ -190,35 +188,21 @@ class LiveSearchService
 
         $rawPrimary = [];
         $rawProbe = [];
-        $errors = [];
         $perEngine = [];
         foreach ($this->engines as $engine) {
             $perEngine[$engine->getName()] = 0;
         }
 
-        $enginesStartedAt = microtime(true);
-        foreach ($this->engines as $engine) {
-            $engineName = $engine->getName();
-            if (microtime(true) - $enginesStartedAt > 15) {
-                $errors[$engineName] = 'Skipped: live search time budget exceeded.';
+        $engineRun = $this->runEngines(function (SearchEngineInterface $engine, int $timeout) use ($context, $code, $dateFrom, $countryName, $countryMode, $plan): array {
+            return $engine->search($context['corePhrase'], $code, $dateFrom, $countryName, $countryMode, $plan, $timeout);
+        });
+        $errors = $engineRun['errors'];
 
-                continue;
-            }
-
-            try {
-                $engineResults = $engine->search($context['corePhrase'], $code, $dateFrom, $countryName, $countryMode, $plan);
-            } catch (\Throwable $e) {
-                $errors[$engineName] = $e->getMessage();
-
-                continue;
-            }
-
-            foreach ($engineResults as $result) {
-                if (! empty($result['scopeProbe'])) {
-                    $rawProbe[] = $result;
-                } else {
-                    $rawPrimary[] = $result;
-                }
+        foreach ($engineRun['results'] as $result) {
+            if (! empty($result['scopeProbe'])) {
+                $rawProbe[] = $result;
+            } else {
+                $rawPrimary[] = $result;
             }
         }
 
@@ -316,6 +300,76 @@ class LiveSearchService
         Cache::put($cacheKey, $payloadArray, now()->addMinutes(self::CacheMinutes));
 
         return $this->attachReportToken($payloadArray, $intent, $userId);
+    }
+
+    /**
+     * Cache key for a natural-language question report: canonical intent
+     * plus the enabled-engine configuration signature.
+     */
+    public function questionCacheKey(SearchIntent $intent): string
+    {
+        return 'live-search:v11:question:'.sha1((string) json_encode($intent->canonical()).'|'.$this->engineSignature());
+    }
+
+    /**
+     * Run all configured engines sequentially under one hard wall-clock
+     * budget. The remaining budget is passed to each adapter as a timeout
+     * cap; an engine that cannot start with at least MinimumEngineSeconds
+     * left is skipped and reported as an engine error instead of running
+     * past the deadline. Exceptions are recorded per engine, never hidden.
+     *
+     * @param  callable(SearchEngineInterface, int): array<int, array<string, mixed>>  $search
+     * @return array{results: list<array<string, mixed>>, errors: array<string, string>}
+     */
+    private function runEngines(callable $search): array
+    {
+        $budget = max(1, (int) config('services.live_search.search_budget_seconds', self::SearchBudgetSeconds));
+        $startedAt = microtime(true);
+        $results = [];
+        $errors = [];
+
+        foreach ($this->engines as $engine) {
+            $engineName = $engine->getName();
+            $remaining = $budget - (microtime(true) - $startedAt);
+
+            if ($remaining < self::MinimumEngineSeconds) {
+                $errors[$engineName] = "Skipped: {$budget}s live-search deadline reached before this engine started.";
+
+                continue;
+            }
+
+            try {
+                $results = array_merge($results, $search($engine, max(1, (int) floor($remaining))));
+            } catch (\Throwable $e) {
+                $errors[$engineName] = $e->getMessage();
+            }
+        }
+
+        return ['results' => $results, 'errors' => $errors];
+    }
+
+    /**
+     * Short, cache-safe fingerprint of the enabled engine set and endpoint
+     * configuration. Cache keys include it so enabling/disabling an optional
+     * engine never serves results fetched by a different engine set. Secrets
+     * (API keys) are represented only by presence, never by value.
+     */
+    private function engineSignature(): string
+    {
+        $names = [];
+        foreach ($this->engines as $engine) {
+            $names[] = $engine->getName();
+        }
+        sort($names);
+
+        $config = implode('|', [
+            'searxng' => rtrim((string) config('services.searxng.url', ''), '/'),
+            'google_cx' => (string) config('services.google_search.cx', ''),
+            'google_key_set' => trim((string) config('services.google_search.key', '')) !== '' ? '1' : '0',
+            'brave_key_set' => trim((string) config('services.brave_search.key', '')) !== '' ? '1' : '0',
+        ]);
+
+        return substr(sha1(implode(',', $names).'|'.$config), 0, 16);
     }
 
     /**

@@ -11,6 +11,9 @@ use App\Services\Search\SearchQueryPlan;
  * The optional $plan carries natural-language query planning (event terms,
  * date range, probe target). When null, adapters keep their legacy fixed
  * queries so existing structured searches are unchanged.
+ *
+ * The optional $timeoutSeconds caps each network timeout to the caller's
+ * remaining wall-clock budget so a multi-engine search stays bounded.
  */
 interface SearchEngineInterface
 {
@@ -23,7 +26,8 @@ interface SearchEngineInterface
         ?string $date,
         ?string $countryName,
         bool $countryMode,
-        ?SearchQueryPlan $plan = null
+        ?SearchQueryPlan $plan = null,
+        ?int $timeoutSeconds = null
     ): array;
 
     public function getName(): string;

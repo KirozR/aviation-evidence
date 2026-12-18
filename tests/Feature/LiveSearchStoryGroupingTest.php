@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\Country;
 use App\Models\EocEvent;
 use App\Models\User;
+use App\Services\Search\LiveSearchService;
 use App\Services\Search\ReportTokenStore;
 use App\Services\Search\SearchIntentParser;
 use Carbon\Carbon;
@@ -250,11 +251,13 @@ class LiveSearchStoryGroupingTest extends TestCase
         $this->assertFalse($tokenData['sources'][1]['is_group_primary']);
         $this->assertCount(1, $tokenData['source_groups']);
 
-        // New snapshots live under cache v10; the old v9 entry is never written.
+        // New snapshots live under cache v11 with the enabled-engine
+        // signature; the old v10 entry is never written.
         $intent = app(SearchIntentParser::class)->parse($question);
-        $suffix = sha1((string) json_encode($intent->canonical()));
-        $this->assertTrue(Cache::has('live-search:v10:question:'.$suffix));
-        $this->assertFalse(Cache::has('live-search:v9:question:'.$suffix));
+        $cacheKey = app(LiveSearchService::class)->questionCacheKey($intent);
+        $this->assertStringStartsWith('live-search:v11:question:', $cacheKey);
+        $this->assertTrue(Cache::has($cacheKey));
+        $this->assertFalse(Cache::has('live-search:v10:question:'.sha1((string) json_encode($intent->canonical()))));
         $this->assertDatabaseCount('eoc_events', 0);
         $this->assertDatabaseCount('audit_log', 0);
     }
@@ -676,7 +679,7 @@ class LiveSearchStoryGroupingTest extends TestCase
         $first->assertOk();
 
         $intent = app(SearchIntentParser::class)->parse($question);
-        $cacheKey = 'live-search:v10:question:'.sha1((string) json_encode($intent->canonical()));
+        $cacheKey = app(LiveSearchService::class)->questionCacheKey($intent);
         $cached = Cache::get($cacheKey);
         $this->assertIsArray($cached);
 
