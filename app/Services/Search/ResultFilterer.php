@@ -65,17 +65,23 @@ class ResultFilterer
                 continue;
             }
 
+            $rawDate = $result['date'] ?? null;
+            $pubDate = $rawDate !== null && trim((string) $rawDate) !== '' ? (string) $rawDate : null;
+            $hasPubDate = $pubDate !== null;
+
             $publisher = $this->resolvePublisher($result);
             $tier = $publisher['resolved']
                 ? $this->tierEvaluator->evaluate($publisher['domain'], $distinctive)
                 : null;
             if ($tier === null) {
                 // Unknown or platform-only publisher: keep only when
-                // location, date and circumstances all match, flagged as
-                // an unverified lead.
+                // location, date and circumstances match, flagged as
+                // an unverified lead. A missing date is never treated as a
+                // publication-window match; the row stays visible only as an
+                // undated lead and the report separates it from dated evidence.
                 $text = trim(($result['title'] ?? '').' '.($result['snippet'] ?? ''));
                 $hasLocation = $this->hasLocation($text, $criteria);
-                $hasDate = $this->withinPublicationWindow($result['date'] ?? null, $bounds);
+                $hasDate = ! $hasPubDate || $this->withinPublicationWindow($pubDate, $bounds);
                 $hasCircumstances = self::eventCategories($text) !== [];
                 if (! ($hasLocation && $hasDate && $hasCircumstances)) {
                     continue;
@@ -96,10 +102,10 @@ class ResultFilterer
                 continue;
             }
 
-            if (! $this->withinPublicationWindow($result['date'] ?? null, $bounds)) {
+            if ($bounds !== null && $hasPubDate && ! $this->withinPublicationWindow($pubDate, $bounds)) {
                 continue;
             }
-            $daysFromRange = $this->daysFromPublicationWindow($result['date'] ?? null, $criteria);
+            $daysFromRange = $this->daysFromPublicationWindow($pubDate, $criteria);
 
             if ($criteria->countryMode) {
                 // Country-wide search: the result must actually be about
@@ -131,10 +137,17 @@ class ResultFilterer
             if ($score < 40) {
                 continue;
             }
+            if (! $hasPubDate) {
+                // A missing date is a gap, not proof of recency: rank it below
+                // dated results at otherwise equal relevance without dropping
+                // previously kept evidence.
+                $score -= 10;
+            }
 
             $result['tier'] = $tier[0];
             $result['tierLabel'] = $tier[1];
             $result['score'] = $score;
+            $result['dateMissing'] = ! $hasPubDate;
             $result['publisherDomain'] = $publisher['domain'];
             $result['publisherResolved'] = $publisher['resolved'];
             $result['publisherName'] = $tier[0] === 4 && ! $publisher['resolved']
@@ -165,6 +178,8 @@ class ResultFilterer
      * Publication window: dateFrom - 7 days through dateTo + 30 days.
      * A single-date search has dateFrom = dateTo = date.
      *
+     * A missing publication date is never inside a dated window.
+     *
      * @return array{from: Carbon, to: Carbon}|null
      */
     private function publicationWindow(FilterCriteria $criteria): ?array
@@ -190,8 +205,11 @@ class ResultFilterer
      */
     private function withinPublicationWindow(?string $pubDate, ?array $bounds): bool
     {
-        if ($bounds === null || $pubDate === null || $pubDate === '') {
+        if ($bounds === null) {
             return true;
+        }
+        if ($pubDate === null || trim($pubDate) === '') {
+            return false;
         }
 
         $d = Carbon::parse($pubDate)->startOfDay();

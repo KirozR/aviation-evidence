@@ -369,4 +369,65 @@ class ResultFiltererTest extends TestCase
         $this->assertCount(1, $filtered);
         $this->assertStringContainsString('strike', $filtered[0]['title']);
     }
+
+    public function test_missing_date_on_dated_search_is_kept_flagged_and_never_gets_window_credit(): void
+    {
+        // Criteria date is 2026-05-14. 2026-06-10 is inside the +30 day
+        // publication window but far from the searched date (no +15 bonus),
+        // so the only difference to an otherwise identical undated row is
+        // the missing-date penalty.
+        $datedFar = $this->makeResult([
+            'url' => 'https://www.reuters.com/far-inside-window',
+            'date' => '2026-06-10',
+        ]);
+        $undated = $this->makeResult([
+            'url' => 'https://www.reuters.com/no-date',
+            'date' => null,
+        ]);
+
+        $filtered = $this->filterer->filter([$undated, $datedFar], $this->criteria());
+
+        $byUrl = collect($filtered)->keyBy('url');
+        $this->assertTrue($byUrl['https://www.reuters.com/no-date']['dateMissing']);
+        $this->assertFalse($byUrl['https://www.reuters.com/far-inside-window']['dateMissing']);
+        $this->assertSame(10, $byUrl['https://www.reuters.com/far-inside-window']['score'] - $byUrl['https://www.reuters.com/no-date']['score']);
+        $this->assertSame('https://www.reuters.com/far-inside-window', $filtered[0]['url']);
+    }
+
+    public function test_undated_search_penalizes_missing_date_below_equal_dated_result(): void
+    {
+        $dated = $this->makeResult([
+            'url' => 'https://www.reuters.com/recent-dated',
+            'date' => now()->subDays(10)->toDateString(),
+        ]);
+        $undated = $this->makeResult([
+            'url' => 'https://www.reuters.com/undated',
+            'date' => null,
+        ]);
+
+        $filtered = $this->filterer->filter([$undated, $dated], $this->criteria(['date' => null]));
+
+        $this->assertCount(2, $filtered);
+        $this->assertSame('https://www.reuters.com/recent-dated', $filtered[0]['url']);
+        $this->assertFalse($filtered[0]['dateMissing']);
+        $this->assertTrue($filtered[1]['dateMissing']);
+        $this->assertSame(10, $filtered[0]['score'] - $filtered[1]['score']);
+    }
+
+    public function test_unverified_missing_date_result_is_kept_as_flagged_lead_on_dated_search(): void
+    {
+        $lead = $this->makeResult([
+            'domain' => 'unknown-travel-news.example.com',
+            'url' => 'https://unknown-travel-news.example.com/lhr-undated',
+            'source' => 'Unknown Travel News',
+            'date' => null,
+        ]);
+
+        $filtered = $this->filterer->filter([$lead], $this->criteria());
+
+        $this->assertCount(1, $filtered);
+        $this->assertSame('Unverified', $filtered[0]['tierLabel']);
+        $this->assertTrue($filtered[0]['dateMissing']);
+        $this->assertNull($filtered[0]['date']);
+    }
 }

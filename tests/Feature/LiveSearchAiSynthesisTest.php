@@ -568,10 +568,10 @@ class LiveSearchAiSynthesisTest extends TestCase
         $first->assertSee('Advisory: flights at AMS were cancelled amid a strike on 5 June 2026 [S1].');
 
         $intent = app(SearchIntentParser::class)->parse($firstQuestion);
-        $cacheKey = 'live-search:v9:question:'.sha1((string) json_encode($intent->canonical()));
+        $cacheKey = 'live-search:v10:question:'.sha1((string) json_encode($intent->canonical()));
         $this->assertTrue(Cache::has($cacheKey));
+        $this->assertFalse(Cache::has('live-search:v9:question:'.sha1((string) json_encode($intent->canonical()))));
         $this->assertFalse(Cache::has('live-search:v8:question:'.sha1((string) json_encode($intent->canonical()))));
-        $this->assertFalse(Cache::has('live-search:v7:question:'.sha1((string) json_encode($intent->canonical()))));
         $this->assertSame(1, $aiCalls);
 
         $second = $this->actingAs($user)->get($this->askUrl('Did AMS have a strike on June 5, 2026?'));

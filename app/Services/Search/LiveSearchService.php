@@ -62,7 +62,7 @@ class LiveSearchService
     {
         $code = strtoupper(trim($airportCode));
         $countryMode = $code === '';
-        $cacheKey = 'live-search:v7:'.sha1($code.'|'.strtoupper(trim((string) $countryCode)).'|'.($date ?? 'all'));
+        $cacheKey = 'live-search:v8:'.sha1($code.'|'.strtoupper(trim((string) $countryCode)).'|'.($date ?? 'all'));
 
         if (! $refresh && Cache::has($cacheKey)) {
             return Cache::get($cacheKey);
@@ -160,7 +160,7 @@ class LiveSearchService
             return $this->clarificationPayload($intent);
         }
 
-        $cacheKey = 'live-search:v9:question:'.sha1((string) json_encode($intent->canonical()));
+        $cacheKey = 'live-search:v10:question:'.sha1((string) json_encode($intent->canonical()));
         if (! $refresh && Cache::has($cacheKey)) {
             $cached = Cache::get($cacheKey);
             if (is_array($cached)) {

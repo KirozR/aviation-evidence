@@ -382,7 +382,13 @@
                                         </td>
                                         <td class="p-2 text-gray-600">{{ $source['publisherDomain'] ?: '—' }}</td>
                                         <td class="p-2 font-semibold">{{ $source['tierLabel'] }}</td>
-                                        <td class="p-2 whitespace-nowrap">{{ $source['date'] ? \Carbon\Carbon::parse($source['date'])->format('d/m/Y') : '—' }}</td>
+                                        <td class="p-2 whitespace-nowrap">
+                                            @if($source['date'])
+                                                {{ \Carbon\Carbon::parse($source['date'])->format('d/m/Y') }}
+                                            @else
+                                                <span class="text-amber-700 font-medium">Date not stated</span>
+                                            @endif
+                                        </td>
                                         <td class="p-2">
                                             <a href="{{ $source['linkUrl'] ?: $source['url'] }}" target="_blank" rel="noopener" class="text-blue-700 hover:underline font-medium">{{ $source['title'] ?: $source['url'] }}</a>
                                             @if($source['snippet'])<div class="text-xs text-gray-600 mt-1">{{ $source['snippet'] }}</div>@endif
@@ -396,6 +402,31 @@
                 </div>
             @else
                 <p class="text-sm text-gray-500">No matching sources were kept for this question.</p>
+            @endif
+
+            @if(!empty($r['undated_sources']))
+                <div class="mt-4 bg-amber-50 border border-amber-200 rounded-md p-4">
+                    <h4 class="font-semibold text-sm mb-1">Date not stated ({{ count($r['undated_sources']) }})</h4>
+                    <p class="text-xs text-amber-800 mb-3">
+                        These Local news / Unverified results carry no publication date. They are kept visible as leads only:
+                        they cannot confirm the searched date, are not counted as evidence or confidence, and cannot be selected for approval.
+                    </p>
+                    <div class="space-y-2">
+                        @foreach($r['undated_sources'] as $source)
+                            <div class="bg-white border rounded p-2 text-sm">
+                                <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
+                                    <span class="font-medium text-gray-700">{{ $source['publisher'] !== '' ? $source['publisher'] : 'Publisher not identified' }}</span>
+                                    <span>{{ $source['publisherDomain'] ?: '—' }}</span>
+                                    <span class="font-semibold">{{ $source['tierLabel'] }}</span>
+                                    <span class="text-amber-700 font-medium">Date not stated</span>
+                                </div>
+                                <a href="{{ $source['linkUrl'] ?: $source['url'] }}" target="_blank" rel="noopener" class="text-blue-700 hover:underline font-medium">{{ $source['title'] ?: $source['url'] }}</a>
+                                @if($source['snippet'])<div class="text-xs text-gray-600 mt-1">{{ $source['snippet'] }}</div>@endif
+                                <div class="text-xs text-gray-400 mt-1">via {{ $source['engine'] }}</div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
             @endif
 
             @if(!empty($result['report_token']) && !empty($r['sources']))

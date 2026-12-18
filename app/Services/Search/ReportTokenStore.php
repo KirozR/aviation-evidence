@@ -140,6 +140,7 @@ class ReportTokenStore
                 'tier' => (int) ($row['tier'] ?? 4),
                 'tierLabel' => (string) ($row['tierLabel'] ?? 'Unverified'),
                 'date' => $row['date'] ?? null,
+                'dateMissing' => (bool) ($row['dateMissing'] ?? empty($row['date'])),
                 'snippet' => (string) ($row['snippet'] ?? ''),
                 'engine' => (string) ($row['engine'] ?? ''),
             ];

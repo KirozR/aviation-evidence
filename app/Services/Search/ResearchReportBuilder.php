@@ -63,13 +63,38 @@ class ResearchReportBuilder
         // row stays in the flat list; grouping only adds ids/roles and drives
         // trust counts. Probe results are grouped separately and never mixed
         // into the primary story groups.
-        $grouped = $this->grouper->group($results);
+        //
+        // On dated searches, undated Local/Unverified rows stay visible but
+        // separate: they never count as publication-window matches, evidence
+        // groups, suggested event dates, confidence or approval candidates.
+        // Undated Official/Reputable rows stay inline flagged as undated;
+        // they can support airport/scope wording but still never date claims.
+        $isDatedSearch = $intent->dateFrom !== null;
+        $primaryPool = $results;
+        $separateUndated = [];
+        if ($isDatedSearch) {
+            $primaryPool = [];
+            foreach ($results as $row) {
+                $dateMissing = (bool) ($row['dateMissing'] ?? empty($row['date']));
+                if ($dateMissing && (int) ($row['tier'] ?? 4) >= 3) {
+                    $separateUndated[] = $row;
+
+                    continue;
+                }
+                $primaryPool[] = $row;
+            }
+        }
+
+        $grouped = $this->grouper->group($primaryPool);
         $results = $grouped['sources'];
         $groups = $grouped['groups'];
 
         $probeGrouped = $this->grouper->group($probeResults);
         $probeResults = $probeGrouped['sources'];
         $probeGroups = $probeGrouped['groups'];
+
+        $undatedSources = array_map(fn ($r) => $this->mapSource($r, false, false), $separateUndated);
+        $undatedCount = count($undatedSources);
 
         $byTier = ['Official' => 0, 'Reputable' => 0, 'Local news' => 0, 'Unverified' => 0];
         foreach ($results as $result) {
@@ -104,11 +129,16 @@ class ResearchReportBuilder
         ));
         $sameCountryCodes = array_map(fn ($a) => $a['iata'], $sameCountrySupported);
 
-        $sourceDates = array_values(array_filter(array_map(fn ($g) => $g['primary']['date'] ?? null, $groups)));
+        // Only dated primary groups feed event-date suggestions and confidence.
+        $datedGroups = array_values(array_filter($groups, fn ($g) => ! empty($g['primary']['date'])));
+        $sourceDates = array_values(array_filter(array_map(fn ($g) => $g['primary']['date'] ?? null, $datedGroups)));
         sort($sourceDates);
+        $missingDateGroups = count($groups) - count($datedGroups);
+        $missingDateCount = $missingDateGroups + $undatedCount;
         $primarySourceDates = [
             'earliest' => $sourceDates[0] ?? null,
             'latest' => $sourceDates[count($sourceDates) - 1] ?? null,
+            'missing_count' => $missingDateCount,
         ];
 
         $countryMentioned = $targetCountryName !== null
@@ -134,15 +164,39 @@ class ResearchReportBuilder
             $primarySourceDates,
         );
 
-        $confidence = $this->confidence($byTierGroups, $groupCount);
-        $gaps = $this->gaps($intent, $results, $byTierGroups, $localEvents, $probeSearched, $probeResults, $engineErrors, $sourceDates, $groupCount);
+        $datedByTierGroups = ['Official' => 0, 'Reputable' => 0, 'Local news' => 0, 'Unverified' => 0];
+        foreach ($datedGroups as $group) {
+            $label = (string) ($group['primary']['tierLabel'] ?? 'Unverified');
+            $datedByTierGroups[$label] = ($datedByTierGroups[$label] ?? 0) + 1;
+        }
 
-        $summary = $results === []
-            ? "No source-backed matches were found for {$targetLabel}{$dateLabel} in the live sources searched.".$this->askedAboutSuffix($intent)
-            : "{$groupCount} story group(s) ({$sourceCount} source row(s)) matched {$targetLabel}{$dateLabel}: ".$this->tierBreakdown($byTierGroups).'. Each group counts once for trust; duplicate or syndicated copies in a group are not independent confirmation. The sources are listed below with their publisher and tier; the report describes what the sources say and leaves the event decision to a human assessor.'.$this->askedAboutSuffix($intent);
+        $confidence = $this->confidence($datedByTierGroups, count($datedGroups), $missingDateCount);
+        $gaps = $this->gaps(
+            $intent,
+            $results,
+            $byTierGroups,
+            $localEvents,
+            $probeSearched,
+            $probeResults,
+            $engineErrors,
+            $sourceDates,
+            $groupCount,
+            $missingDateCount,
+            $undatedCount,
+        );
+
+        if ($results === [] && $undatedCount === 0) {
+            $summary = "No source-backed matches were found for {$targetLabel}{$dateLabel} in the live sources searched.".$this->askedAboutSuffix($intent);
+        } elseif ($results === []) {
+            $summary = "{$undatedCount} source(s) carry no publication date and matched {$targetLabel}{$dateLabel}; they are listed separately under Date not stated and cannot confirm the searched date.".$this->askedAboutSuffix($intent);
+        } else {
+            $summary = "{$groupCount} story group(s) ({$sourceCount} source row(s)) matched {$targetLabel}{$dateLabel}: ".$this->tierBreakdown($byTierGroups).'. Each group counts once for trust; duplicate or syndicated copies in a group are not independent confirmation. The sources are listed below with their publisher and tier; the report describes what the sources say and leaves the event decision to a human assessor.'
+                .($undatedCount > 0 ? " {$undatedCount} additional source(s) carry no publication date and are listed separately; they are not counted as evidence." : '')
+                .$this->askedAboutSuffix($intent);
+        }
 
         return [
-            'status' => $results !== [] ? 'ok' : 'no_sources',
+            'status' => ($results !== [] || $undatedCount > 0) ? 'ok' : 'no_sources',
             'target_label' => $targetLabel,
             'date_label' => $dateLabel,
             'asked_about' => $intent->eventTypes,
@@ -156,6 +210,7 @@ class ResearchReportBuilder
                 'by_tier_groups' => $byTierGroups,
                 'probe_total' => count($probeResults),
                 'probe_groups' => count($probeGroups),
+                'undated_total' => $undatedCount,
                 'filtered_out' => $filteredOut,
             ],
             'by_tier' => $byTier,
@@ -175,6 +230,7 @@ class ResearchReportBuilder
             'suggested_scope' => $suggestion,
             'sources' => $sources,
             'source_groups' => $sourceGroups,
+            'undated_sources' => $undatedSources,
             'probe' => [
                 'searched' => $probeSearched,
                 'country' => $probeSearched ? $targetCountryName : null,
@@ -296,8 +352,10 @@ class ResearchReportBuilder
      * @param  array<string, mixed>  $result
      * @return array<string, mixed>
      */
-    private function mapSource(array $result, bool $primaryEvidence): array
+    private function mapSource(array $result, bool $primaryEvidence, ?bool $scopeProbe = null): array
     {
+        $dateMissing = $result['dateMissing'] ?? empty($result['date']);
+
         return [
             'source_id' => (string) ($result['source_id'] ?? ''),
             'group_id' => (string) ($result['group_id'] ?? ''),
@@ -313,10 +371,11 @@ class ResearchReportBuilder
             'tier' => (int) ($result['tier'] ?? 4),
             'tierLabel' => (string) ($result['tierLabel'] ?? 'Unverified'),
             'date' => $result['date'] ?? null,
+            'dateMissing' => (bool) $dateMissing,
             'snippet' => (string) ($result['snippet'] ?? ''),
             'engine' => (string) ($result['engine'] ?? ''),
             'isPrimaryEvidence' => $primaryEvidence,
-            'scopeProbe' => ! $primaryEvidence,
+            'scopeProbe' => $scopeProbe ?? ! $primaryEvidence,
         ];
     }
 
@@ -671,40 +730,53 @@ class ResearchReportBuilder
     }
 
     /**
-     * Confidence is computed from story groups (each group counts once), not
-     * from duplicate/syndicated copies.
+     * Confidence is computed from dated story groups only (each group counts
+     * once), not from duplicate/syndicated copies. Undated groups/rows never
+     * contribute; with no dated groups the level is capped at low.
      *
-     * @param  array<string, int>  $byTierGroups
+     * @param  array<string, int>  $datedByTierGroups
      * @return array{level: string, explanation: string}
      */
-    private function confidence(array $byTierGroups, int $total): array
+    private function confidence(array $datedByTierGroups, int $datedGroupCount, int $undatedCount): array
     {
-        $official = $byTierGroups['Official'] ?? 0;
-        $reliable = ($byTierGroups['Reputable'] ?? 0) + ($byTierGroups['Local news'] ?? 0);
-        $unverified = $byTierGroups['Unverified'] ?? 0;
+        if ($datedGroupCount === 0) {
+            if ($undatedCount === 0) {
+                return [
+                    'level' => 'none',
+                    'explanation' => 'No matching sources were found — this is a coverage gap, not proof that nothing happened.',
+                ];
+            }
 
-        if ($total === 0) {
             return [
-                'level' => 'none',
-                'explanation' => 'No matching sources were found — this is a coverage gap, not proof that nothing happened.',
+                'level' => 'low',
+                'explanation' => "Only {$undatedCount} source(s) without a publication date were found — confidence is capped at low because no dated source confirms the event.",
             ];
         }
+
+        $undatedNote = $undatedCount > 0
+            ? " {$undatedCount} source(s) without a publication date are not counted."
+            : '';
+
+        $official = $datedByTierGroups['Official'] ?? 0;
+        $reliable = ($datedByTierGroups['Reputable'] ?? 0) + ($datedByTierGroups['Local news'] ?? 0);
+        $unverified = $datedByTierGroups['Unverified'] ?? 0;
+
         if ($official > 0) {
             return [
                 'level' => 'high',
-                'explanation' => "At least one official source was found ({$official} Official, {$reliable} Reputable/Local, {$unverified} Unverified lead(s)); duplicate copies are not counted twice.",
+                'explanation' => "At least one official source was found ({$official} Official, {$reliable} Reputable/Local, {$unverified} Unverified lead(s)); duplicate copies are not counted twice.".$undatedNote,
             ];
         }
         if ($reliable > 0) {
             return [
                 'level' => 'medium',
-                'explanation' => "No official source was found; trust rests on {$reliable} Reputable/Local source(s) and {$unverified} Unverified lead(s); duplicate copies are not counted twice.",
+                'explanation' => "No official source was found; trust rests on {$reliable} Reputable/Local source(s) and {$unverified} Unverified lead(s); duplicate copies are not counted twice.".$undatedNote,
             ];
         }
 
         return [
             'level' => 'low',
-            'explanation' => "Only {$unverified} unverified lead(s) were found — treat them as leads, not verified evidence; duplicate copies are not counted twice.",
+            'explanation' => "Only {$unverified} unverified lead(s) were found — treat them as leads, not verified evidence; duplicate copies are not counted twice.".$undatedNote,
         ];
     }
 
@@ -727,13 +799,15 @@ class ResearchReportBuilder
         array $engineErrors,
         array $sourceDates,
         int $groupCount,
+        int $missingDateCount = 0,
+        int $undatedCount = 0,
     ): array {
         $gaps = [];
 
         if ($intent->dateFrom === null) {
             $gaps[] = 'No date was given in the question — coverage may include unrelated dates.';
         }
-        if ($results === []) {
+        if ($results === [] && $undatedCount === 0) {
             $gaps[] = 'No matching sources were found in the live engines; treat this as a coverage gap, not proof that nothing happened.';
         }
         if ($results !== [] && ($byTierGroups['Unverified'] ?? 0) === $groupCount) {
@@ -744,8 +818,11 @@ class ResearchReportBuilder
         if ($probeSearched && $probeResults === []) {
             $gaps[] = 'The country-scope probe found no additional airports or nationwide source.';
         }
-        if ($results !== [] && $sourceDates === []) {
+        if (($results !== [] || $undatedCount > 0) && $sourceDates === []) {
             $gaps[] = 'Sources found carry no usable publication date; event dates cannot be confirmed from them.';
+        }
+        if ($intent->dateFrom !== null && $sourceDates !== [] && $missingDateCount > 0) {
+            $gaps[] = "{$missingDateCount} source(s) carry no publication date; they cannot confirm the searched date.";
         }
         if ($intent->dateFrom === null && $results !== [] && $sourceDates !== []) {
             $gaps[] = 'Suggested dates use source publication dates because no event dates were given — confirm before saving.';

@@ -250,11 +250,11 @@ class LiveSearchStoryGroupingTest extends TestCase
         $this->assertFalse($tokenData['sources'][1]['is_group_primary']);
         $this->assertCount(1, $tokenData['source_groups']);
 
-        // New snapshots live under cache v9; the old v8 entry is never written.
+        // New snapshots live under cache v10; the old v9 entry is never written.
         $intent = app(SearchIntentParser::class)->parse($question);
         $suffix = sha1((string) json_encode($intent->canonical()));
-        $this->assertTrue(Cache::has('live-search:v9:question:'.$suffix));
-        $this->assertFalse(Cache::has('live-search:v8:question:'.$suffix));
+        $this->assertTrue(Cache::has('live-search:v10:question:'.$suffix));
+        $this->assertFalse(Cache::has('live-search:v9:question:'.$suffix));
         $this->assertDatabaseCount('eoc_events', 0);
         $this->assertDatabaseCount('audit_log', 0);
     }
@@ -674,7 +674,7 @@ class LiveSearchStoryGroupingTest extends TestCase
         $first->assertOk();
 
         $intent = app(SearchIntentParser::class)->parse($question);
-        $cacheKey = 'live-search:v9:question:'.sha1((string) json_encode($intent->canonical()));
+        $cacheKey = 'live-search:v10:question:'.sha1((string) json_encode($intent->canonical()));
         $cached = Cache::get($cacheKey);
         $this->assertIsArray($cached);
 
