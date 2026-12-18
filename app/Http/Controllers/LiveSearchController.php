@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers;
 use App\Models\Airport;
 use App\Models\AuditLog;
 use App\Models\Country;
 use App\Models\EocEvent;
 use App\Models\TrustedDomain;
+use App\Services\Search\DisplayOnlySources;
 use App\Services\Search\LiveSearchService;
 use App\Services\Search\ReportTokenStore;
 use App\Services\Search\SearchIntent;
@@ -138,10 +140,22 @@ class LiveSearchController extends Controller
             'date' => 'required|date',
             'search_date' => 'nullable|date',
             'snippet' => 'nullable|string|max:1000',
+            'engine' => 'nullable|string|max:100',
         ], [
             'date.required' => 'A publication date is required to add a result to the EoC database. Undated results cannot be quick-saved; review them in a Live Search report instead.',
             'date.date' => 'Enter a valid publication date for this result.',
         ]);
+
+        // Brave/display-only source rejection: these cannot be saved to EoC.
+        $engineName = trim((string) ($validated['engine'] ?? ''));
+        if (DisplayOnlySources::isDisplayOnlyEngineName($engineName)) {
+            $code = strtoupper((string) ($validated['airport_code'] ?? ''));
+            $countryCode = strtoupper((string) ($validated['country_code'] ?? ''));
+            $backToSearch = array_filter(['airport' => $code !== '' ? $code : null, 'country' => $countryCode !== '' ? $countryCode : null, 'date' => $validated['date'] ?? null]);
+
+            return redirect()->route('search.live', $backToSearch)
+                ->with('error', DisplayOnlySources::BraveSaveRejection);
+        }
 
         $code = strtoupper((string) ($validated['airport_code'] ?? ''));
         $countryCode = strtoupper((string) ($validated['country_code'] ?? ''));
@@ -289,6 +303,16 @@ class LiveSearchController extends Controller
         if ($source === null) {
             throw ValidationException::withMessages([
                 'source_url' => 'Choose a primary source from the reviewed report. Sources outside the report are not accepted.',
+            ]);
+        }
+
+        // Brave/display-only source rejection: these cannot be saved to EoC.
+        // Check both the matched source row and engine-based detection.
+        $sourceEngine = (string) ($source['engine'] ?? '');
+        if (DisplayOnlySources::isDisplayOnlyEngineName($sourceEngine)) {
+            $sourceUrl = (string) ($source['url'] ?? '');
+            throw ValidationException::withMessages([
+                'source_url' => DisplayOnlySources::BraveSaveRejection,
             ]);
         }
 

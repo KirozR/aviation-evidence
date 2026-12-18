@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Airport;
 use App\Models\Country;
 use App\Models\User;
+use App\Services\Search\DisplayOnlySources;
 use App\Services\Search\Engines\SearchEngineInterface;
 use App\Services\Search\LiveSearchService;
 use App\Services\Search\SearchQueryPlan;
@@ -71,6 +72,22 @@ class LiveSearchEngineSafetyTest extends TestCase
         XML;
     }
 
+    private function googleRssForJune(): string
+    {
+        return <<<'XML'
+        <?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0"><channel>
+          <item>
+            <title>LHR Airport strike coverage on June 5</title>
+            <link>https://news.google.com/rss/articles/google-lhr-june-5</link>
+            <pubDate>Thu, 05 Jun 2026 09:00:00 GMT</pubDate>
+            <source url="https://www.reuters.com">Reuters</source>
+            <description>Flights at LHR disrupted on June 5 amid strike action.</description>
+          </item>
+        </channel></rss>
+        XML;
+    }
+
     private function braveResults(): array
     {
         return ['web' => ['results' => [[
@@ -78,6 +95,16 @@ class LiveSearchEngineSafetyTest extends TestCase
             'url' => 'https://www.reuters.com/brave-exclusive-lhr',
             'description' => 'Flights at LHR disrupted amid strike action at Heathrow Airport.',
             'page_age' => '2026-05-14T10:00:00Z',
+        ]]]];
+    }
+
+    private function braveResultsJune(): array
+    {
+        return ['web' => ['results' => [[
+            'title' => 'LHR Airport June 5 strike: Brave exclusive',
+            'url' => 'https://www.reuters.com/brave-lhr-june-5',
+            'description' => 'Flights at LHR disrupted on June 5 amid strike action.',
+            'page_age' => '2026-06-05T10:00:00Z',
         ]]]];
     }
 
@@ -223,5 +250,161 @@ class LiveSearchEngineSafetyTest extends TestCase
         $this->assertStringContainsString('Skipped: 3s live-search deadline reached', $payload['engineErrors']['Later Engine']);
         $this->assertArrayNotHasKey('Slow Engine', $payload['engineErrors']);
         $this->assertLessThan(3.0, $elapsed);
+    }
+
+    public function test_brave_result_is_tagged_display_only_and_cannot_be_saved_via_quick_save(): void
+    {
+        $this->makeLhr();
+        config(['services.brave_search.key' => 'test-brave-key']);
+
+        $brave = $this->braveResults();
+        Http::fake([
+            'api.search.brave.com/*' => Http::response($brave, 200),
+        ]);
+
+        $user = $this->makeUser();
+        $response = $this->actingAs($user)->get('/search/live?airport=LHR&date=2026-05-14');
+
+        $response->assertOk();
+        $response->assertSee('Brave result — display only, cannot save as EoC yet.');
+        $response->assertSee('Heathrow Airport strike: Brave exclusive update');
+
+        // The save form should not appear for display-only results
+        $response->assertDontSee('Add to EoC Database');
+    }
+
+    public function test_brave_save_via_quick_save_returns_rejection_notice(): void
+    {
+        $this->makeLhr();
+        config(['services.brave_search.key' => 'test-brave-key']);
+
+        $brave = $this->braveResults();
+        Http::fake([
+            'api.search.brave.com/*' => Http::response($brave, 200),
+        ]);
+
+        $user = $this->makeUser();
+        $response = $this->actingAs($user)->get('/search/live?airport=LHR&date=2026-05-14');
+
+        $response->assertOk();
+
+        // Try to save via quick-save endpoint (POST to /search/live/save)
+        // The form data should be rejected because engine is Brave Search
+        $saveResponse = $this->actingAs($user)->post('/search/live/save', [
+            'airport_code' => 'LHR',
+            'title' => 'Test title',
+            'url' => 'https://www.reuters.com/brave-exclusive-lhr',
+            'date' => '2026-05-14',
+            'engine' => 'Brave Search',
+        ]);
+
+        // Redirect preserves context (airport, date, etc.) with error notice flashed
+        $saveResponse->assertRedirect(
+            route('search.live', ['airport' => 'LHR', 'date' => '2026-05-14'])
+        );
+        $saveResponse->assertSessionHas('error', DisplayOnlySources::BraveSaveRejection);
+    }
+
+    public function test_brave_source_in_report_approval_is_rejected(): void
+    {
+        $this->makeLhr();
+        config([
+            'services.brave_search.key' => 'test-brave-key',
+            'services.live_search.ai_analysis' => false,
+        ]);
+
+        $brave = $this->braveResultsJune();
+        Http::fake([
+            'api.search.brave.com/*' => Http::response($brave, 200),
+        ]);
+
+        $user = $this->makeUser();
+        $response = $this->actingAs($user)->get('/search/live?q='.urlencode('Did LHR airport have a strike on 5 June 2026?'));
+
+        $response->assertOk();
+        $result = $response->viewData('result');
+
+        // Verify the Brave result is in the report with displayOnly=true
+        $report = $result['report'];
+        $braveSource = collect($report['sources'] ?? [])->firstWhere('engine', 'Brave Search');
+        $this->assertNotNull($braveSource, 'Brave Search result should be in the report');
+        $this->assertTrue($braveSource['displayOnly'] ?? false, 'Brave Search result must be tagged as displayOnly');
+
+        // Try to approve the Brave source via report token
+        $token = $result['report_token'];
+        $approveResponse = $this->actingAs($user)->post('/search/live/approve', [
+            'report_token' => $token,
+            'reviewed' => '1',
+            'dates_confirmed' => 'accepted',
+            'source_url' => $braveSource['url'],
+            'event_type' => 'airline_strike',
+            'description' => 'Test description',
+            'start_date' => '2026-06-05',
+            'end_date' => '2026-06-05',
+            'scope' => 'airport',
+            'airports' => ['LHR'],
+        ]);
+
+        $approveResponse->assertSessionHasErrors('source_url');
+        // The Brave rejection message is in the validation errors for source_url
+        $errors = $approveResponse->getSession()->get('errors') ?? $approveResponse->getSession()->get('old_errors') ?? [];
+        $sourceUrlErrors = $errors->get('source_url', []);
+        $this->assertContains(DisplayOnlySources::BraveSaveRejection, $sourceUrlErrors,
+            'Brave rejection message should be in source_url validation errors');
+
+        // No EoC event should be created
+        $this->assertDatabaseCount('eoc_events', 0);
+    }
+
+    public function test_mixed_google_news_and_brave_results_only_google_is_saveable(): void
+    {
+        $this->makeLhr();
+        config(['services.brave_search.key' => 'test-brave-key']);
+
+        $googleRss = $this->googleRssForJune();
+        $brave = $this->braveResultsJune();
+        Http::fake([
+            'news.google.com/*' => Http::response($googleRss, 200),
+            'api.search.brave.com/*' => Http::response($brave, 200),
+        ]);
+
+        $user = $this->makeUser();
+        $response = $this->actingAs($user)->get('/search/live?q='.urlencode('Did LHR airport have a strike on 5 June 2026?'));
+
+        $response->assertOk();
+
+        $result = $response->viewData('result');
+        $report = $result['report'];
+
+        // Both Google News and Brave results should be in the report
+        $googleSource = collect($report['sources'] ?? [])->firstWhere('engine', 'Google News');
+        $braveSource = collect($report['sources'] ?? [])->firstWhere('engine', 'Brave Search');
+
+        $this->assertNotNull($googleSource, 'Google News result should be in the report');
+        $this->assertNotNull($braveSource, 'Brave Search result should be in the report');
+
+        // Google News should be saveable, Brave should not
+        $this->assertTrue($googleSource['saveable'] ?? false, 'Google News result must be saveable');
+        $this->assertFalse($braveSource['saveable'] ?? true, 'Brave Search result must NOT be saveable');
+
+        // Test approval of Google News source succeeds
+        $token = $result['report_token'];
+        $approveGoogle = $this->actingAs($user)->post('/search/live/approve', [
+            'report_token' => $token,
+            'reviewed' => '1',
+            'dates_confirmed' => 'accepted',
+            'source_url' => $googleSource['url'],
+            'event_type' => 'airline_strike',
+            'description' => 'Test with Google News source',
+            'start_date' => '2026-06-05',
+            'end_date' => '2026-06-05',
+            'scope' => 'airport',
+            'airports' => ['LHR'],
+        ]);
+
+        $approveGoogle->assertRedirect(route('search.live'));
+        $approveGoogle->assertSessionHas('success');
+
+        $this->assertDatabaseCount('eoc_events', 1);
     }
 }

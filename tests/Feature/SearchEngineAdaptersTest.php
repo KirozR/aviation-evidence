@@ -6,6 +6,9 @@ use App\Services\Search\Engines\BraveSearchEngine;
 use App\Services\Search\Engines\GoogleNewsRssEngine;
 use App\Services\Search\Engines\GoogleProgrammableSearchEngine;
 use App\Services\Search\Engines\SearXngEngine;
+use App\Services\Search\SearchQueryPlan;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -134,5 +137,253 @@ class SearchEngineAdaptersTest extends TestCase
         $this->assertSame('Brave Search', $engine->getName());
         $this->assertCount(1, $results);
         $this->assertSame('2026-05-14', $results[0]['date']);
+        $this->assertFalse($results[0]['dateMissing']);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function queryParams(Request $request): array
+    {
+        $params = [];
+        parse_str((string) parse_url($request->url(), PHP_URL_QUERY), $params);
+
+        return $params;
+    }
+
+    public function test_brave_search_adapter_sends_freshness_and_sensible_defaults(): void
+    {
+        $requests = [];
+        Http::fake(function (Request $request) use (&$requests) {
+            $requests[] = $request;
+
+            return Http::response(['web' => ['results' => []]], 200);
+        });
+
+        $engine = new BraveSearchEngine('test-key');
+        $engine->search(
+            'Amsterdam Airport Schiphol',
+            'AMS',
+            '2026-06-05',
+            'Netherlands',
+            false,
+            new SearchQueryPlan(
+                eventTypes: ['strike'],
+                terms: ['strike'],
+                dateFrom: '2026-06-05',
+                dateTo: '2026-06-07',
+            )
+        );
+        $engine->search(
+            'Amsterdam Airport Schiphol',
+            'AMS',
+            '2026-06-05',
+            'Netherlands',
+            false,
+            new SearchQueryPlan(
+                eventTypes: ['strike'],
+                terms: ['strike'],
+                dateFrom: '2026-06-05',
+            )
+        );
+        // Legacy structured date (no plan) and an undated call.
+        $engine->search('Heathrow Airport', 'LHR', '2026-05-14', 'United Kingdom', false);
+        $engine->search('Heathrow Airport', 'LHR', null, 'United Kingdom', false);
+
+        $this->assertCount(4, $requests);
+
+        $range = $this->queryParams($requests[0]);
+        $this->assertStringContainsString('Amsterdam Airport Schiphol', $range['q']);
+        $this->assertSame('20', $range['count']);
+        $this->assertSame('GB', $range['country']);
+        $this->assertSame('en', $range['search_lang']);
+        $this->assertSame('2026-06-05to2026-06-07', $range['freshness']);
+        $this->assertTrue($requests[0]->hasHeader('X-Subscription-Token', 'test-key'));
+
+        $singleDay = $this->queryParams($requests[1]);
+        $this->assertSame('2026-06-05to2026-06-05', $singleDay['freshness']);
+
+        $legacyDate = $this->queryParams($requests[2]);
+        $this->assertSame('2026-05-14to2026-05-14', $legacyDate['freshness']);
+        $this->assertSame('20', $legacyDate['count']);
+        $this->assertSame('GB', $legacyDate['country']);
+        $this->assertSame('en', $legacyDate['search_lang']);
+
+        $undated = $this->queryParams($requests[3]);
+        $this->assertArrayNotHasKey('freshness', $undated);
+
+        $undatedPlan = $engine->search(
+            'Amsterdam Airport Schiphol',
+            'AMS',
+            null,
+            'Netherlands',
+            false,
+            new SearchQueryPlan(eventTypes: ['strike'], terms: ['strike'])
+        );
+        $this->assertSame([], $undatedPlan);
+        $this->assertCount(5, $requests);
+        $this->assertArrayNotHasKey('freshness', $this->queryParams($requests[4]));
+    }
+
+    public function test_brave_search_adapter_preserves_direct_url_domain_and_handles_missing_or_invalid_page_age(): void
+    {
+        Http::fake([
+            'api.search.brave.com/*' => Http::response(['web' => ['results' => [
+                [
+                    'title' => 'Brave direct copy',
+                    'url' => 'https://www.reuters.com/world/europe/ams-strike?utm_source=brave',
+                    'description' => '<strong>Flights</strong> disrupted at AMS',
+                    'page_age' => '2026-06-05T09:30:00Z',
+                ],
+                [
+                    'title' => 'Undated Brave copy',
+                    'url' => 'https://www.reuters.com/world/europe/ams-strike-undated',
+                    'description' => 'More flights disrupted at AMS',
+                ],
+                [
+                    'title' => 'Invalid date Brave copy',
+                    'url' => 'https://example.com/story',
+                    'description' => 'Another report about AMS',
+                    'page_age' => 'not-a-date',
+                ],
+                ['title' => 'Missing URL'],
+                'not-an-array',
+                [
+                    'title' => 'Non-http URL',
+                    'url' => 'ftp://example.com/file',
+                    'description' => 'Ignored',
+                ],
+            ]]], 200),
+        ]);
+
+        $engine = new BraveSearchEngine('test-key');
+        $results = $engine->search('Amsterdam Airport Schiphol', 'AMS', null, 'Netherlands', false);
+
+        $this->assertCount(3, $results);
+
+        $first = $results[0];
+        $this->assertSame('https://www.reuters.com/world/europe/ams-strike?utm_source=brave', $first['url']);
+        $this->assertSame('www.reuters.com', $first['domain']);
+        $this->assertSame('www.reuters.com', $first['source']);
+        $this->assertSame('Flights disrupted at AMS', $first['snippet']);
+        $this->assertSame('2026-06-05', $first['date']);
+        $this->assertFalse($first['dateMissing']);
+        $this->assertSame('Brave Search', $first['engine']);
+
+        $this->assertNull($results[1]['date']);
+        $this->assertTrue($results[1]['dateMissing']);
+
+        // A malformed page_age is treated as missing, never as an invented date.
+        $this->assertNull($results[2]['date']);
+        $this->assertTrue($results[2]['dateMissing']);
+    }
+
+    public function test_brave_search_adapter_returns_empty_for_valid_empty_results(): void
+    {
+        Http::fake(['api.search.brave.com/*' => Http::response(['web' => ['results' => []]], 200)]);
+
+        $results = (new BraveSearchEngine('test-key'))
+            ->search('Heathrow Airport', 'LHR', null, 'United Kingdom', false);
+
+        $this->assertSame([], $results);
+    }
+
+    public function test_brave_search_adapter_reports_rate_limit_and_server_errors(): void
+    {
+        $statuses = [429, 500, 401];
+        $index = 0;
+        Http::fake(function () use (&$index, $statuses) {
+            return Http::response(['error' => 'stub'], $statuses[$index++]);
+        });
+
+        try {
+            (new BraveSearchEngine('test-key'))->search('Heathrow Airport', 'LHR', null, 'United Kingdom', false);
+            $this->fail('Expected rate-limit error');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('Brave Search rate limit reached (HTTP 429).', $e->getMessage());
+        }
+
+        try {
+            (new BraveSearchEngine('test-key'))->search('Heathrow Airport', 'LHR', null, 'United Kingdom', false);
+            $this->fail('Expected server error');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('Brave Search returned HTTP 500.', $e->getMessage());
+        }
+
+        try {
+            (new BraveSearchEngine('test-key'))->search('Heathrow Airport', 'LHR', null, 'United Kingdom', false);
+            $this->fail('Expected auth error');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('Brave Search request was rejected (HTTP 401); check BRAVE_SEARCH_API_KEY.', $e->getMessage());
+            $this->assertStringNotContainsString('test-key', $e->getMessage());
+        }
+    }
+
+    public function test_brave_search_adapter_reports_timeout(): void
+    {
+        Http::fake(function () {
+            throw new ConnectionException('cURL error 28: Operation timed out after 10000 milliseconds');
+        });
+
+        try {
+            (new BraveSearchEngine('test-key'))->search('Heathrow Airport', 'LHR', null, 'United Kingdom', false);
+            $this->fail('Expected timeout error');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString('Brave Search request failed', $e->getMessage());
+            $this->assertStringContainsString('timed out', $e->getMessage());
+        }
+    }
+
+    public function test_brave_search_adapter_rejects_malformed_responses(): void
+    {
+        $cases = [
+            'non-json' => fn () => Http::response('<html>bad gateway</html>', 200),
+            'missing web results' => fn () => Http::response(['unexpected' => 'payload'], 200),
+            'web results wrong type' => fn () => Http::response(['web' => ['results' => 'oops']], 200),
+            'empty object' => fn () => Http::response('{}', 200),
+        ];
+
+        $index = 0;
+        $stubs = array_values($cases);
+        Http::fake(function () use (&$index, $stubs) {
+            return $stubs[$index++]();
+        });
+
+        foreach (array_keys($cases) as $label) {
+            try {
+                (new BraveSearchEngine('test-key'))->search('Heathrow Airport', 'LHR', null, 'United Kingdom', false);
+                $this->fail("Expected malformed response error for {$label}");
+            } catch (\RuntimeException $e) {
+                $this->assertSame('Unexpected Brave Search response', $e->getMessage(), $label);
+            }
+        }
+
+        $this->assertSame(count($cases), $index);
+    }
+
+    public function test_brave_search_adapter_never_claims_or_runs_country_scope_probe(): void
+    {
+        Http::fake(['api.search.brave.com/*' => Http::response(['web' => ['results' => [[
+            'title' => 'Heathrow Airport strike disruption hits travel',
+            'url' => 'https://www.reuters.com/brave-1',
+            'description' => 'Flights at LHR disrupted amid strike action',
+            'page_age' => '2026-05-14T09:00:00Z',
+        ]]]], 200)]);
+
+        $plan = new SearchQueryPlan(
+            eventTypes: ['strike'],
+            terms: ['strike'],
+            dateFrom: '2026-05-14',
+            probeCountryName: 'Netherlands',
+        );
+        $results = (new BraveSearchEngine('test-key'))
+            ->search('Heathrow Airport', 'LHR', '2026-05-14', 'United Kingdom', false, $plan);
+
+        $this->assertCount(1, $results);
+        $this->assertArrayNotHasKey('scopeProbe', $results[0]);
+        Http::assertSentCount(1);
+        Http::assertSent(
+            fn (Request $request) => ! str_contains(urldecode($request->url()), 'Netherlands airports')
+        );
     }
 }

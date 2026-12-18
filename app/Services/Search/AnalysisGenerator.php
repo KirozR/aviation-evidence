@@ -102,7 +102,7 @@ class AnalysisGenerator
         } elseif ($results !== []) {
             $recommendation = 'Live reports were found but no matching local EoC record exists. Verify the event from the sources below, then record it in the database (or assess manually) before relying on it.';
         } else {
-            $recommendation = 'No live reports were found through the free engines searched. Treat this as a coverage gap, not as proof that nothing happened.';
+            $recommendation = 'No live reports were found from Google News or SearXNG. Treat this as a coverage gap, not as proof that nothing happened.';
         }
 
         // Same-country airports cross-check: when an airport search finds other

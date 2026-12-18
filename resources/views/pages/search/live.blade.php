@@ -770,6 +770,9 @@
                 <article class="bg-white p-4 rounded shadow mb-2">
                     <p class="font-semibold">
                         <a href="{{ $item['url'] }}" target="_blank" rel="noopener" class="text-blue-700 hover:underline">{{ $item['title'] }}</a>
+                        @if($item['displayOnly'] ?? false)
+                            <span class="text-xs text-amber-700 font-medium ml-2">{{ __(\App\Services\Search\DisplayOnlySources::BraveLimitation) }}</span>
+                        @endif
                     </p>
                     <p class="text-xs text-gray-500 mt-1">
                         {{ $item['engine'] }} · {{ $item['source'] }}@if(!empty($item['tierLabel'])) · <span class="font-semibold">{{ $item['tierLabel'] }}</span> @endif @if(!empty($item['date'])) · {{ \Carbon\Carbon::parse($item['date'])->format('d/m/Y') }} @else · <span class="text-amber-700 font-medium">Date not stated</span> @endif
@@ -777,7 +780,11 @@
                     @if($item['snippet'])
                         <p class="text-sm text-gray-700 mt-1">{{ $item['snippet'] }}</p>
                     @endif
-                    @if(!empty($item['date']))
+                    @if($item['displayOnly'] ?? false)
+                        <p class="mt-2 text-xs bg-amber-100 border border-amber-300 rounded p-2 text-amber-800">
+                            {{ __(\App\Services\Search\DisplayOnlySources::BraveNotice) }}
+                        </p>
+                    @elseif(!empty($item['date']))
                         <form method="POST" action="{{ route('search.live.save') }}" class="mt-2">
                             @csrf
                             <input type="hidden" name="airport_code" value="{{ $result['airportCode'] }}">
@@ -790,6 +797,7 @@
                             <input type="hidden" name="date" value="{{ $item['date'] }}">
                             <input type="hidden" name="search_date" value="{{ $result['date'] ?? '' }}">
                             <input type="hidden" name="snippet" value="{{ $item['snippet'] }}">
+                            <input type="hidden" name="engine" value="{{ $item['engine'] ?? '' }}">
                             <button type="submit" class="text-xs bg-emerald-600 text-white px-2 py-1 rounded hover:bg-emerald-700">Confirm &amp; Add to EoC Database</button>
                         </form>
                     @else
@@ -801,7 +809,7 @@
                     @endif
                 </article>
             @empty
-                <p class="text-gray-500 text-sm">No live results returned by the free engines for this search.</p>
+                <p class="text-gray-500 text-sm">No live results from Google News or SearXNG for this search.</p>
             @endforelse
         </section>
 
@@ -813,11 +821,18 @@
                     <article class="bg-white p-4 rounded shadow mb-2">
                         <p class="font-semibold">
                             <a href="{{ $item['url'] }}" target="_blank" rel="noopener" class="text-blue-700 hover:underline">{{ $item['title'] }}</a>
+                            @if($item['displayOnly'] ?? false)
+                                <span class="text-xs text-amber-700 font-medium ml-2">{{ __(\App\Services\Search\DisplayOnlySources::BraveLimitation) }}</span>
+                            @endif
                         </p>
                         <p class="text-xs text-gray-500 mt-1">
                             {{ $item['engine'] }} · {{ $item['source'] }} · <span class="font-semibold">Unverified</span> @if(!empty($item['date'])) · {{ \Carbon\Carbon::parse($item['date'])->format('d/m/Y') }} @else · <span class="text-amber-700 font-medium">Date not stated</span> @endif
                         </p>
-                        @if(!empty($item['date']))
+                        @if($item['displayOnly'] ?? false)
+                            <p class="mt-2 text-xs bg-amber-100 border border-amber-300 rounded p-2 text-amber-800">
+                                {{ __(\App\Services\Search\DisplayOnlySources::BraveNotice) }}
+                            </p>
+                        @elseif(!empty($item['date']))
                             <form method="POST" action="{{ route('search.live.save') }}" class="mt-2">
                                 @csrf
                                 <input type="hidden" name="airport_code" value="{{ $result['airportCode'] }}">
@@ -830,6 +845,7 @@
                                 <input type="hidden" name="date" value="{{ $item['date'] }}">
                                 <input type="hidden" name="search_date" value="{{ $result['date'] ?? '' }}">
                                 <input type="hidden" name="snippet" value="{{ $item['snippet'] }}">
+                                <input type="hidden" name="engine" value="{{ $item['engine'] ?? '' }}">
                                 <button type="submit" class="text-xs bg-amber-600 text-white px-2 py-1 rounded hover:bg-amber-700">Add as Unverified Lead</button>
                             </form>
                         @else

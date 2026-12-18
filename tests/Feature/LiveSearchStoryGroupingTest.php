@@ -251,13 +251,13 @@ class LiveSearchStoryGroupingTest extends TestCase
         $this->assertFalse($tokenData['sources'][1]['is_group_primary']);
         $this->assertCount(1, $tokenData['source_groups']);
 
-        // New snapshots live under cache v11 with the enabled-engine
-        // signature; the old v10 entry is never written.
+        // New snapshots live under cache v12 with the enabled-engine
+        // signature; the old v11 entry is never written.
         $intent = app(SearchIntentParser::class)->parse($question);
         $cacheKey = app(LiveSearchService::class)->questionCacheKey($intent);
-        $this->assertStringStartsWith('live-search:v11:question:', $cacheKey);
+        $this->assertStringStartsWith('live-search:v12:question:', $cacheKey);
         $this->assertTrue(Cache::has($cacheKey));
-        $this->assertFalse(Cache::has('live-search:v10:question:'.sha1((string) json_encode($intent->canonical()))));
+        $this->assertFalse(Cache::has('live-search:v11:question:'.sha1((string) json_encode($intent->canonical()))));
         $this->assertDatabaseCount('eoc_events', 0);
         $this->assertDatabaseCount('audit_log', 0);
     }
@@ -296,6 +296,19 @@ class LiveSearchStoryGroupingTest extends TestCase
         $response->assertSee('2 linked copies of the same story');
         $response->assertSee($braveUrl);
         $response->assertSee(self::ReutersUrl);
+
+        Http::assertSent(function (Request $request) {
+            if (! str_contains($request->url(), 'api.search.brave.com')) {
+                return false;
+            }
+            $params = [];
+            parse_str((string) parse_url($request->url(), PHP_URL_QUERY), $params);
+
+            return ($params['freshness'] ?? null) === '2026-06-05to2026-06-05'
+                && ($params['count'] ?? null) === '20'
+                && ($params['country'] ?? null) === 'GB'
+                && ($params['search_lang'] ?? null) === 'en';
+        });
 
         $result = $response->viewData('result');
         $report = $result['report'];

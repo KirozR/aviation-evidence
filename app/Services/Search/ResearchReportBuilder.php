@@ -40,6 +40,7 @@ class ResearchReportBuilder
      * @param  list<array<string, mixed>>  $localEvents  Local EoC events from the payload.
      * @param  list<array<string, mixed>>  $probeResults  Kept country-scope probe results (not primary evidence).
      * @param  array<string, string>  $engineErrors
+     * @param  list<array<string, mixed>>  $displayOnlyResults  Brave/display-only rows to include in sources (tagged as displayOnly).
      * @return array<string, mixed>
      */
     public function build(
@@ -50,6 +51,7 @@ class ResearchReportBuilder
         array $engineErrors = [],
         bool $probeSearched = false,
         int $filteredOut = 0,
+        array $displayOnlyResults = [],
     ): array {
         $primary = $intent->airports[0] ?? null;
         $primaryIata = $primary['iata'] ?? null;
@@ -69,6 +71,10 @@ class ResearchReportBuilder
         // groups, suggested event dates, confidence or approval candidates.
         // Undated Official/Reputable rows stay inline flagged as undated;
         // they can support airport/scope wording but still never date claims.
+        //
+        // Display-only results (Brave) are marked early and merged into the
+        // grouping pool so they can group with dated results. They are tagged
+        // displayOnly/saveable=false and never stored or cached.
         $isDatedSearch = $intent->dateFrom !== null;
         $primaryPool = $results;
         $separateUndated = [];
@@ -85,6 +91,30 @@ class ResearchReportBuilder
             }
         }
 
+        // Mark display-only results early for grouping. Dated ones merge into the pool,
+        // undated ones go to undated_sources. They are tagged displayOnly/saveable=false.
+        $undatedSources = [];
+        foreach ($displayOnlyResults as $row) {
+            $rowWithFlag = array_merge($row, ['displayOnly' => true, 'saveable' => false]);
+            if (empty($row['date'])) {
+                // Undated display-only results go to undated_sources
+                $undatedSources[] = $this->mapSource($rowWithFlag, false, false);
+            } else {
+                // Dated display-only results merge into primary pool for grouping
+                $primaryPool[] = $rowWithFlag;
+            }
+        }
+
+        // Process regular undated sources from dated searches
+        $undatedSources = array_values(array_filter(
+            array_merge(
+                array_map(fn ($r) => $this->mapSource($r, false, false), $separateUndated),
+                $undatedSources
+            ),
+            fn ($r) => $r !== null
+        ));
+        $undatedCount = count($undatedSources);
+
         $grouped = $this->grouper->group($primaryPool);
         $results = $grouped['sources'];
         $groups = $grouped['groups'];
@@ -92,9 +122,6 @@ class ResearchReportBuilder
         $probeGrouped = $this->grouper->group($probeResults);
         $probeResults = $probeGrouped['sources'];
         $probeGroups = $probeGrouped['groups'];
-
-        $undatedSources = array_map(fn ($r) => $this->mapSource($r, false, false), $separateUndated);
-        $undatedCount = count($undatedSources);
 
         $byTier = ['Official' => 0, 'Reputable' => 0, 'Local news' => 0, 'Unverified' => 0];
         foreach ($results as $result) {
@@ -108,6 +135,7 @@ class ResearchReportBuilder
             $byTierGroups[$label] = ($byTierGroups[$label] ?? 0) + 1;
         }
 
+        // sourceCount includes all sources including display-only ones in results
         $sourceCount = count($results);
         $groupCount = count($groups);
 
@@ -183,6 +211,7 @@ class ResearchReportBuilder
             $groupCount,
             $missingDateCount,
             $undatedCount,
+            count($displayOnlyResults),
         );
 
         if ($results === [] && $undatedCount === 0) {
@@ -212,6 +241,7 @@ class ResearchReportBuilder
                 'probe_groups' => count($probeGroups),
                 'undated_total' => $undatedCount,
                 'filtered_out' => $filteredOut,
+                'display_only_total' => count($displayOnlyResults),
             ],
             'by_tier' => $byTier,
             'by_tier_groups' => $byTierGroups,
@@ -355,6 +385,7 @@ class ResearchReportBuilder
     private function mapSource(array $result, bool $primaryEvidence, ?bool $scopeProbe = null): array
     {
         $dateMissing = $result['dateMissing'] ?? empty($result['date']);
+        $isDisplayOnly = (bool) ($result['displayOnly'] ?? false);
 
         return [
             'source_id' => (string) ($result['source_id'] ?? ''),
@@ -374,8 +405,10 @@ class ResearchReportBuilder
             'dateMissing' => (bool) $dateMissing,
             'snippet' => (string) ($result['snippet'] ?? ''),
             'engine' => (string) ($result['engine'] ?? ''),
-            'isPrimaryEvidence' => $primaryEvidence,
+            'isPrimaryEvidence' => $primaryEvidence && ! $isDisplayOnly,
             'scopeProbe' => $scopeProbe ?? ! $primaryEvidence,
+            'displayOnly' => $isDisplayOnly,
+            'saveable' => ! $isDisplayOnly,
         ];
     }
 
@@ -801,6 +834,7 @@ class ResearchReportBuilder
         int $groupCount,
         int $missingDateCount = 0,
         int $undatedCount = 0,
+        int $displayOnlyCount = 0,
     ): array {
         $gaps = [];
 
@@ -834,6 +868,10 @@ class ResearchReportBuilder
         }
         if ($engineErrors !== []) {
             $gaps[] = 'Some engines could not be searched: '.implode(', ', array_keys($engineErrors)).'.';
+        }
+
+        if ($displayOnlyCount > 0) {
+            $gaps[] = DisplayOnlySources::BraveLimitation;
         }
 
         return $gaps;

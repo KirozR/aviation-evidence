@@ -73,7 +73,7 @@ class LiveSearchService
     {
         $code = strtoupper(trim($airportCode));
         $countryMode = $code === '';
-        $cacheKey = 'live-search:v9:'.sha1($code.'|'.strtoupper(trim((string) $countryCode)).'|'.($date ?? 'all').'|'.$this->engineSignature());
+        $cacheKey = $this->structuredCacheKey($code, $date, $countryCode);
 
         if (! $refresh && Cache::has($cacheKey)) {
             return Cache::get($cacheKey);
@@ -92,18 +92,25 @@ class LiveSearchService
 
         $results = [];
         $perEngine = [];
+        $displayOnlyPerEngine = [];
         foreach ($this->engines as $engine) {
             $perEngine[$engine->getName()] = 0;
+            $displayOnlyPerEngine[$engine->getName()] = 0;
         }
 
         $engineRun = $this->runEngines(function (SearchEngineInterface $engine, int $timeout) use ($corePhrase, $code, $date, $countryName, $countryMode): array {
             return $engine->search($corePhrase, $code, $date, $countryName, $countryMode, null, $timeout);
         });
-        $results = $engineRun['results'];
         $errors = $engineRun['errors'];
 
-        $results = $this->filterer->dedupe($results);
-        $filtered = $this->filterer->filter($results, new FilterCriteria(
+        // Brave/display-only rows are shown in the live response only: they
+        // are filtered/ranked separately and never cached, counted as evidence
+        // or stored in reports. Same-story duplicates from Google News stay
+        // the saveable copy; the Brave copy is marked display-only.
+        [$saveableRaw, $displayOnlyRaw] = $this->splitDisplayOnly($engineRun['results']);
+        $hasDisplayOnlyRaw = $displayOnlyRaw !== [];
+
+        $criteria = new FilterCriteria(
             code: $code,
             airportName: $airportName,
             city: $airport?->city,
@@ -113,12 +120,22 @@ class LiveSearchService
             countryAirportCodes: $countryAirportCodes,
             metroAirportCodes: $metroAirportCodes,
             regionAliases: $context['regionAliases'],
-        ));
-        $filteredOut = count($results) - count($filtered);
+        );
+        $saveableDeduped = $this->filterer->dedupe($saveableRaw);
+        $displayOnlyDeduped = $this->filterer->dedupe($displayOnlyRaw);
+        $filtered = $this->filterer->filter($saveableDeduped, $criteria);
+        $displayOnlyFiltered = $this->finalizeDisplayOnly(
+            $this->filterer->filter($displayOnlyDeduped, $criteria)
+        );
+        $filteredOut = (count($saveableDeduped) - count($filtered))
+            + (count($displayOnlyDeduped) - count($displayOnlyFiltered));
         $results = $filtered;
 
         foreach ($results as $result) {
             $perEngine[$result['engine']] = ($perEngine[$result['engine']] ?? 0) + 1;
+        }
+        foreach ($displayOnlyFiltered as $result) {
+            $displayOnlyPerEngine[$result['engine']] = ($displayOnlyPerEngine[$result['engine']] ?? 0) + 1;
         }
 
         $payload = new LiveSearchPayload(
@@ -136,12 +153,29 @@ class LiveSearchService
             localEvents: $localEvents,
             analysis: $this->analyzer->generate($results, $localEvents, $code, $date, $filteredOut, $countryName, $countryMode),
             searchedAt: now()->toDateTimeString(),
+            displayOnlyResults: $displayOnlyFiltered,
+            displayOnlyPerEngine: $displayOnlyPerEngine,
         );
 
         $payloadArray = $payload->toArray();
-        Cache::put($cacheKey, $payloadArray, now()->addMinutes(self::CacheMinutes));
+        $payloadLive = $payload->toLiveArray();
 
-        return $payloadArray;
+        if (! $hasDisplayOnlyRaw) {
+            Cache::put($cacheKey, $payloadArray, now()->addMinutes(self::CacheMinutes));
+        }
+
+        // Return full live response including display-only rows (never cached).
+        // The view needs display-only fields for Brave results.
+        return $payloadLive;
+    }
+
+    /**
+     * Cache key for a structured airport/country search: query parameters
+     * plus the enabled-engine configuration signature.
+     */
+    public function structuredCacheKey(string $airportCode = '', ?string $date = null, ?string $countryCode = null): string
+    {
+        return 'live-search:v10:'.sha1(strtoupper(trim($airportCode)).'|'.strtoupper(trim((string) $countryCode)).'|'.($date ?? 'all').'|'.$this->engineSignature());
     }
 
     /**
@@ -188,9 +222,13 @@ class LiveSearchService
 
         $rawPrimary = [];
         $rawProbe = [];
+        $rawPrimaryDisplayOnly = [];
+        $rawProbeDisplayOnly = [];
         $perEngine = [];
+        $displayOnlyPerEngine = [];
         foreach ($this->engines as $engine) {
             $perEngine[$engine->getName()] = 0;
+            $displayOnlyPerEngine[$engine->getName()] = 0;
         }
 
         $engineRun = $this->runEngines(function (SearchEngineInterface $engine, int $timeout) use ($context, $code, $dateFrom, $countryName, $countryMode, $plan): array {
@@ -199,15 +237,23 @@ class LiveSearchService
         $errors = $engineRun['errors'];
 
         foreach ($engineRun['results'] as $result) {
-            if (! empty($result['scopeProbe'])) {
-                $rawProbe[] = $result;
+            $isProbe = ! empty($result['scopeProbe']);
+            $isDisplayOnly = DisplayOnlySources::isDisplayOnlyRow($result);
+            if ($isProbe) {
+                if ($isDisplayOnly) {
+                    $rawProbeDisplayOnly[] = $result;
+                } else {
+                    $rawProbe[] = $result;
+                }
+            } elseif ($isDisplayOnly) {
+                $rawPrimaryDisplayOnly[] = $result;
             } else {
                 $rawPrimary[] = $result;
             }
         }
+        $hasDisplayOnlyRaw = $rawPrimaryDisplayOnly !== [] || $rawProbeDisplayOnly !== [];
 
-        $primaryDeduped = $this->filterer->dedupe($rawPrimary);
-        $filtered = $this->filterer->filter($primaryDeduped, new FilterCriteria(
+        $criteria = new FilterCriteria(
             code: $code,
             airportName: $airportName,
             city: $airport?->city,
@@ -219,16 +265,30 @@ class LiveSearchService
             regionAliases: $context['regionAliases'],
             dateTo: $dateTo,
             eventTypes: $intent->eventTypes,
-        ));
+        );
+        $primaryDeduped = $this->filterer->dedupe($rawPrimary);
+        $filtered = $this->filterer->filter($primaryDeduped, $criteria);
         $filteredOut = count($primaryDeduped) - count($filtered);
+
+        // Display-only rows (Brave Search) are filtered by the same criteria
+        // for the live response, but never enter report counts, confidence,
+        // AI synthesis, report tokens or the cache.
+        $displayOnlyDeduped = $this->filterer->dedupe($rawPrimaryDisplayOnly);
+        $displayOnlyFiltered = $this->finalizeDisplayOnly(
+            $this->filterer->filter($displayOnlyDeduped, $criteria)
+        );
 
         foreach ($filtered as $result) {
             $perEngine[$result['engine']] = ($perEngine[$result['engine']] ?? 0) + 1;
+        }
+        foreach ($displayOnlyFiltered as $result) {
+            $displayOnlyPerEngine[$result['engine']] = ($displayOnlyPerEngine[$result['engine']] ?? 0) + 1;
         }
 
         // Country-scope probe: context only, deduped against primary URLs and
         // never treated as primary evidence.
         $probeFiltered = [];
+        $probeFilteredDisplayOnly = [];
         if ($plan->hasProbe()) {
             $primaryUrls = [];
             foreach ($rawPrimary as $result) {
@@ -246,7 +306,7 @@ class LiveSearchService
             $probeAirportCodes = $country
                 ? Airport::where('country_id', $country->id)->pluck('iata_code')->all()
                 : [];
-            $probeFiltered = $this->filterer->filter($probeDeduped, new FilterCriteria(
+            $probeCriteria = new FilterCriteria(
                 code: '',
                 airportName: (string) $countryName,
                 city: null,
@@ -256,12 +316,22 @@ class LiveSearchService
                 countryAirportCodes: $probeAirportCodes,
                 dateTo: $dateTo,
                 eventTypes: $intent->eventTypes,
-            ));
+            );
+            $probeFiltered = $this->filterer->filter($probeDeduped, $probeCriteria);
             foreach ($probeFiltered as &$probeResult) {
                 $probeResult['scopeProbe'] = true;
                 $probeResult['isPrimaryEvidence'] = false;
             }
             unset($probeResult);
+
+            $probeDisplayOnlyDeduped = $this->filterer->dedupe($rawProbeDisplayOnly);
+            $probeFilteredDisplayOnly = $this->finalizeDisplayOnly(
+                $this->filterer->filter($probeDisplayOnlyDeduped, $probeCriteria),
+                true
+            );
+            foreach ($probeFilteredDisplayOnly as $probeResult) {
+                $displayOnlyPerEngine[$probeResult['engine']] = ($displayOnlyPerEngine[$probeResult['engine']] ?? 0) + 1;
+            }
         }
 
         $report = $this->reportBuilder->build(
@@ -272,6 +342,7 @@ class LiveSearchService
             engineErrors: $errors,
             probeSearched: $plan->hasProbe(),
             filteredOut: $filteredOut,
+            displayOnlyResults: array_merge($displayOnlyFiltered, $probeFilteredDisplayOnly),
         );
         $report['ai_synthesis'] = $this->aiSynthesizer->synthesize($intent, $report);
 
@@ -294,12 +365,19 @@ class LiveSearchService
             report: $report,
             scopeProbe: $probeFiltered,
             question: $intent->question,
+            displayOnlyResults: $displayOnlyFiltered,
+            displayOnlyProbeResults: $probeFilteredDisplayOnly,
+            displayOnlyPerEngine: $displayOnlyPerEngine,
         );
 
         $payloadArray = $payload->toArray();
-        Cache::put($cacheKey, $payloadArray, now()->addMinutes(self::CacheMinutes));
+        if (! $hasDisplayOnlyRaw) {
+            Cache::put($cacheKey, $payloadArray, now()->addMinutes(self::CacheMinutes));
+        }
 
-        return $this->attachReportToken($payloadArray, $intent, $userId);
+        // Return full live response including display-only rows (never cached).
+        // attachReportToken expects the cache-safe array for token building.
+        return $this->attachReportToken($payload, $intent, $userId);
     }
 
     /**
@@ -308,7 +386,50 @@ class LiveSearchService
      */
     public function questionCacheKey(SearchIntent $intent): string
     {
-        return 'live-search:v11:question:'.sha1((string) json_encode($intent->canonical()).'|'.$this->engineSignature());
+        return 'live-search:v12:question:'.sha1((string) json_encode($intent->canonical()).'|'.$this->engineSignature());
+    }
+
+    /**
+     * @param  array<int, mixed>  $rows
+     * @return array{0: list<array<string, mixed>>, 1: list<array<string, mixed>>}
+     */
+    private function splitDisplayOnly(array $rows): array
+    {
+        $saveable = [];
+        $displayOnly = [];
+        foreach ($rows as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+            if (DisplayOnlySources::isDisplayOnlyRow($row)) {
+                $displayOnly[] = $row;
+            } else {
+                $saveable[] = $row;
+            }
+        }
+
+        return [$saveable, $displayOnly];
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $rows
+     * @return list<array<string, mixed>>
+     */
+    private function finalizeDisplayOnly(array $rows, bool $probe = false): array
+    {
+        $rows = array_values($rows);
+        foreach ($rows as &$row) {
+            $row['displayOnly'] = true;
+            $row['saveable'] = false;
+            $row['displayOnlyNotice'] = DisplayOnlySources::BraveNotice;
+            $row['isPrimaryEvidence'] = false;
+            if ($probe) {
+                $row['scopeProbe'] = true;
+            }
+        }
+        unset($row);
+
+        return $rows;
     }
 
     /**
@@ -330,6 +451,7 @@ class LiveSearchService
 
         foreach ($this->engines as $engine) {
             $engineName = $engine->getName();
+            $displayOnlyEngine = DisplayOnlySources::isDisplayOnlyEngine($engine);
             $remaining = $budget - (microtime(true) - $startedAt);
 
             if ($remaining < self::MinimumEngineSeconds) {
@@ -339,7 +461,18 @@ class LiveSearchService
             }
 
             try {
-                $results = array_merge($results, $search($engine, max(1, (int) floor($remaining))));
+                $engineResults = $search($engine, max(1, (int) floor($remaining)));
+                foreach ($engineResults as $row) {
+                    if (! is_array($row)) {
+                        continue;
+                    }
+                    $rowEngine = trim((string) ($row['engine'] ?? '')) ?: $engineName;
+                    $displayOnly = $displayOnlyEngine || DisplayOnlySources::isDisplayOnlyEngineName($rowEngine);
+                    if ($displayOnlyEngine) {
+                        $rowEngine = $engineName;
+                    }
+                    $results[] = DisplayOnlySources::tagRow($row, $rowEngine, $displayOnly);
+                }
             } catch (\Throwable $e) {
                 $errors[$engineName] = $e->getMessage();
             }
@@ -376,14 +509,23 @@ class LiveSearchService
      * Mint a fresh user-bound approval token for a generated report and
      * attach it (never cached) to the returned payload.
      *
-     * @param  array<string, mixed>  $payload
-     * @return array<string, mixed>
+     * @param  array<string, mixed>|LiveSearchPayload  $payload
+     * @return array<string, mixed> Full payload for view (includes display-only)
      */
-    private function attachReportToken(array $payload, SearchIntent $intent, ?int $userId): array
+    private function attachReportToken(array|LiveSearchPayload $payload, SearchIntent $intent, ?int $userId): array
     {
-        $report = $payload['report'] ?? null;
+        // Handle both array and LiveSearchPayload inputs.
+        // For tokens, always use the cache-safe array (excludes display-only).
+        // But return the full payload for the view (with display-only).
+        $payloadArray = $payload instanceof LiveSearchPayload ? $payload->toArray() : $payload;
+        $fullPayload = $payload instanceof LiveSearchPayload ? $payload->toLiveArray() : $payloadArray;
+
+        $report = $payloadArray['report'] ?? null;
         if (! is_array($report)) {
-            return $payload;
+            $fullPayload['report_token'] = null;
+            $fullPayload['approval'] = null;
+
+            return $fullPayload;
         }
 
         // Only a report with at least one primary source row can be approved;
@@ -393,9 +535,14 @@ class LiveSearchService
             fn ($row) => is_array($row) && trim((string) ($row['url'] ?? '')) !== ''
         );
         if ($usableSources === []) {
-            unset($payload['report_token'], $payload['approval']);
+            if (array_key_exists('report_token', $fullPayload)) {
+                unset($fullPayload['report_token']);
+            }
+            if (array_key_exists('approval', $fullPayload)) {
+                unset($fullPayload['approval']);
+            }
 
-            return $payload;
+            return $fullPayload;
         }
 
         $userId ??= auth()->id();
@@ -403,12 +550,12 @@ class LiveSearchService
             $intent,
             $report,
             $userId !== null ? (int) $userId : null,
-            $payload
+            $payloadArray
         );
         $tokenData = $this->reportTokens->get($token);
 
-        $payload['report_token'] = $token;
-        $payload['approval'] = [
+        $fullPayload['report_token'] = $token;
+        $fullPayload['approval'] = [
             'candidate_airports' => $tokenData['candidate_airports'] ?? [],
             'suggested_airports' => $tokenData['suggested_airports'] ?? [],
             'country_code' => $tokenData['country_code'] ?? null,
@@ -416,7 +563,7 @@ class LiveSearchService
             'ttl_minutes' => $this->reportTokens->ttlMinutes(),
         ];
 
-        return $payload;
+        return $fullPayload;
     }
 
     /**

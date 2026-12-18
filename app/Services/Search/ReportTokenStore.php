@@ -180,6 +180,9 @@ class ReportTokenStore
      * Keep only the cache-safe render payload keys; the token and approval
      * metadata are rebuilt from the authoritative token data on restore.
      *
+     * Display-only rows (Brave results) must never enter the token snapshot
+     * as they cannot be saved and are not part of the saveable evidence.
+     *
      * @param  array<string, mixed>  $payload
      * @return array<string, mixed>
      */
@@ -197,6 +200,20 @@ class ReportTokenStore
             if (array_key_exists($key, $payload)) {
                 $snapshot[$key] = $payload[$key];
             }
+        }
+
+        // Exclude display-only keys entirely - they are never cached or stored
+        // See DisplayOnlySources::BraveLimitation for terms-compliance rationale.
+        foreach (['displayOnlyResults', 'displayOnlyProbeResults', 'displayOnlyPerEngine'] as $displayKey) {
+            unset($snapshot[$displayKey]);
+        }
+
+        // Ensure no Brave/display-only rows leak into report sources
+        if (isset($snapshot['report']['sources']) && is_array($snapshot['report']['sources'])) {
+            $snapshot['report']['sources'] = array_values(array_filter(
+                $snapshot['report']['sources'],
+                fn ($row) => is_array($row) && ! DisplayOnlySources::isDisplayOnlyRow($row)
+            ));
         }
 
         return $snapshot;
