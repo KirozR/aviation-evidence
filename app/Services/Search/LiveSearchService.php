@@ -11,6 +11,7 @@ use App\Services\Search\Engines\GoogleNewsRssEngine;
 use App\Services\Search\Engines\GoogleProgrammableSearchEngine;
 use App\Services\Search\Engines\SearchEngineInterface;
 use App\Services\Search\Engines\SearXngEngine;
+use App\Services\Search\Engines\TavilySearchEngine;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -19,8 +20,8 @@ use Illuminate\Support\Facades\Cache;
  * is searched instead).
  *
  * This module is the deep seam: retrieve via SearchEngineInterface adapters
- * (Google News RSS always; SearXNG, Brave Search and the deprecated Google
- * Programmable Search when configured), verify/rank via ResultFilterer +
+ * (Google News RSS always; SearXNG, Brave Search, Tavily and the deprecated
+ * Google Programmable Search when configured), verify/rank via ResultFilterer +
  * SourceTierEvaluator, summarize via AnalysisGenerator, and merge with the
  * local EoC database. Engine failures and deadline skips are reported, not
  * hidden. Payloads contain plain arrays only (cache-safe). Wikipedia was
@@ -500,6 +501,7 @@ class LiveSearchService
             'google_cx' => (string) config('services.google_search.cx', ''),
             'google_key_set' => trim((string) config('services.google_search.key', '')) !== '' ? '1' : '0',
             'brave_key_set' => trim((string) config('services.brave_search.key', '')) !== '' ? '1' : '0',
+            'tavily_key_set' => trim((string) config('services.tavily.key', '')) !== '' ? '1' : '0',
         ]);
 
         return substr(sha1(implode(',', $names).'|'.$config), 0, 16);
@@ -648,6 +650,11 @@ class LiveSearchService
         $braveSearchKey = trim((string) config('services.brave_search.key', ''));
         if ($braveSearchKey !== '') {
             $engines[] = new BraveSearchEngine($braveSearchKey);
+        }
+
+        $tavilyKey = trim((string) config('services.tavily.key', ''));
+        if ($tavilyKey !== '') {
+            $engines[] = new TavilySearchEngine($tavilyKey);
         }
 
         return $engines;

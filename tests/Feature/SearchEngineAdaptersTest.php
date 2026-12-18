@@ -6,6 +6,7 @@ use App\Services\Search\Engines\BraveSearchEngine;
 use App\Services\Search\Engines\GoogleNewsRssEngine;
 use App\Services\Search\Engines\GoogleProgrammableSearchEngine;
 use App\Services\Search\Engines\SearXngEngine;
+use App\Services\Search\Engines\TavilySearchEngine;
 use App\Services\Search\SearchQueryPlan;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
@@ -385,5 +386,227 @@ class SearchEngineAdaptersTest extends TestCase
         Http::assertSent(
             fn (Request $request) => ! str_contains(urldecode($request->url()), 'Netherlands airports')
         );
+    }
+
+    public function test_tavily_search_adapter_returns_normalized_results(): void
+    {
+        Http::fake([
+            'api.tavily.com/*' => Http::response([
+                'results' => [
+                    [
+                        'title' => 'Heathrow Airport strike disruption hits travel',
+                        'url' => 'https://www.reuters.com/tavily-1',
+                        'content' => 'Flights at LHR disrupted amid strike action',
+                        'published_date' => '2026-05-14T09:00:00Z',
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $engine = new TavilySearchEngine('test-key');
+        $results = $engine->search('Heathrow Airport', 'LHR', null, 'United Kingdom', false);
+
+        $this->assertSame('Tavily', $engine->getName());
+        $this->assertCount(1, $results);
+        $this->assertSame('www.reuters.com', $results[0]['domain']);
+        $this->assertSame('2026-05-14', $results[0]['date']);
+    }
+
+    public function test_tavily_search_adapter_uses_created_at_as_fallback_date(): void
+    {
+        Http::fake([
+            'api.tavily.com/*' => Http::response([
+                'results' => [
+                    [
+                        'title' => 'Heathrow strike update',
+                        'url' => 'https://www.bbc.co.uk/tavily-1',
+                        'content' => 'Strike update',
+                        'created_at' => '2026-05-14T12:00:00Z',
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $engine = new TavilySearchEngine('test-key');
+        $results = $engine->search('Heathrow Airport', 'LHR', '2026-05-14', 'United Kingdom', false);
+
+        $this->assertSame('2026-05-14', $results[0]['date']);
+    }
+
+    public function test_tavily_search_adapter_sends_freshness_and_sensible_defaults(): void
+    {
+        $requests = [];
+        Http::fake(function (Request $request) use (&$requests) {
+            $requests[] = $request;
+
+            return Http::response(['results' => []], 200);
+        });
+
+        $engine = new TavilySearchEngine('test-key');
+        $engine->search(
+            'Amsterdam Airport Schiphol',
+            'AMS',
+            '2026-06-05',
+            'Netherlands',
+            false,
+            new SearchQueryPlan(
+                eventTypes: ['strike'],
+                terms: ['strike'],
+                dateFrom: '2026-06-05',
+                dateTo: '2026-06-07',
+            )
+        );
+        $engine->search(
+            'Amsterdam Airport Schiphol',
+            'AMS',
+            '2026-06-05',
+            'Netherlands',
+            false,
+            new SearchQueryPlan(
+                eventTypes: ['strike'],
+                terms: ['strike'],
+                dateFrom: '2026-06-05',
+            )
+        );
+        // Legacy structured date (no plan) and an undated call.
+        $engine->search('Heathrow Airport', 'LHR', '2026-05-14', 'United Kingdom', false);
+        $engine->search('Heathrow Airport', 'LHR', null, 'United Kingdom', false);
+
+        $this->assertCount(4, $requests);
+
+        $body = $requests[0]->data();
+        $this->assertStringContainsString('Amsterdam Airport Schiphol', $body['query'] ?? '');
+        $this->assertSame('2026-06-05to2026-06-07', $body['tavily_date_range'] ?? null);
+        $this->assertTrue($requests[0]->hasHeader('Authorization', 'Bearer test-key'));
+
+        $singleDayBody = $requests[1]->data();
+        $this->assertSame('2026-06-05to2026-06-05', $singleDayBody['tavily_date_range'] ?? null);
+
+        $legacyBody = $requests[2]->data();
+        $this->assertSame('2026-05-14to2026-05-14', $legacyBody['tavily_date_range'] ?? null);
+
+        $undatedBody = $requests[3]->data();
+        $this->assertArrayNotHasKey('tavily_date_range', $undatedBody);
+    }
+
+    public function test_tavily_search_adapter_preserves_direct_url_domain_and_handles_missing_dates(): void
+    {
+        Http::fake([
+            'api.tavily.com/*' => Http::response(['results' => [
+                [
+                    'title' => 'Tavily direct copy',
+                    'url' => 'https://www.reuters.com/world/europe/ams-strike?utm_source=tavily',
+                    'content' => 'Flights disrupted at AMS',
+                    'published_date' => '2026-06-05T09:30:00Z',
+                ],
+                [
+                    'title' => 'Undated Tavily copy',
+                    'url' => 'https://www.reuters.com/world/europe/ams-strike-undated',
+                    'content' => 'More flights disrupted at AMS',
+                ],
+                [
+                    'title' => 'Invalid date Tavily copy',
+                    'url' => 'https://example.com/story',
+                    'content' => 'Another report about AMS',
+                    'published_date' => 'not-a-date',
+                ],
+                ['title' => 'Missing URL'],
+                'not-an-array',
+                [
+                    'title' => 'Non-http URL',
+                    'url' => 'ftp://example.com/file',
+                    'content' => 'Ignored',
+                ],
+            ]], 200),
+        ]);
+
+        $engine = new TavilySearchEngine('test-key');
+        $results = $engine->search('Amsterdam Airport Schiphol', 'AMS', null, 'Netherlands', false);
+
+        // Items 1, 2, 3 have valid URLs (http/https) and pass validation
+        // Item 4 is missing URL, items 5 is not-array, item 6 has non-http URL
+        $this->assertCount(3, $results);
+
+        $first = $results[0];
+        $this->assertSame('https://www.reuters.com/world/europe/ams-strike?utm_source=tavily', $first['url']);
+        $this->assertSame('www.reuters.com', $first['domain']);
+        $this->assertSame('Flights disrupted at AMS', $first['snippet']);
+        $this->assertSame('2026-06-05', $first['date']);
+        $this->assertFalse($first['dateMissing']);
+        $this->assertSame('Tavily', $first['engine']);
+
+        $this->assertNull($results[1]['date']);
+        $this->assertTrue($results[1]['dateMissing']);
+
+        $this->assertNull($results[2]['date']);
+        $this->assertTrue($results[2]['dateMissing']);
+    }
+
+    public function test_tavily_search_adapter_returns_empty_for_valid_empty_results(): void
+    {
+        Http::fake(['api.tavily.com/*' => Http::response(['results' => []], 200)]);
+
+        $results = (new TavilySearchEngine('test-key'))
+            ->search('Heathrow Airport', 'LHR', null, 'United Kingdom', false);
+
+        $this->assertSame([], $results);
+    }
+
+    public function test_tavily_search_adapter_reports_rate_limit_and_server_errors(): void
+    {
+        $statuses = [429, 500, 401];
+        $index = 0;
+        Http::fake(function () use (&$index, $statuses) {
+            return Http::response(['error' => 'stub'], $statuses[$index++]);
+        });
+
+        try {
+            (new TavilySearchEngine('test-key'))->search('Heathrow Airport', 'LHR', null, 'United Kingdom', false);
+            $this->fail('Expected rate-limit error');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('Tavily rate limit reached (HTTP 429).', $e->getMessage());
+        }
+
+        try {
+            (new TavilySearchEngine('test-key'))->search('Heathrow Airport', 'LHR', null, 'United Kingdom', false);
+            $this->fail('Expected server error');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('Tavily returned HTTP 500.', $e->getMessage());
+        }
+
+        try {
+            (new TavilySearchEngine('test-key'))->search('Heathrow Airport', 'LHR', null, 'United Kingdom', false);
+            $this->fail('Expected auth error');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('Tavily request was rejected (HTTP 401); check TAVILY_API_KEY.', $e->getMessage());
+            $this->assertStringNotContainsString('test-key', $e->getMessage());
+        }
+    }
+
+    public function test_tavily_search_adapter_rejects_malformed_responses(): void
+    {
+        $cases = [
+            'non-json' => fn () => Http::response('<html>bad gateway</html>', 200),
+            'missing results' => fn () => Http::response(['unexpected' => 'payload'], 200),
+            'results wrong type' => fn () => Http::response(['results' => 'oops'], 200),
+            'empty object' => fn () => Http::response('{}', 200),
+        ];
+
+        $index = 0;
+        $stubs = array_values($cases);
+        Http::fake(function () use (&$index, $stubs) {
+            return $stubs[$index++]();
+        });
+
+        foreach (array_keys($cases) as $label) {
+            try {
+                (new TavilySearchEngine('test-key'))->search('Heathrow Airport', 'LHR', null, 'United Kingdom', false);
+                $this->fail("Expected malformed response error for {$label}");
+            } catch (\RuntimeException $e) {
+                $this->assertSame('Unexpected Tavily response', $e->getMessage(), $label);
+            }
+        }
+
+        $this->assertSame(count($cases), $index);
     }
 }

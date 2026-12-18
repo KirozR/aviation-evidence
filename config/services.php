@@ -61,6 +61,13 @@ return [
         'key' => env('BRAVE_SEARCH_API_KEY'),
     ],
 
+    // Optional Tavily Search API (independent index). Current pricing
+    // (checked 2026-12-18): Free tier 1,000 credits/month, paid plans
+    // available. Set TAVILY_API_KEY to enable; empty keeps Google News only.
+    'tavily' => [
+        'key' => env('TAVILY_API_KEY'),
+    ],
+
     // Master switch for hosted AI calls (see NVIDIA_AI_ENABLED in .env).
     'nvidia_ai_enabled' => env('NVIDIA_AI_ENABLED', true),
 

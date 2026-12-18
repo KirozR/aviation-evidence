@@ -26,6 +26,7 @@ class LiveSearchEngineSafetyTest extends TestCase
             'services.google_search.key' => '',
             'services.google_search.cx' => '',
             'services.brave_search.key' => '',
+            'services.tavily.key' => '',
             'services.live_search.ai_analysis' => false,
             'services.live_search.search_budget_seconds' => 15,
             'services.nvidia_ai_enabled' => false,

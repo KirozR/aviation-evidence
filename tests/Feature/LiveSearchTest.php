@@ -31,6 +31,9 @@ class LiveSearchTest extends TestCase
         // is opt-in and disabled by default; this guards that behaviour.
         Http::preventStrayRequests();
         config(['services.live_search.ai_analysis' => false]);
+
+        // Clear optional engine keys to ensure tests run with predictable engine counts
+        config(['services.tavily.key' => '']);
     }
 
     private function fakeEngines(): void

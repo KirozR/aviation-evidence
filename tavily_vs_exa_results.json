@@ -1,0 +1,809 @@
+{
+    "tavily": [
+        {
+            "event": {
+                "id": 4,
+                "airport_code": "CDG",
+                "country": "France",
+                "event_type": "atc_strike",
+                "event_start": "2023-09-15",
+                "event_end": "2023-09-15",
+                "description": "French air traffic controllers strike called by SNCTA on 15 September 2023",
+                "source_url": "https:\/\/www.reuters.com\/business\/aerospace-defense\/french-air-traffic-controllers-union-calls-strike-sept-15-2023-08-29\/",
+                "domain": "www.reuters.com",
+                "grade": "reputable_reporting"
+            },
+            "query": "CDG atc strike France",
+            "dateRange": {
+                "start": "2023-09-08",
+                "end": "2023-10-15"
+            },
+            "result": {
+                "status": 200,
+                "latency_ms": 1053.17,
+                "data": {
+                    "query": "CDG atc strike France",
+                    "follow_up_questions": null,
+                    "answer": null,
+                    "images": [],
+                    "results": [
+                        {
+                            "url": "https:\/\/www.connexionfrance.com\/practical\/this-fridays-french-air-traffic-controller-strike-is-called-off\/191453",
+                            "title": "This Friday\u2019s French air traffic controller strike is called off",
+                            "score": 0.48267296,
+                            "content": "# This Friday\u2019s French air traffic controller strike is called off\nThe agreement includes an \u201cincrease in compensation\u201d for union members, alongside plans to discuss new salary benchmarks in 2024, said a secretary of the SNCTA.\n\nIt also mentions an \u2018Olympic truce\u2019 from the union with a pledge not to disrupt the games and to rule out strike action from around the games until September 2024.\n\nATCs are, however, expected to join the proposed general strike that unions are planning for next month on October 13. [...] \n\n## Good news for rugby fans\nThe union called for the strike at the end of last month, citing \u201cthe silence of [the DGAC] in the face of inflation\u201d and both ATCs and airport ground workers were set to join it.\n\nIt would have potentially jeopardised the travel plans of thousands of fans visiting France for the Rugby World Cup.\n\nTransport Minister Cl\u00e9ment Beaune said the announcement will allow the tournament to \u201cproceed serenely.\u201d [...] \n## An Olympic truce for Paris 2024\nThe truce only applies during the Olympics themselves (and some days prior) however, and does not constitute a blanket ban on strike action for the next 12 months.\n\nATCs could join the planned general strike on October 13 \u2013 the Usac-CGT, the third-largest union of ATC workers, has already confirmed it will be participating.\n\nA number of unions have called for both public and private sector workers to join a Europe-wide \u2018general strike\u2019 on this day.",
+                            "raw_content": null,
+                            "published_date": "Wed, 13 Sep 2023 08:22:00 GMT",
+                            "id": "591d40-00"
+                        },
+                        {
+                            "url": "https:\/\/caintravel.com\/air-traffic-controllers-set-to-strike-in-france-on-september-15th",
+                            "title": "Air Traffic Controllers set to strike in France on September 15th",
+                            "score": 0.4702652,
+                            "content": "# Search\nOur team manages your group\u2019s air needs, big and small.\n    - Group Air Services\nHotel sourcing, transportation, mobile apps, and beyond.\n  + Air Traffic Controllers set to strike in France on September 15thVacations and Leisure\nWe create vacation experiences that transcend the ordinary. When you\u2019re ready to travel for fun, we\u2019ll help you make the most of it.\n  + Air Traffic Controllers set to strike in France on September 15thEmergency Response [...] \nMeet the future of AI-powered business travel: BizTrip AI by Cain Travel\n\nCall \u00d7\n\nBack\n\n# Air Traffic Controllers set to strike in France on September 15th\n\nSeptember 12, 2023\n\nThe main union for air traffic controllers in France, Le Syndicat National des Contr\u00f4leurs du Trafic A\u00e9rien (SNCTA), has announced plans to strike on September 15th, likely disrupting travel from 9\/14 \u2013 9\/16. [...] \n## Shooting triggers closure of Oklahoma City\u2019s airport\nThe technical storage or access is strictly necessary for the legitimate purpose of enabling the use of a specific service explicitly requested by the subscriber or user, or for the sole purpose of carrying out the transmission of a communication over an electronic communications network.\n\nPreferences\n\nThe technical storage or access is necessary for the legitimate purpose of storing preferences that are not requested by the subscriber or user.\n\nStatistics",
+                            "raw_content": null,
+                            "published_date": "Tue, 12 Sep 2023 08:26:43 GMT",
+                            "id": "29f5c7-01"
+                        },
+                        {
+                            "url": "https:\/\/inews.co.uk\/inews-lifestyle\/travel\/french-air-traffic-control-strikes-atc-strike-dates-september-2023-how-affect-travel-france-2603035",
+                            "title": "French air traffic control strike dates in September and how they affect travel",
+                            "score": 0.45510775,
+                            "content": "The main union representing ATC workers in France, the Syndicat National des Contr\u00f4leurs du Trafic A\u00e9rien (SNCTA), has called for a strike on Friday September 15 with disruption to flights that day, as well as on Thursday 14 and Saturday 16 September. If the strike goes ahead, it is possible that airlines will be forced to cancel some flights between the UK and Europe that overfly French airspace, leading to knock-on delays. A further day of industrial action has been called for on 13 October. [...] It claims that France is using minimum service legislation to protect French flights exclusively during these strikes, while \u201coverflights\u201d that use French airspace to travel to and from destinations elsewhere \u201csuffer from these cancellations.\u201d Other countries such as Italy and Greece protect overflights during industrial action. Ryanair claims that it has cancelled more than 4,000 flights this year as a result of French ATC strikes. [...] \n\n# Your rights if your flight is affected\nPassengers are not due compensation if their flight is disrupted by French ATC strikes because they are beyond the control of airlines.",
+                            "raw_content": null,
+                            "published_date": "Fri, 08 Sep 2023 14:01:51 GMT",
+                            "id": "d02b12-02"
+                        },
+                        {
+                            "url": "https:\/\/www.connexionfrance.com\/news\/travel-how-to-be-reimbursed-if-affected-by-strike-action-in-france\/175262",
+                            "title": "Travel: How to be reimbursed if affected by strike action in France",
+                            "score": 0.42173043,
+                            "content": "# Travel: How to be reimbursed if affected by strike action in France\nWidespread disruption is expected for travellers on Friday October 13, as unions in France call upon workers across multiple sectors to strike.\n\nHospitals and schools will see workers walk out, as will many forms of public transport across the country.\n\nWorkers on France\u2019s national and regional rail services are expected to strike, as are local public transport workers, such as in Paris, cancelling trips across the country. [...] In addition, Air Traffic Controllers (ATCs) in French airports will also join in strike action \u2013 some airports have already confirmed there will be disruption on Friday, including at Paris Orly, where 40% of flights have been cancelled.\n\nIt is possible to get full or partial reimbursement on a number of methods of transport, however \u2013 we explain how. [...] \n## For flights\nThis compensation is not given if you were notified of the cancellation two weeks or more in advance. This should not apply here, therefore, as Friday\u2019s strike announcements only started on Monday (October 9).\n\nRegulations do not provide compensation for costs already incurred such as accommodation, however. This is why cancellation insurance is often recommended when booking flights as this will usually cover such additional costs.",
+                            "raw_content": null,
+                            "published_date": "Thu, 12 Oct 2023 11:54:00 GMT",
+                            "id": "89fd2d-03"
+                        },
+                        {
+                            "url": "https:\/\/tavily.com\/knowledge\/company\/NEE7y2JjLVWt",
+                            "title": "CDG, a Boeing Company",
+                            "content": "# CDG, a Boeing Company\nwww.cdgnow.com\nLegal name: Continental Graphics Corporation\nAlso known as: cdg, continental datagraphics\nIndustry: Aviation and Aerospace Component Manufacturing\nHeadquarters: Long Beach, California, United States\nLinkedIn: www.linkedin.com\/company\/cdg-a-boeing-company \u00b7 24,266 followers [...] \n## Workforce\n- Employees on LinkedIn: 324\n- Company size: 1001-5000 employees\n- Employee change: +11 yearly (+3.5%) \u00b7 -9 quarterly \u00b7 -1 monthly\n- By country: United States 99, India 23, United Kingdom 13, France 1, South Korea 1\n- By department: Technical 68, Other Department 11, Design 9, General Management 9, Project Management 9, Operations 8, Finance 7, Consulting 4, Sales 4, Research 3 [...] \n## Similar companies\nAirbus Aircraft, Collins Aerospace, Airbus Defence and Space, Northrop Grumman, Lockheed Martin, Airbus, Inmedius, Boeing Vancouver\n\nLast updated at: 2026-11-22",
+                            "score": 0.2517227888,
+                            "raw_content": null,
+                            "id": "a26aa4-04"
+                        },
+                        {
+                            "url": "https:\/\/finance.yahoo.com\/news\/1-apple-workers-france-stage-121505592.html",
+                            "title": "UPDATE 2-Apple workers in France stage strike on iPhone 15 launch day",
+                            "score": 0.23881637,
+                            "content": "# UPDATE 2-Apple workers in France stage strike on iPhone 15 launch day\n(Adds union comment about strike impact in paragraph 5)\n\nBy Manuel Ausloos and Louise Dalmasso\n\nPARIS, Sept 22 (Reuters) - Workers at Apple stores in France began a nationwide strike over pay and working conditions on Friday in a protest designed to coincide with the launch of the iPhone 15. [...] \"The goal is not at all to block sales of the iPhone, the goal is really to bring awareness to this situation,\" he added.\n\nStaff at an Apple store in Barcelona, where about 250 people were queuing to enter the store on Friday morning, were set to join colleagues in France in protesting.\n\nAbout 20 workers will set up an information picket outside the store on Paseo de Gracia in central Barcelona at midday, Pablo Paredes, leader of the CNT Apple union, told Reuters. [...] Paredes said the workers aim to highlight poor working conditions including contracts which do not compensate them for working at weekends or at night.\n\nCNT is a minority union and only active in one of Barcelona's two stores. The union has not yet managed to secure a meeting with the company to lodge its complaints, Paredes said.",
+                            "raw_content": null,
+                            "published_date": "Fri, 22 Sep 2023 12:15:05 GMT",
+                            "id": "4feb8f-05"
+                        },
+                        {
+                            "url": "https:\/\/tavily.com\/knowledge\/company\/gqAq4G31hKSy",
+                            "title": "ATC",
+                            "content": "# ATC\nwww.atc.xyz\nLegal name: American Technology Consulting\nIndustry: Information Technology & Services\nHeadquarters: Clive, Iowa, United States\nLinkedIn: www.linkedin.com\/company\/american-technology-consulting \u00b7 463,846 followers\n\nDescription: Founded in the wake of the 2008 Great Recession, ATC has evolved into a dynamic tech company, known for its ability to adapt quickly to the ever-changing business landscape. [...] \n## Workforce\n- Employees on LinkedIn: 1,787\n- Company size: 201-500 employees\n- Employee change: +272 yearly (+18.0%) \u00b7 +26 quarterly \u00b7 -1 monthly\n- By country: India 93, United States 87, Saudi Arabia 5, Egypt 4, Brazil 3, United Kingdom 2, Pakistan 2, Kuwait 2 [...] \n- By department: HR 41, Technical 38, Consulting 20, Operations 17, Other Department 17, Sales 12, Design 10, Education 10, Product 9, Project Management 8\n- By seniority: Specialist 117, Manager 36, Other Management 26, Senior 25, Intern 5, Director 3, Owner 2, VP 2, Head 1\n- Open roles: 31",
+                            "score": 0.2245406416,
+                            "raw_content": null,
+                            "id": "04b01f-06"
+                        },
+                        {
+                            "url": "https:\/\/www.avionews.it\/item\/1253691-france-air-strike-cancelled-on-friday-15th.html",
+                            "title": "France: air strike cancelled on Friday 15th",
+                            "score": 0.2166738,
+                            "content": "Do you want to access to this and other private contents?  \nLog in if you are a subscriber or click here to request service\n\nHome \u25ba Airlines \u25ba Airports \u25ba Civil aviation \u25ba Finance and economy \u25ba Latest news \u25ba People \u25ba Report \u25ba Science and technology \u25ba Security [...] \n\n# France: air strike cancelled on Friday 15th\n## Union announces agreement with DGAC on salaries for traffic controllers in the skies\nAir traffic controllers' strike averted in France. The workers' mobilization was initially scheduled for tomorrow, Friday 15 September. In recent hours, the Syndicat Majoritaire des Contr\u00f4leurs A\u00e9riens (Sncta) announced that it reached a salary agreement with the Direction G\u00e9n\u00e9rale de l'Aviation Civile (DGAC), the French civil aviation authority.The Sncta union had asked for an increase in wages to...\n\nGic - 1253691  \nParis, France, 09\/14\/2023 08:34  \nAVIONEWS - World Aeronautical Press Agency [...] AirportsEuropean air passenger traffic grows in October  \nFreight and movements, Istanbul in top position - ATTACHMENT  \n\\\nEuropean airport trade association, ACI EUROPE, yesterday released its air traffic report for October 2026.Across the whole European airport network, passenger traffic increased by +1.9% in October when... more",
+                            "raw_content": null,
+                            "published_date": "Thu, 14 Sep 2023 08:34:00 GMT",
+                            "id": "918f21-07"
+                        },
+                        {
+                            "url": "https:\/\/www.rfi.fr\/en\/france\/20231013-france-stages-first-nationwide-strikes-since-pension-protests",
+                            "title": "France stages first nationwide strikes since failed pension protests - RFI",
+                            "score": 0.20866227,
+                            "content": "# France stages first nationwide strikes since failed pension protests\nMajor French unions representing workers in the transport, education and health sectors are striking Friday to protest austerity measures and demand increased wages and gender equality.\n\nIssued on:\n\nNationwide strikes and protests against the French government's pension reform brought much of the country to a standstill in 2023 before the bill was forced through parliament. [...] France went through a major cross-union strike movement from January to May to fight the government's pension reform, albeit unsuccessfully.\n\nFriday's action will see primary school teachers and transport workers \u2013 including those in civil aviation \u2013 walk off the job.\n\nSignificant flight disruptions are expected at airports across France as some air traffic controllers join the strike. [...] Aviation authorities expect 40 percent of flights at Paris's Orly Airport to be cancelled, 20 percent in Marseille and 15 percent at the smaller Beavais Airport near Paris.\n\nFlight disruptions could extend into Saturday morning.\n\nMeanwhile disruption to regional and intercity rail transport is expected, with at least three railway unions urging staff to walk off the job.\n\nState-owned rail service provider SNCF anticipates high-speed TGV trains to operate mostly normally.",
+                            "raw_content": null,
+                            "published_date": "Fri, 13 Oct 2023 06:14:20 GMT",
+                            "id": "992b99-08"
+                        },
+                        {
+                            "url": "https:\/\/euflightcompensation.com\/what-is-an-atc-strike",
+                            "title": "What Is an ATC Strike? - EUFlightCompensation.com",
+                            "score": 0.18653922,
+                            "content": "# What Is an ATC Strike?\n## How Will I Know if There is a Strike?\nIn some cases, they may be able to place you on partner airlines with little to no disruption in your travels. In other cases, you will need to wait for the strike to be resolved. The length of the strike will vary. Some are just for 24 hours, while others can last longer. [...] \n## Conclusion\nAn ATC strike is when air traffic controllers strike. They no longer are guiding planes in and out of the airport, effectively halting operations for a set period of time. This move is made by the ATC union to gain rights for their employees. [...] Unfortunately, if your flight is impacted by an ATC strike, you are not automatically entitled to compensation under EC 261. Instead, you will need to work with your airline to see what your options are. The best case is they can get you on a new flight and to your destination with relatively little disruption.",
+                            "raw_content": null,
+                            "published_date": "Wed, 27 Sep 2023 03:06:14 GMT",
+                            "id": "de5eac-09"
+                        }
+                    ],
+                    "response_time": 0.49,
+                    "usage": {
+                        "credits": 1
+                    },
+                    "request_id": "11c8ea86-7c5b-4e5f-9255-80011339ee71"
+                }
+            }
+        },
+        {
+            "event": {
+                "id": 5,
+                "airport_code": "LGW",
+                "country": "United Kingdom",
+                "event_type": "airport_closure",
+                "event_start": "2018-12-19",
+                "event_end": "2018-12-21",
+                "description": "Gatwick Airport closed for three days following drone sightings over the airfield on 19 December 2018",
+                "source_url": "https:\/\/en.wikipedia.org\/wiki\/Gatwick_Airport_drone_incident",
+                "domain": "en.wikipedia.org",
+                "grade": "reputable_reporting"
+            },
+            "query": "LGW airport closure United Kingdom",
+            "dateRange": {
+                "start": "2018-12-12",
+                "end": "2019-01-20"
+            },
+            "result": {
+                "status": 200,
+                "latency_ms": 695.14,
+                "data": {
+                    "query": "LGW airport closure United Kingdom",
+                    "follow_up_questions": null,
+                    "answer": null,
+                    "images": [],
+                    "results": [
+                        {
+                            "url": "https:\/\/thepointsguy.com\/news\/lgw-remains-closed-drones",
+                            "title": "London's LGW Remains Closed After Drone Sightings Reported - The Points Guy",
+                            "score": 0.6750153,
+                            "content": "Update 12\/20\/2018 1pm ET: LGW's chief executive Stewart Wingate said, \"regrettably the airport will remain closed as a result of this criminal activity.\" Easyjet informed its passengers that all of its flights have been canceled for Thursday. [...] The second-busiest airport in Britain, London Gatwick (LGW) remains closed after a drone was seen flying illegally nearby. On Wednesday night local time, the drone was seen flying nearby LGW, and as of Thursday afternoon, all operations at the airport remain suspended because of the drone, which authorities said was a deliberate act meant to disrupt flights during the busy holiday travel season. [...] Easyjet told its passengers not to go to LGW if their flights have been canceled. All passengers scheduled to travel in to, out of or through LGW on Thursday have been told to check the status of their flight. As of publishing time, the airport remains completely closed.\n\nIn May, Britain introduced new laws that restrict drones from flying above 400 feet or within a kilometer of airport boundaries. Offenders face up to five years in prison.",
+                            "raw_content": null,
+                            "published_date": "Thu, 20 Dec 2018 14:39:30 GMT",
+                            "id": "1962d0-00"
+                        },
+                        {
+                            "url": "https:\/\/ukaviation.news\/gatwick-airport-drone-attack-causes-chaos",
+                            "title": "Gatwick Airport: Drone attack causes chaos | UK Aviation News",
+                            "score": 0.6461254,
+                            "content": "London Gatwick Airport (LGW\/EGKK) is expected to be closed until at least 16:00hrs today following a sustained drone attack on the airport that forced it to close its runway late last night.\n\nReports first emerged just late yesterday evening that a number of drones where being flown in the vicinity of the airport and the continued and seemingly coordinated presence of the drones indicates it is a deliberate act to disrupt the airports operations.",
+                            "raw_content": null,
+                            "published_date": "Thu, 20 Dec 2018 12:16:26 GMT",
+                            "id": "813c01-01"
+                        },
+                        {
+                            "url": "https:\/\/thepointsguy.com\/news\/lgw-reopens-on-friday-after-drone-chaos",
+                            "title": "London's Gatwick Airport Reopens, Though Delays and Cancellations Linger - The Points Guy",
+                            "score": 0.5506074,
+                            "content": "London's Gatwick Airport (LGW) reopened on Friday morning after being closed for more than 30 hours because of multiple drone sightings over the airfield.\n\nThe single-runway airport, the UK's second busiest, said that 837 flights are scheduled for Friday, though there are delays and cancellations. Chris Woodroofe, LGW's chief operating officer, told the BBC that \"mitigating measures\" from the government and military had given him the \"confidence to reopen.\" [...] \"We are now operating at almost normal runway conditions but the challenge for the airlines, as the result of this disruption, is that their planes are not all in the right place,\" Woodroofe said.\n\nWhile passengers with travel scheduled through LGW on Friday should expect lingering delays and cancellations, airport officials say that the airport is expected to be \"back to normal\" by the end of Saturday. [...] More than 120,000 passengers were affected by the airport's closure during the 30-hour period, with more than 760 flights having been cancelled.\n\nTravelers wait with luggage at an airport terminal, one man with hands on his head and a woman kneeling on the floor",
+                            "raw_content": null,
+                            "published_date": "Fri, 21 Dec 2018 12:30:14 GMT",
+                            "id": "87c904-02"
+                        },
+                        {
+                            "url": "https:\/\/www.icarusjet.com\/jet-charter\/london-gatwick-airport",
+                            "title": "London Gatwick (LGW): Private Jet Guide | Icarus Jet",
+                            "score": 0.5290657,
+                            "content": "# London Gatwick Airport\n## London Gatwick Airport Terminals\nLGW has two terminals. The North Terminal is currently responsible for facilitating the entirety of Gatwick's passenger traffic. COVID-19 has resulted in the short-term closure of the South Terminal owing to a sharp decline in travelers. Signature Flight acts as one of the FBOs on the ground. They provide deicing, baggage carts, limousine services, aircraft cleaning, etc.",
+                            "raw_content": null,
+                            "published_date": "Tue, 08 Jan 2019 17:49:00 GMT",
+                            "id": "70a509-03"
+                        },
+                        {
+                            "url": "https:\/\/www.travelpulse.com\/news\/airlines-airports\/london-gatwick-airport-shut-down-due-to-illegal-drone-activity",
+                            "title": "London Gatwick Airport Shut Down Due to Illegal Drone Activity | TravelPulse",
+                            "score": 0.4801435,
+                            "content": "Friday 09.30: Gatwick's runway is now available and aircraft are arriving and departing. There are knock-on delays and cancellations to flights and we strongly recommend that you check the status of your flight with your airline before setting out for the airport today. pic.twitter.com\/W35C46TpNp- Gatwick Airport LGW (@Gatwick\\_Airport) December 21, 2018\n\nLocal police were forced to call on the military to assist in the search for the operators of the disruptive drones. [...] 1\/2 Thursday 11.45: All flights remain suspended from Gatwick today, due to ongoing drone activity around the airfield. There is significant disruption, as a result of what appears to be a deliberate attempt to disrupt flights.- Gatwick Airport LGW (@Gatwick\\_Airport) December 20, 2018 [...] 2\/2 We are extremely disappointed that passengers are being affected, especially at this time of year. Our advice continues to be not to travel to the airport and to check with your airline on the status of your flight. pic.twitter.com\/65N8Dbt1Wl- Gatwick Airport LGW (@Gatwick\\_Airport) December 20, 2018",
+                            "raw_content": null,
+                            "published_date": "Thu, 20 Dec 2018 05:00:00 GMT",
+                            "id": "12d86e-04"
+                        },
+                        {
+                            "url": "https:\/\/www.thejournal.ie\/gatwick-airport-flights-drones-4406657-Dec2018",
+                            "title": "British army called in to hunt drones that left flights grounded at Gatwick",
+                            "score": 0.42178997,
+                            "content": "# British army called in to hunt drones that left flights grounded at Gatwick\n> pic.twitter.com\/eK90YHzvmj\n>\n> \u2014 London Gatwick LGW (@Gatwick\\_Airport) December 20, 2018\n\nGatwick Airport LGW \/ Twitter\n\npic.twitter.com\/eK90YHzvmj\n\nThe airport has this afternoon said that flights will remain cancelled up to at least 4pm today, while the situation is reviewed.\n\n\u2018A deliberate act\u2019\n\nMore than 20 police units from two forces have been searching for those responsible.",
+                            "raw_content": null,
+                            "published_date": "Thu, 20 Dec 2018 21:20:00 GMT",
+                            "id": "3e65f8-05"
+                        },
+                        {
+                            "url": "https:\/\/petapixel.com\/2018\/12\/20\/gatwick-airport-shut-down-by-drone-sightings-military-called-in",
+                            "title": "Gatwick Airport Shut Down by Drones, 100,000+ Delayed, Military Called In | PetaPixel",
+                            "score": 0.41638127,
+                            "content": "# Gatwick Airport Shut Down by Drones, 100,000+ Delayed, Military Called In\nBBC News reports that the \u201cindustrial specification\u201d drones were flying in a \u201cdeliberate act\u201d of disruption, according to Sussex Police, and that the disruption could last for \u201cseveral days.\u201d\n\nThe airport announced the shutdown late Wednesday after the drones were spotted around 9pm:\n\n \n> pic.twitter.com\/eK90YHzvmj\n>\n> \u2014 Gatwick Airport LGW (@Gatwick\\_Airport) December 20, 2018 [...] > 1\/2 Thursday 11.45: All flights remain suspended from Gatwick today, due to ongoing drone activity around the airfield. There is significant disruption, as a result of what appears to be a deliberate attempt to disrupt flights.\n>\n> \u2014 Gatwick Airport LGW (@Gatwick\\_Airport) December 20, 2018 [...] > 2\/2 We are extremely disappointed that passengers are being affected, especially at this time of year. Our advice continues to be not to travel to the airport and to check with your airline on the status of your flight. pic.twitter.com\/65N8Dbt1Wl\n>\n> \u2014 Gatwick Airport LGW (@Gatwick\\_Airport) December 20, 2018\n\nAnd because this disruption has been an \u201cextraordinary circumstance,\u201d the Civil Aviation Authority (CAA) says airlines aren\u2019t required to compensate passengers for what has happened.",
+                            "raw_content": null,
+                            "published_date": "Thu, 20 Dec 2018 16:56:33 GMT",
+                            "id": "5582cf-06"
+                        },
+                        {
+                            "url": "https:\/\/www.trbusiness.com\/regional-news\/europe\/vinci-airports-in-50-stake-swoop-for-london-gatwick\/156247",
+                            "title": "Vinci Airports in 50.01% stake swoop for London Gatwick",
+                            "score": 0.41300356,
+                            "content": "# Vinci Airports in 50.01% stake swoop for London Gatwick\nChairman Sir David Higgins, CEO Stewart Wingate and the management team will remain in their posts as LGW confirms there will be no immediate changes to the airport\u2019s operation.\n\n\u201cThis is good news for the airport as it will mean both continuity but also further investment for passengers over the coming years to improve our services,\u201d said Wingate. [...] News of the Vinci acquisition follows a week of turbulence for LGW as multiple drone sightings grounded flights and affected Christmas travel plans for more than 100,000 passengers.\n\nFlights began on a limited basis on 21 December with LGW confirming a return to its full flight schedule on 24 December. [...] Vinci Airports has identified opportunities to grow the commercial footprint at London Gatwick Airport, which serves nearly 46m pax annually. Source: LGW.\n\n\u201cI would also like to thank all those who have supported my teams in getting Gatwick back up and running, particularly our airlines, the police, the armed forces, other airports, the CAA and the Department for Transport.",
+                            "raw_content": null,
+                            "published_date": "Sat, 29 Dec 2018 14:23:05 GMT",
+                            "id": "34fc2c-07"
+                        },
+                        {
+                            "url": "https:\/\/sg.finance.yahoo.com\/news\/latest-no-sign-drones-london-104847758.html",
+                            "title": "The Latest: Drones 'highly targeted' to disrupt UK airport",
+                            "score": 0.37926343,
+                            "content": "# The Latest: Drones 'highly targeted' to disrupt UK airport\nLONDON (AP) -- The Latest on London airport closure because of drones (all times local):\n\n6:45 p.m.\n\nThe chief executive of London's Gatwick Airport says the drone intrusion that shut the airport was \"highly targeted\" and designed to cause \"maximum disruption\" just before Christmas. [...] Wingate also apologized to passengers. He said: \"We are all working flat out to minimize inconvenience and have additional staff in both terminals assisting passengers who are waiting.\" he said.\n\n\\_\\__\n\n6:00 p.m.\n\nBritish officials plan to lift some night-flight restrictions to ease travel backups from the drone-induced closure of London's Gatwick Airport.\n\nTransport Secretary Chris Grayling told Sky News on Thursday the move is needed because of the problems at Gatwick. [...] \\_\\__\n\n4 p.m.\n\nBritish troops may be sent in to help hunt drones that have shut down Gatwick Airport.\n\nPolice have been searching the area around the airport for operators of drones spotted over the airport on Wednesday evening.\n\nBritain's second-busiest airport remains shut more than 18 hours later, and more than 100,000 travelers have been disrupted.\n\nEuropean air-navigation agency Eurocontrol says the airport is not due to reopen until at least 8 p.m. (2000GMT, 3 p.m. EST) on Thursday.",
+                            "raw_content": null,
+                            "published_date": "Thu, 20 Dec 2018 19:05:07 GMT",
+                            "id": "f7082e-08"
+                        },
+                        {
+                            "url": "https:\/\/de.eturbonews.com\/Der-Flughafen-London-Gatwick-schlie%C3%9Ft-den-gesamten-Flug",
+                            "title": "Der Londoner Flughafen Gatwick wird geschlossen und alle Fl\u00fcge eingestellt",
+                            "score": 0.3685193,
+                            "content": "eTurboNews | eTN\neTurboNews | eTN\n\nZu unseren Stellenangeboten iWenn Sie Neuigkeiten zu teilen haben\n\n# Der Londoner Flughafen Gatwick wird geschlossen und alle Fl\u00fcge eingestellt\n\n0a1a-181\n\nTausende Passagiere sind von Drohnen betroffen, die \u00fcber die Landebahnen des zweitgr\u00f6\u00dften Flughafens Gro\u00dfbritanniens fliegen.\n\nDie Landebahn des Londoner Flughafens Gatwick ist seit Mittwochabend geschlossen, da Ger\u00e4te wiederholt \u00fcber den Flugplatz geflogen sind. [...] Massen von Reisenden verbrachten den Morgen damit, in Gatwicks Terminal auf Aktualisierungen zu warten, w\u00e4hrend andere berichteten, stundenlang in geerdeten Flugzeugen festzusitzen.\n\nEine Sprecherin von Gatwick sagte, dass zus\u00e4tzliches Personal hinzugezogen worden sei und der Flughafen \"sein Bestes versucht\" habe, um diejenigen, die es brauchten, mit Essen und Wasser zu versorgen.\n\nRund 11,000 Menschen sitzen am Flughafen fest, sagte Woodroofe. [...] Es ist illegal, eine Drohne innerhalb von 1 km von einer Flughafen- oder Flugplatzgrenze zu fliegen, und das Fliegen \u00fcber 400 m (120 Fu\u00df) - was das Risiko einer Kollision mit einem bemannten Flugzeug erh\u00f6ht - ist ebenfalls verboten.\n\nDie Gef\u00e4hrdung der Sicherheit eines Flugzeugs ist eine Straftat, die eine Freiheitsstrafe von f\u00fcnf Jahren nach sich ziehen kann.",
+                            "raw_content": null,
+                            "published_date": "Thu, 20 Dec 2018 13:53:48 GMT",
+                            "id": "05f064-09"
+                        }
+                    ],
+                    "response_time": 0.48,
+                    "usage": {
+                        "credits": 1
+                    },
+                    "request_id": "068ff4f0-b2c4-4152-848b-5ff3606f4af4"
+                }
+            }
+        },
+        {
+            "event": {
+                "id": 6,
+                "airport_code": null,
+                "country": "Iceland",
+                "event_type": "volcanic_ash_airspace_closure",
+                "event_start": "2010-04-14",
+                "event_end": "2010-04-23",
+                "description": "Eyjafjallajokull eruption ash cloud led to closure of most European airspace from 14 April 2010",
+                "source_url": "https:\/\/www.eurocontrol.int\/sites\/default\/files\/article\/attachments\/201004-ash-impact-on-traffic.pdf",
+                "domain": "www.eurocontrol.int",
+                "grade": "official_record"
+            },
+            "query": "volcanic ash airspace closure Iceland",
+            "dateRange": {
+                "start": "2010-04-07",
+                "end": "2010-05-23"
+            },
+            "result": {
+                "status": 200,
+                "latency_ms": 800.43,
+                "data": {
+                    "query": "volcanic ash airspace closure Iceland",
+                    "follow_up_questions": null,
+                    "answer": null,
+                    "images": [],
+                    "results": [
+                        {
+                            "url": "https:\/\/volcano.si.edu\/showreport.cfm?doi=10.5479%2Fsi.GVP.BGVN201004-372020",
+                            "title": "Global Volcanism Program | Volcanic Activity Report on Eyjafjallajokull (Iceland) \u2014 April 2010",
+                            "score": 0.7801604,
+                            "content": "After a short hiatus in eruptive activity, an explosive eruptive phase began on 14 April under the ice-covered central summit caldera. The resulting plume caused an unprecedented disruption of air traffic and closure of airspace over northern and central Europe.\n\nIn the early morning of 14 April, the ash-loaded eruption plume rose to more than 8 km altitude and blew E. The eruption plume reached mainland Europe on 15 April, triggering the closure of airspace over large areas.",
+                            "raw_content": null,
+                            "published_date": "Sat, 17 Apr 2010 00:00:00 GMT",
+                            "id": "ced31b-00"
+                        },
+                        {
+                            "url": "https:\/\/www.france24.com\/en\/20100415-airports-closed-iceland-volcano-explosion-ash-cloud-oslo-sweden-copenhagen",
+                            "title": "Volcanic ash turns northern Europe into no-fly zone - France 24",
+                            "score": 0.7725307,
+                            "content": "# Volcanic ash turns northern Europe into no-fly zone\nAsh from a violent volcano eruption in Iceland has formed a huge, potentially dangerous cloud over northern Europe\u2019s airspace, prompting air-traffic controllers to ground hundreds of flights for an indefinite period of time.\n\nIssued on: Modified:\n\nVolcanic ash turns northern Europe into no-fly zone [...] A huge cloud of volcanic ash from a violent volcano eruption in Iceland forced the closure of vast swaths of international airspace over northern Europe on Thursday, leaving hundreds of thousands of passengers stranded. [...] Ash spewed by an eruption under the Eyjafjallajokull glacier, Iceland's second major eruption in less than a month, blew eastwards across the Atlantic, closing major airports more than 1,000 miles (1,700 kilometers) away. Britain, Denmark, Norway and Sweden all shut down their airspace, and there were major disruptions in Belgium, France, Finland, Germany, the Netherlands and Spain.",
+                            "raw_content": null,
+                            "published_date": "Thu, 15 Apr 2010 09:25:45 GMT",
+                            "id": "2a2944-01"
+                        },
+                        {
+                            "url": "https:\/\/science.nasa.gov\/earth\/earth-observatory\/ash-plume-across-the-north-atlantic-43670",
+                            "title": "Ash Plume across the North Atlantic - NASA Science",
+                            "score": 0.7606507,
+                            "content": "Iceland\u2019s Eyjafjallaj\u00f6kull Volcano sent a plume of ash and steam across the North Atlantic in mid-April 2010, prompting authorities in the United Kingdom, Ireland, France, and Scandinavia to close airspace over their countries. The airspace closure had a ripple effect, disrupting flights to and from other countries as well. Authorities could not say how long the airspace closure would last, and the ash\u2019s spread threatened to force closures of additional airspace over the coming days.",
+                            "raw_content": null,
+                            "published_date": "Fri, 16 Apr 2010 16:00:00 GMT",
+                            "id": "2c56d0-02"
+                        },
+                        {
+                            "url": "https:\/\/www.spiegel.de\/international\/europe\/volcanic-eruption-in-iceland-giant-ash-cloud-disrupts-flights-across-europe-a-689264.html",
+                            "title": "Volcanic Eruption in Iceland: Giant Ash Cloud Disrupts Flights Across Europe - DER SPIEGEL",
+                            "score": 0.7606507,
+                            "content": "# Volcanic Eruption in Iceland Giant Ash Cloud Disrupts Flights Across Europe\nSome 28,000 flights depart daily from European airports. Eurocontrol estimates that air traffic will be affected for another 48 hours.\n\nOn Thursday afternoon airspace over Iceland, Great Britain, Ireland and several Scandinavian countries was fully closed. Air traffic over Belgium and the Netherlands has also been reduced and was expected to stop completely between 4:30 p.m. and 7:00 p.m. Flights over the Atlantic have been re-routed to the south in order to avoid the plume.",
+                            "raw_content": null,
+                            "published_date": "Thu, 15 Apr 2010 16:18:40 GMT",
+                            "id": "0d897c-03"
+                        },
+                        {
+                            "url": "https:\/\/www.spacewar.com\/reports\/European_countries_close_airspace_due_to_volcanic_ash_cloud_999.html",
+                            "title": "European countries close airspace due to volcanic ash cloud",
+                            "score": 0.7601169,
+                            "content": "News about planet Earth.\n\nTerra Daily\n\nShake and Blow\n\n# European countries close airspace due to volcanic ash cloud\n\nParis (AFP) April 17, 2010 - Air traffic remained seriously disrupted across Europe Saturday as a cloud of ash released from Iceland's volcanic eruption forced many countries to close their airspace.\n\nBy Terra Daily Editorial Team \u00b7 Editorial process\n\nPublished [...] \n\n   \n\nAir traffic remained seriously disrupted across Europe Saturday as a cloud of ash released from Iceland's volcanic eruption forced many countries to close their airspace.\n\nFollowing is a list of airspace disruptions across the continent.\n\nAUSTRIA: Austria's air authority extended the closure of its airspace to at least 1200 GMT Sunday. The shutdown affects all flights under an altitude of 7,500 metres (24,600 feet), but not those over 12,000 metres. [...] GERMANY: German airspace closed until 1200 GMT Sunday.\n\nHUNGARY: Airspace closed until 1000 GMT Sunday.\n\nICELAND: Airports remain open.\n\nIRELAND: After partially reopening on Friday, airspace closed again until 1200 GMT on Sunday because of a new deterioration.\n\nITALY: Airspace across northern Italy will remain closed until 0600 GMT on Monday.\n\nLATVIA: Air traffic halted until at least 0000 GMT Sunday.",
+                            "raw_content": null,
+                            "published_date": "Fri, 16 Apr 2010 17:00:00 GMT",
+                            "id": "ba7075-04"
+                        },
+                        {
+                            "url": "https:\/\/www.thelocal.se\/20100415\/26082",
+                            "title": "Volcano ash forces airspace shutdown",
+                            "score": 0.74927074,
+                            "content": "# Volcano ash forces airspace shutdown\nMost Swedish airspace is to be shut down from 6pm on Thursday as volcanic ash continues to drift eastward from Iceland, the Civil Aviation Authority, LFV, has said.\n\n### Advertisement\n\n\"We are closing airspace sectors one by one and we are following the ash cloud ... It's coming from the northwest\" of Sweden, LFV spokesman Carl Felling told AFP. [...] The authority introduced the flight ban from 10pm on Wednesday for all air space north of Lule\u00e5 but expanded the area down to Skellefte\u00e5 at around 6am on Thursday.\n\nThe measures come amid fears that the clouds of ash could damage aircraft engines.\n\nThe volcanic eruption occurred on Wednesday under a glacier in the Eyjafjallaj\u00f6kull area of Iceland and was the second eruption in the country in the space of a month. [...] The eruption sent a huge ash cloud across Northern Europe, prompting airspace closure in Britain, Ireland, the Netherlands, Belgium and hundreds of flight cancellations worldwide.\n\nIcelandic airports, however, reported no problems.\n\n\"The wind is blowing the ash to the east,\" Hjordis Gudmundsdottir of the Icelandic Airport Authority told AFP, adding: \"It's amazing really.\"\n\nPlease sign up or log in to continue reading",
+                            "raw_content": null,
+                            "published_date": "Thu, 15 Apr 2010 16:09:00 GMT",
+                            "id": "c55529-05"
+                        },
+                        {
+                            "url": "https:\/\/www.nbcnews.com\/id\/wbna36706590",
+                            "title": "Most Europe flights take off",
+                            "score": 0.74890363,
+                            "content": "# Most Europe flights take off\narrow\n\nEurocontrol said the ash cloud is restricted to an area between Iceland and the northwestern tip of Scotland.\n\nFor the first time since the April 14 eruption, Iceland's major international airport was closed Friday after shifting winds blew the ash cloud toward the capital of Reykjavik, west of the volcano. Trans-Atlantic flights on Icelandair that usually stop in Iceland were being rerouted through Glasgow in Scotland.",
+                            "raw_content": null,
+                            "published_date": "Thu, 22 Apr 2010 09:58:40 GMT",
+                            "id": "7ee4b3-06"
+                        },
+                        {
+                            "url": "https:\/\/www.nbcnews.com\/id\/wbna36777587",
+                            "title": "Iceland\u2019s main airport reopens after ash closure",
+                            "score": 0.74521303,
+                            "content": "# Iceland\u2019s main airport reopens after ash closure\n\/ Source: The Associated Press\n\nIceland's main international airport is reopening after a three-day closure due to ash from an erupting volcano.\n\nKeflavik Airport shut Friday after easterly winds began blowing ash from the Eyjafjallajokull (ay-yah-FYAH-lah-yer-kuhl) volcano toward the capital, Reykjavik.\n\nThe airport reopened Monday. [...] Flights across Europe were suspended for several days after the eruption began April 14. More than 100,000 flights were canceled and airlines are on track to lose more than $2 billion.\n\nIceland was initially largely unaffected because winds blew the ash southeast toward Europe.\n\nScientists say the volcano is still spewing ash, but the plume is only about 2.5 kilometers (1.5 miles) high \u2014 not high enough to reach jet streams.",
+                            "raw_content": null,
+                            "published_date": "Mon, 26 Apr 2010 13:18:52 GMT",
+                            "id": "f5f009-07"
+                        },
+                        {
+                            "url": "https:\/\/www.cbc.ca\/news\/world\/volcano-ash-closes-airspace-over-europe-1.865468",
+                            "title": "Volcano ash closes airspace over Europe | CBC News",
+                            "score": 0.7424217,
+                            "content": "# Volcano ash closes airspace over Europe\n## WHO warns Europeans to stay indoors if particles start settling\nThe audio version of this article is generated by AI-based technology. Mispronunciations can occur. We are working with our partners to continually review and improve the results.\n\n## Social Sharing\n\nThousands of flights across Europe were cancelled Friday and airspace closed as an ash cloud from a volcano in Iceland continued to spread and move across the Continent. [...] \n## Tell us your story:\nHave your travel plans been affected? Tell us your story at yournews@cbc.ca\n\nSend us your photos and videos\n\nThe ash is spewing from a volcano beneath Iceland's Eyjafjallajokull glacier that erupted Wednesday for the second time in less than a month.\n\nEurocontrol said almost two-thirds of Europe's flights were cancelled Friday as airspace remained largely closed in Britain and across large chunks of north and central Europe. [...] \n## Travel delays:\nChagnon said there is a system in place that allows aviation authorities to track volcano eruptions and alert pilots about the spread of the gritty, acidic ash.\n\n### Possible health hazard\n\nThe World Health Organization said Europeans should try to stay indoors if ash from Iceland's volcano starts coming down from the sky.",
+                            "raw_content": null,
+                            "published_date": "Sat, 17 Apr 2010 02:56:08 GMT",
+                            "id": "476e48-08"
+                        },
+                        {
+                            "url": "https:\/\/www.rferl.org\/a\/ash_from_icelandic_volcano_disrupts_european_air_traffic\/2012859.html",
+                            "title": "Ash From Icelandic Volcano Disrupts European Air Traffic",
+                            "score": 0.7343101,
+                            "content": "Air travelers across Europe are facing widespread disruption as much of the airspace in the north of the continent is closed because of a cloud of ash from an Icelandic volcano.\n\nCivil aviation authorities in Britain, Ireland, Denmark, Sweden, Norway, and Finland have suspended entirely or partly canceled flights in their airspace.\n\nThe European air-traffic-control authority, Eurocontrol, has also decided to ground planes in Belgium, the Netherlands, and western parts of Germany.",
+                            "raw_content": null,
+                            "published_date": "Thu, 15 Apr 2010 08:01:02 GMT",
+                            "id": "3a1e00-09"
+                        }
+                    ],
+                    "response_time": 0.47,
+                    "usage": {
+                        "credits": 1
+                    },
+                    "request_id": "5ea13e7f-97f3-4794-9a3c-dad7c725dad0"
+                }
+            }
+        }
+    ],
+    "exa": [
+        {
+            "event": {
+                "id": 4,
+                "airport_code": "CDG",
+                "country": "France",
+                "event_type": "atc_strike",
+                "event_start": "2023-09-15",
+                "event_end": "2023-09-15",
+                "description": "French air traffic controllers strike called by SNCTA on 15 September 2023",
+                "source_url": "https:\/\/www.reuters.com\/business\/aerospace-defense\/french-air-traffic-controllers-union-calls-strike-sept-15-2023-08-29\/",
+                "domain": "www.reuters.com",
+                "grade": "reputable_reporting"
+            },
+            "query": "CDG atc strike France",
+            "dateRange": {
+                "start": "2023-09-08",
+                "end": "2023-10-15"
+            },
+            "result": {
+                "status": 200,
+                "latency_ms": 1686.43,
+                "data": {
+                    "requestId": "22e3687575a9e84858c301985a5e0d5b",
+                    "resolvedSearchType": "",
+                    "results": [
+                        {
+                            "id": "https:\/\/www.connexionfrance.com\/practical\/this-fridays-french-air-traffic-controller-strike-is-called-off\/191453",
+                            "title": "This Friday\u2019s French air traffic controller strike is called off",
+                            "url": "https:\/\/www.connexionfrance.com\/practical\/this-fridays-french-air-traffic-controller-strike-is-called-off\/191453",
+                            "publishedDate": "2023-09-13T08:22:00.000Z",
+                            "author": "Zane Lilley",
+                            "highlights": [
+                                "Zane Lilley Zane Lilley \n\n Published Wednesday 13 September 2023 - 10:22 Modified Wednesday 13 September 2023 - 10:22 \n\nFrance\u2019s largest air traffic controller union has lifted its strike notice for this Friday (September 15).\n\nThe strike was called for last month over a dispute regarding pay and inflation and was set to impact flights to and from all of France\u2019s major airports and journeys over French airspace.\n\nHowever, an agreement between the syndicat national des contr\u00f4leurs du trafic a\u00e9rien (SNCTA) union and France\u2019s civil authority (Direction g\u00e9n\u00e9rale de l'Aviation civile or DGAC) has now been reached and the strike notice was lifted this morning (September 12).\n\nThe agreement includes an \u201cincrease in compensation\u201d for union members, alongside plans to discuss new salary benchmarks in 2024, said a secretary of the SNCTA.\n\nIt also mentions an \u2018Olympic truce\u2019 from the union with a pledge not to disrupt the games and to rule out strike action from around the games until September 2024.\n\nATCs are, however, expected to join the proposed general strike that unions are planning for next month on October 13.\n\n### Good news for rugby fans\n\nThe union called for the strike at the end of last month, citing \u201cthe silence of [the DGAC] in the face of inflation\u201d and both ATCs and airport ground workers were set to join it.\n\nIt would have potentially jeopardised the travel plans of thousands of fans visiting France for the Rugby World Cup.\n\nTransport Minister Cl\u00e9ment Beaune said the announcement will allow the tournament to \u201cproceed serenely.\u201d\n\n...\n\n### An Olympic truce for Paris 2024\n\nThe announcement between the union and the DGAC included the promise from workers to refrain from strike action whilst Paris hosts the 2024 Olympic and Paralympic Games.\n\nThe truce only applies during the Olympics themselves (and some days prior) however, and does not constitute a blanket ban on strike action for the next 12 months.\n\nATCs could join the planned general strike on October 13 \u2013 the Usac-CGT, the third-largest union of ATC workers, has already confirmed it will be participating.\n\nA number of unions have called for both public and private sector workers to join a Europe-wide \u2018general strike\u2019 on this day.\n\nThe CGT, France\u2019s second-largest and one of its most radical, said further information would be given on action that day later in September."
+                            ],
+                            "image": "https:\/\/image.connexionfrance.com\/191465.jpg?imageId=191465&panox=0&panoy=0&panow=0&panoh=0&width=1200&height=600"
+                        },
+                        {
+                            "id": "https:\/\/airlive.net\/news\/2023\/09\/13\/french-air-traffic-controllers-accept-olympics-truce-and-cancel-strike-planned-for-friday\/",
+                            "title": "French air traffic controllers accept \"Olympics Truce\" and cancel strike planned for Friday",
+                            "url": "https:\/\/airlive.net\/news\/2023\/09\/13\/french-air-traffic-controllers-accept-olympics-truce-and-cancel-strike-planned-for-friday\/",
+                            "publishedDate": "2023-09-13T10:15:19.000Z",
+                            "author": "AIRLIVE contibutors",
+                            "highlights": [
+                                "Last updated: September 13, 2023, 10:33 UTC \n\n Published: Wednesday, September 13, 2023, at 12:15 UTC Category: News Author: AIRLIVE contibutors \n\n \n\n## French air traffic controllers cancel Friday strike and declare \u2018Olympic truce\u2019.\n\nFrance\u2019s main union of air traffic controllers has agreed not to call strike action until both the Olympic and Paralympic Games hosted by Paris are finished in September 2024 \u2013 including calling off a strike planned for Friday.\n\nThe so-called \u201cOlympics Truce\u201d by the SNCTA union had been announced earlier by Transport Minister Clement Beaune after conciliation meetings that also saw the lifting of a strike notice for Friday, September 15th.\n\nThe agreement provides for \u201can increase in compensation\u201d, \u201ca commitment to an Olympics truce until September 2024\u201d and the principle of new salary discussions at this deadline, one of the national secretaries of the SNCTA told AFP, asking not to be identified by name.\n\nBeaune earlier hailed \u201cthe commitment made by unions to avoid any social movements during the current and upcoming major sporting events of the Olympic and Paralympic Games\u201d.\n\nThe lifting of the September 15th strike action would also allow the ongoing Rugby World Cup to \u201cproceed smoothly\u201d, Beaune said.\n\nStrike action by French air traffic controllers could play havoc with the travel plans of the participants and thousands of foreign visitors expected to converge on Paris for the Games.\n\nThe agreement with the SNCTA does not mean that other air traffic controllers unions cannot call strikes before or during the Olympics \u2013 but the SNCTA is the largest union and therefore has the potential to cause the most disruption.\n\nEarlier calls by regional politicians for a ban on strikes during the Olympics were rejected as unconstitutional."
+                            ],
+                            "image": "https:\/\/airlive.net\/wp-content\/uploads\/2023\/09\/ATC-CDG-scaled.jpg"
+                        },
+                        {
+                            "id": "https:\/\/www.ici.fr\/infos\/transports\/greve-des-controleurs-aeriens-40-des-vols-annules-a-paris-orly-ce-vendredi-7546140",
+                            "title": "Gr\u00e8ve des contr\u00f4leurs a\u00e9riens\u00a0: 40% des vols annul\u00e9s \u00e0 Paris-Orly ce vendredi - ICI",
+                            "url": "https:\/\/www.ici.fr\/infos\/transports\/greve-des-controleurs-aeriens-40-des-vols-annules-a-paris-orly-ce-vendredi-7546140",
+                            "publishedDate": "2023-10-09T16:11:19.000Z",
+                            "author": "Maya Baldoureaux-Fredon",
+                            "highlights": [
+                                "Maya Baldoureaux-Fredon\n\nPubli\u00e9 le lundi 9 octobre 2023 \u00e0 18h11 \n\nLes contr\u00f4leurs a\u00e9riens de l'a\u00e9roport Paris-Orly seront en gr\u00e8ve, ce vendredi 13 octobre, toujours en partie contre la r\u00e9forme des retraites, mais aussi contre les in\u00e9galit\u00e9s salariales au sein de l'aviation. \n\nLes compagnies a\u00e9riennes vont devoir renoncer \u00e0 40% de leurs vols programm\u00e9s ce vendredi 13 octobre \u00e0 l'a\u00e9roport de Paris-Orly, le 2e a\u00e9roport fran\u00e7ais \u00e0 cause d'une gr\u00e8ve interprofessionnelle, relay\u00e9e par le syndicat de contr\u00f4leurs a\u00e9riens USAC-CGT, minoritaire chez les contr\u00f4leurs a\u00e9riens.\n\nLa Direction g\u00e9n\u00e9rale de l'Aviation civile appelle \" les passagers qui le peuvent \u00e0 reporter leur voyage et \u00e0 s'informer aupr\u00e8s de leur compagnie a\u00e9rienne pour conna\u00eetre l'\u00e9tat de leur vol.\" Des perturbations et retards sont \u00e0 pr\u00e9voir.\n\nSelon l'USAC-CGT, la gr\u00e8ve est motiv\u00e9e par le fait que certains agents de l'aviation civile commencent \u00e0 \u00eatre touch\u00e9s par la r\u00e9forme des retraites. Le syndicat pointe \u00e9galement \" de plus en plus d'in\u00e9galit\u00e9s \u00e0 la Direction g\u00e9n\u00e9rale de l'aviation civile, en particulier en mati\u00e8re de salaires\" et critique \" le dynamitage du service public de l'aviation.\"\n\nCe pr\u00e9avis de gr\u00e8ve intervient un mois apr\u00e8s que le premier syndicat de contr\u00f4leurs a\u00e9riens, le SNCTA, s'est engag\u00e9 \u00e0 respecter une \" tr\u00eave olympique\", c'est-\u00e0-dire \u00e0 ne pas faire gr\u00e8ve d'ici \u00e0 la fin des Jeux olympiques et paralympiques pr\u00e9vus en France pendant l'\u00e9t\u00e9 2024. Selon le ministre des Transports Cl\u00e9ment Beaune, cet accord engage aussi le deuxi\u00e8me syndicat des aiguilleurs du ciel, l'UNSA-ICNA. Mais pas l'USAC-CGT, troisi\u00e8me syndicat.\n\nCes d\u00e9veloppements interviennent alors qu'une proposition de loi adopt\u00e9e en juin au S\u00e9nat pr\u00e9voit l'obligation pour les contr\u00f4leurs a\u00e9riens de se d\u00e9clarer gr\u00e9vistes 48 heures \u00e0 l'avance, comme c'est le cas d\u00e9j\u00e0 \u00e0 la RATP ou \u00e0 la SNCF. Le texte doit arriver \u00e0 l'Assembl\u00e9e nationale cet automne."
+                            ],
+                            "image": "https:\/\/www.ici.fr\/pikapi\/images\/1d290099-b7c8-4cfd-aaa7-2001c377dd8b\/1200x630?webp=false"
+                        },
+                        {
+                            "id": "https:\/\/www.air-journal.fr\/2023-09-13-controleurs-aeriens-le-sncta-francais-annonce-une-treve-olympique-des-greves-5251180.html",
+                            "title": "Contr\u00f4leurs a\u00e9riens : le SNCTA annonce une \u00abtr\u00eave olympique\u00bb des gr\u00e8ves jusqu'en septembre 2024 | Air Journal",
+                            "url": "https:\/\/www.air-journal.fr\/2023-09-13-controleurs-aeriens-le-sncta-francais-annonce-une-treve-olympique-des-greves-5251180.html",
+                            "publishedDate": "2023-09-13T05:30:00.000Z",
+                            "author": "Thierry Blancmont",
+                            "highlights": [
+                                "Publi\u00e9 le 13 septembre 2023 \u00e0 07h30 par Thierry Blancmont\n\n...\n\nLes syndicats des contr\u00f4leurs a\u00e9riens fran\u00e7ais, le SNCTA et l\u2019UNSA-ICNA, ont annonc\u00e9 hier avoir lev\u00e9 leur pr\u00e9avis de gr\u00e8ve pour ce vendredi 15 septembre, une \u00ab proc\u00e9dure de conciliation\u00bb ayant \u00e9t\u00e9 trouv\u00e9 avec la Direction g\u00e9n\u00e9rale de l\u2019aviation civile (DGAC).\n\nEncore mieux, le SNCT s\u2019est engag\u00e9 \u00e0 ne pas appeler \u00e0 la gr\u00e8ve d\u2019ici \u00e0 septembre 2024, \u00e0 la fin de la s\u00e9quence des Jeux olympiques et paralympiques de Paris, a assur\u00e9 l\u2019un des responsables du syndicat majoritaire. Le principe de cette \u00ab tr\u00eave olympique\u00bb accept\u00e9e par le syndicat SNCTA est confirm\u00e9 par le ministre d\u00e9l\u00e9gu\u00e9 aux Transports Cl\u00e9ment Beaune.\n\n\u00ab La reprise du dialogue entre les syndicats et la direction g\u00e9n\u00e9rale de l\u2019Aviation civile a permis d\u2019aboutir \u00e0 un accord \u00e9quilibr\u00e9, qui permet d\u2019accompagner la forte reprise du trafic a\u00e9rien apr\u00e8s la crise sanitaire. Les discussions sur le protocole social pour la p\u00e9riode 2024-2027 se poursuivront dans les mois qui viennent avec l\u2019objectif d\u2019acc\u00e9l\u00e9rer la transformation du contr\u00f4le a\u00e9rien pour en renforcer la qualit\u00e9 et la productivit\u00e9\u00bb, a indiqu\u00e9 Cl\u00e9ment Beaume dans un communiqu\u00e9.\n\n\u00ab Dans le contexte de la Coupe du monde de Rugby, le ministre se f\u00e9licite de la lev\u00e9e du pr\u00e9avis de gr\u00e8ve, qui va permettre \u00e0 la comp\u00e9tition de se d\u00e9rouler sereinement, et de l\u2019engagement pris par les syndicats d\u2019\u00e9viter tout mouvement social durant les grands \u00e9v\u00e8nements sportifs en cours et \u00e0 venir des Jeux olympiques et paralympiques\u00bb, a ajout\u00e9 le ministre.\n\nR\u00e9clamant un rattrapage salarial face \u00e0 l\u2019inflation, le SNCTA et l\u2019UNSA-ICNA avaient appel\u00e9 leurs adh\u00e9rents \u00e0 la gr\u00e8ve le 15 septembre 2023. Pour l\u2019heure, aucun d\u00e9tail de la \u00ab proc\u00e9dure de conciliation\u00bb entre les syndicats et la DGAC n\u2019a \u00e9t\u00e9 divulgu\u00e9e pour expliquer la lev\u00e9e du pr\u00e9avis de gr\u00e8ve."
+                            ],
+                            "image": "https:\/\/www.air-journal.fr\/wp-content\/uploads\/air-journal-aigulleur-controleur-aerien-Stocklib-Maksim-Shmeljov.jpg"
+                        },
+                        {
+                            "id": "https:\/\/www.straitstimes.com\/world\/europe\/france-air-traffic-controllers-agree-olympics-truce-on-strikes",
+                            "title": "France air traffic controllers agree 'Olympics truce' on strikes | The Straits Times",
+                            "url": "https:\/\/www.straitstimes.com\/world\/europe\/france-air-traffic-controllers-agree-olympics-truce-on-strikes",
+                            "publishedDate": "2023-09-12T19:02:33.000Z",
+                            "highlights": [
+                                "Published Sep 13, 2023, 03:02 AM\n\nUpdated Nov 14, 2024, 02:26 PM\n\nPARIS - France\u2019s main union of air traffic controllers has agreed not to call strike action until both the Olympic and Paralympic Games hosted by Paris are finished in September 2024, an official said on Tuesday.\n\nThe so-called \u201cOlympics Truce\u201d by the SNCTA union had been announced earlier by Transport Minister Clement Beaune after conciliation meetings that also warded off the risk of a strike on Friday.\n\nThe agreement provides for \u201can increase in compensation\u201d, \u201ca commitment to an Olympics truce until September 2024\u201c and the principle of new salary discussions at this deadline, one of the national secretaries of the SNCTA told AFP, asking not to be identified by name.\n\nMr Beaune earlier hailed \u201cthe commitment made by unions to avoid any social movements during the current and upcoming major sporting events of the Olympic and Paralympic Games\u201d.\n\nThe lifting of the Sept 15 strike action would also allow the ongoing Rugby World Cup to \u201cproceed smoothly\u201d, Mr Beaune said.\n\nStrike action by French air traffic controllers could play havoc with the travel plans of the participants and thousands of foreign visitors expected to converge on Paris for the Games. AFP"
+                            ],
+                            "image": "https:\/\/cassette.sphdigital.com.sg\/image\/straitstimes\/27297f209a449a1ca0b5fdb519d929f39b5f3fec75f7283ae5d0f3032519c621?w=1200"
+                        },
+                        {
+                            "id": "https:\/\/www.fvw.de\/touristik\/verkehr\/atempause-am-freitag-fluglotsen-streik-in-frankreich-abgewendet-237084",
+                            "title": "Atempause am Freitag: Fluglotsen-Streik in Frankreich abgewendet",
+                            "url": "https:\/\/www.fvw.de\/touristik\/verkehr\/atempause-am-freitag-fluglotsen-streik-in-frankreich-abgewendet-237084",
+                            "publishedDate": "2023-09-13T07:59:00.000Z",
+                            "highlights": [
+                                "# Fluglotsen-Streik in Frankreich abgewendet\n\nvon dpa\n\n Mittwoch, 13. September 2023 \n\n FVW Medien\/HMJ \n\n \n\n Streikgefahr vom Tisch: F\u00fcr franz\u00f6sische Flugh\u00e4fen wie Paris-Charles de Gaulle drohen aktuell keine Beeintr\u00e4chtigungen durch einen Ausstand der Lotsen. \n\n Ein f\u00fcr Freitag angek\u00fcndigter Streik der Fluglotsen in Frankreich mit Auswirkungen auch f\u00fcr Deutschland ist abgewendet.\n\n Man habe eine Einigung mit der Zivilluftfahrtbeh\u00f6rde DGAC erzielt, so dass die Streikandrohung vom Tisch sei, teilte die Fluglotsengewerkschaft S"
+                            ],
+                            "image": "https:\/\/www.fvw.de\/news\/media\/24\/Air-France-Paris-Charles-de-Gaulle-239619.jpeg"
+                        },
+                        {
+                            "id": "https:\/\/france3-regions.franceinfo.fr\/paris-ile-de-france\/val-de-marne\/40-des-vols-annules-a-paris-orly-ce-vendredi-en-raison-d-une-greve-des-controleurs-aeriens-2853167.html",
+                            "title": "40% des vols annul\u00e9s \u00e0 Paris-Orly ce vendredi en raison d'une gr\u00e8ve des contr\u00f4leurs a\u00e9riens",
+                            "url": "https:\/\/france3-regions.franceinfo.fr\/paris-ile-de-france\/val-de-marne\/40-des-vols-annules-a-paris-orly-ce-vendredi-en-raison-d-une-greve-des-controleurs-aeriens-2853167.html",
+                            "publishedDate": "2023-10-09T16:01:54.000Z",
+                            "author": "Marc Taubert, AFP",
+                            "highlights": [
+                                "# 40% des vols annul\u00e9s \u00e0 Paris-Orly ce vendredi en raison d'une gr\u00e8ve des contr\u00f4leurs a\u00e9riens\n\n Une gr\u00e8ve des contr\u00f4leurs a\u00e9riens provoque une annulation de 40% des vols.\n\n...\n\nMarc Taubert et AFP\n\nPubli\u00e9 le 09\/10\/2023 \u00e0 18h01\n\nUne gr\u00e8ve interprofessionnelle relay\u00e9e par un syndicat de contr\u00f4leurs a\u00e9riens va fortement impacter les vols du deuxi\u00e8me a\u00e9roport fran\u00e7ais ce vendredi 13 octobre : 40% des vols seront annul\u00e9s.\n\nLa DGAC a invit\u00e9 \"les passagers qui le peuvent \u00e0 reporter leur voyage et \u00e0 s'informer aupr\u00e8s de leur compagnie a\u00e9rienne pour conna\u00eetre l'\u00e9tat de leur vol\".\n\nLes transporteurs ont aussi \u00e9t\u00e9 appel\u00e9s \u00e0 r\u00e9duire de 20% leur programme de vols \u00e0 Marseille-Provence et de 15% \u00e0 Beauvais, a pr\u00e9cis\u00e9 dans un communiqu\u00e9 la DGAC, en pr\u00e9venant que l'activit\u00e9 de centres en route de la navigation a\u00e9rienne, g\u00e9rant les appareils circulant dans le ciel fran\u00e7ais, serait \u00e9galement affect\u00e9e.\n\nLe syndicat ayant appel\u00e9 \u00e0 faire gr\u00e8ve est l'USAC-CGT, minoritaire au sein des contr\u00f4leurs a\u00e9riens mais d\u00e9j\u00e0 en pointe au printemps dans la mobilisation contre la r\u00e9forme des retraites.\n\nParmi les points d\u00e9fendus par l'USAC-CGT figure le fait que \"les agents DGAC commencent \u00e0 \u00eatre impact\u00e9s par la r\u00e9forme\". L'organisation a aussi montr\u00e9 du doigt \"de plus en plus d'in\u00e9galit\u00e9s \u00e0 la DGAC, en particulier en mati\u00e8re de salaires\" et critiqu\u00e9 \"le dynamitage du service public de l'aviation\".\n\n## Des gr\u00e8ves lors des JO ?\n\nCe pr\u00e9avis intervient un mois apr\u00e8s que le premier syndicat de contr\u00f4leurs a\u00e9riens, le SNCTA, s'est engag\u00e9 \u00e0 respecter une \"tr\u00eave olympique\", c'est-\u00e0-dire \u00e0 ne pas faire gr\u00e8ve d'ici \u00e0 la fin des Jeux olympiques et paralympiques pr\u00e9vus en France pendant l'\u00e9t\u00e9 2024.\n\nSelon le ministre des Transports Cl\u00e9ment Beaune, cet accord engage aussi le deuxi\u00e8me syndicat en nombre de voix aux \u00e9lections professionnelles des aiguilleurs du ciel, l'UNSA-ICNA. Mais pas l'USAC-CGT, troisi\u00e8me syndicat.\n\n\"\u00c0 l'heure o\u00f9 certains se satisfont d'une maigre revalorisation in\u00e9galitaire des agents DGAC (voire inexistante pour certains) au point de signer un moratoire sur les conflits sociaux (qui n'engage que ceux qui l'ont sign\u00e9), l'USAC-CGT assume au contraire de mobiliser les agents sur ces probl\u00e9matiques majeures\", a-t-il argument\u00e9 dans un tract appelant \u00e0 la gr\u00e8ve vendredi.\n\n## Une loi pour obliger les gr\u00e9vistes \u00e0 se d\u00e9clarer 48h \u00e0 l'avance\n\nDe nombreuses journ\u00e9es de gr\u00e8ve des contr\u00f4leurs a\u00e9riens fran\u00e7ais en d\u00e9but d'ann\u00e9e, lors du conflit sur les retraites, avaient conduit la DGAC \u00e0 demander aux compagnies a\u00e9riennes d'annuler de fa\u00e7on pr\u00e9ventive une partie de leurs vols.\n\nCes gr\u00e8ves avaient ulc\u00e9r\u00e9 les compagnies qui desservent la France ou passent par son espace a\u00e9rien, le plus survol\u00e9 d'Europe de par sa position g\u00e9ographique centrale.\n\nCes d\u00e9veloppements interviennent alors qu'une proposition de loi adopt\u00e9e en juin au S\u00e9nat pr\u00e9voit l'obligation pour les contr\u00f4leurs a\u00e9riens de se d\u00e9clarer gr\u00e9vistes 48 heures \u00e0 l'avance, comme c'est le cas d\u00e9j\u00e0 \u00e0 la RATP ou \u00e0 la SNCF.\n\nLe texte doit arriver \u00e0 l'Assembl\u00e9e nationale cet automne, selon M. Beaune qui l'a qualifi\u00e9 de \"mesure de bon sens\"."
+                            ],
+                            "image": "https:\/\/france3-regions.franceinfo.fr\/image\/EkXthXnGkrvBfDn13QEm5K08yws\/930x620\/regions\/2023\/10\/09\/000-1u08cr-1-6524239e7c7b3010896659.jpg"
+                        },
+                        {
+                            "id": "https:\/\/www.aviation24.be\/organisations\/airlines-for-europe-a4e\/airlines-for-europe-appreciates-that-french-atc-strike-is-called-off-but-wants-concrete-action\/",
+                            "title": "Airlines for Europe appreciates that French ATC strike is called off, but wants concrete action - Aviation24.be",
+                            "url": "https:\/\/www.aviation24.be\/organisations\/airlines-for-europe-a4e\/airlines-for-europe-appreciates-that-french-atc-strike-is-called-off-but-wants-concrete-action\/",
+                            "publishedDate": "2023-09-15T09:52:35.000Z",
+                            "author": "Andr\u00e9 Orban",
+                            "highlights": [
+                                "Andr\u00e9 Orban\n\n15 September 2023\n\n## Calling off French ATC strike is only a temporary reprieve unless concrete action is taken\n\nThousands of rugby fans are breathing a little easier after French air traffic control (ATC) workers called off their strike that was planned for today. This would have been the 38<sup>th<\/sup> strike day by French ATC workers which is more than the total combined number of strike days in the rest of Europe.\n\nWhile it is a welcome development that French ATC has headed to the negotiation room over the picket line, this is only a temporary reprieve unless concrete measures are put in place to manage the impact of ATC strikes in Europe.\n\nA4E respects the right to strike but given the level of disruption experienced this year, it has presented a series of actions that would ensure European passengers can continue to fly freely including the protection of overflights, while also ensuring this is not at the expense of departures and arrivals in the country where the strike originates. This temporary reprieve highlights shows how measures such as a 21-day advance notification of strike action and mandatory arbitration can have a positive impact for passengers.\n\nSo far this year, ATC strikes have resulted in over 4,000 flight cancellations, over a million minutes worth of flight delays and ruined the plans of hundreds of thousands of passengers.\n\n...\n\n###### Brussels, 15 September 2023\n\nIn its call for action, A4E outlines how European passengers\u2019 right to travel can be better protected while also ensuring the right to strike is fully respected. A4E is calling for:\n\n- Mandatory arbitration before ATC unions can threaten strike action\n- A 21-day advance notification of strike action\n- Providing a 72h advance individual notification of participation in industrial action\n- Protection of overflights, while ensuring this is not at the expense of departures and arrivals in the country where the strike originates\n- Right of redress with Air Navigation Service Providers for the impact of disruption"
+                            ],
+                            "image": "https:\/\/www.aviation24.be\/wp-content\/uploads\/2023\/03\/RYANAIR-petition_French_ATC_strikes-scaled.jpg"
+                        },
+                        {
+                            "id": "https:\/\/www.franceinfo.fr\/replay-radio\/le-brief-eco\/aviation-le-principal-syndicat-de-controleurs-aeriens-annonce-une-treve-olympique-des-greves_6032552.html",
+                            "title": "Aviation : le principal syndicat de contr\u00f4leurs a\u00e9riens annonce une \"tr\u00eave olympique\" des gr\u00e8ves \u2013 franceinfo",
+                            "url": "https:\/\/www.franceinfo.fr\/replay-radio\/le-brief-eco\/aviation-le-principal-syndicat-de-controleurs-aeriens-annonce-une-treve-olympique-des-greves_6032552.html",
+                            "publishedDate": "2023-09-13T07:39:46.000Z",
+                            "author": "Article r\u00e9dig\u00e9 par franceinfo Radio France",
+                            "highlights": [
+                                "Le SNCTA, syndicat majoritaire des contr\u00f4leurs a\u00e9riens, s\u2019engage \u00e0 ne pas appeler aux d\u00e9brayages d\u2019ici \u00e0 septembre 2024, soit apr\u00e8s l'organisation des Jeux olympiques de Paris 2024. \n\n Article r\u00e9dig\u00e9 par franceinfo Radio France \n\n Publi\u00e9 le 13\/09\/2023 09:39 Mis \u00e0 jour le 13\/09\/2023 09:59 \n\nDes passagers devant un panneau d'informationdu terminal 2 de l'a\u00e9roport de Roissy-Charles de Gaulle, le 16 septembre 2022. (JULIEN DE ROSA \/ AFP)\n\nC\u2019est une belle op\u00e9ration de communication de la part de l\u2019instance repr\u00e9sentative des aiguilleurs du ciel. Tout est dans les termes \"tr\u00eave olympique\" des gr\u00e8ves. Pas de d\u00e9brayages dans le ciel fran\u00e7ais pendant un an, jusqu\u2019\u00e0 la fin des Jeux olympiques de Paris, en 2024. Le r\u00eave pour les voyageurs et les d\u00e9cideurs politiques qui misent lourd sur l\u2019\u00e9v\u00e9nement.\n\n>> Transports : les a\u00e9roports de Paris retrouvent le trafic d'avant-Covid, sauf pour les vols int\u00e9rieurs\n\nCette annonce intervient \u00e0 l\u2019issue de plusieurs r\u00e9unions de conciliation entre deux syndicats de contr\u00f4leurs a\u00e9riens et la Direction g\u00e9n\u00e9rale de l\u2019aviation civile, la DGAC. Les organisations professionnelles r\u00e9clamaient un rattrapage salarial face \u00e0 l\u2019inflation et elles ont visiblement obtenu gain de cause, sans qu\u2019aucun d\u00e9tail ne soit communiqu\u00e9 pour l'instant de part et d\u2019autre des n\u00e9gociateurs. Sous couvert d\u2019anonymat, et sans entrer dans les d\u00e9tails, certains responsables du Syndicat national des contr\u00f4leurs du transport a\u00e9rien affirment que l\u2019accord pr\u00e9voit une augmentation indemnitaire des salaires et le principe de nouvelles discussions salariales en septembre 2024, une fois les JO pass\u00e9s.\n\n## Soulagement au minist\u00e8re des Transports\n\nLe ministre charg\u00e9 des Transports, Cl\u00e9ment Beaune, se f\u00e9licite de cet engagement syndical de l\u00e2cher la pression et de lever les blocages durant les grands \u00e9v\u00e9nements sportifs pr\u00e9vus. D\u2019autant qu\u2019un autre pr\u00e9avis de gr\u00e8ve a \u00e9t\u00e9 lev\u00e9 pour vendredi 15 septembre, permettant \u00e0 la Coupe du monde de rugby de se d\u00e9rouler sereinement.\n\nLa tr\u00eave syndicale ne durera qu\u2019un an. C\u2019est tr\u00e8s bien jou\u00e9 de la part des syndicats de contr\u00f4leurs a\u00e9riens, souvent montr\u00e9s du doigt pour leur capacit\u00e9 de nuisance dans cette fonction essentielle et incontournable au bon fonctionnement du trafic des avions, et donc de la s\u00e9curit\u00e9 des passagers."
+                            ],
+                            "image": "https:\/\/www.franceinfo.fr\/pictures\/jvMx5hMB_viIbdh-aG1XLT_kRoY\/0x0:512x288\/1500x843\/2023\/09\/13\/greveroissy-650165305937e953450214.jpg"
+                        },
+                        {
+                            "id": "https:\/\/www.lesechos.fr\/industrie-services\/tourisme-transport\/greve-des-controleurs-aeriens-40-des-vols-annules-a-orly-vendredi-1985959",
+                            "title": "Gr\u00e8ve des contr\u00f4leurs a\u00e9riens\u00a0: 40\u00a0% des vols annul\u00e9s \u00e0 Orly vendredi - Les Echos",
+                            "url": "https:\/\/www.lesechos.fr\/industrie-services\/tourisme-transport\/greve-des-controleurs-aeriens-40-des-vols-annules-a-orly-vendredi-1985959",
+                            "publishedDate": "2023-10-09T16:03:02.000Z",
+                            "highlights": [
+                                "Publi\u00e9 le 9 oct. 2023 \u00e0 18:03 Mis \u00e0 jour le 9 oct. 2023 \u00e0 18:05\n\nEn pleine coupe du monde de rugby et \u00e0 la veille des prochaines vacances scolaires, un mouvement social se profile dans les a\u00e9roports.\n\nLes d\u00e9parts en vacances et la coupe du monde de Rugby pourraient \u00eatre perturb\u00e9s. La Direction g\u00e9n\u00e9rale de l'Aviation civile a en effet demand\u00e9 aux compagnies a\u00e9riennes de renoncer \u00e0 certains vols \u00e0 Paris, Marseille ou encore Beauvais.\n\nLes Echos\n\nA la veille des prochaines vacances scolaires, un mouvement social se profile dans les a\u00e9roports. En effet, la Direction g\u00e9n\u00e9rale de l'Aviation civile a demand\u00e9 aux compagnies a\u00e9riennes de renoncer \u00e0 40 % de leur programme de vols vendredi \u00e0 Paris Orly, le deuxi\u00e8me a\u00e9roport fran\u00e7ais, en raison d'une gr\u00e8ve interprofessionnelle relay\u00e9e par un syndicat de contr\u00f4leurs a\u00e9riens.\n\nL'intersyndicale a en effet appel\u00e9 \u00e0 la mobilisation en France et en Europe contre l'aust\u00e9rit\u00e9, pour les salaires et l'\u00e9galit\u00e9-hommes-femmes. Outre les vacances scolaires, la France reste le th\u00e9\u00e2tre de la Coupe du monde de Rugby jusqu'au 28 octobre.\n\nL'a\u00e9roport d'Orly n'est pas le seul cibl\u00e9 par ce mouvement de protestations. Les transporteurs ont \u00e9galement \u00e9t\u00e9 appel\u00e9s \u00e0 r\u00e9duire de 20 % leur programme de vols \u00e0 Marseille-Provence et de 15 % \u00e0 Beauvais, a pr\u00e9cis\u00e9 dans un communiqu\u00e9 la DGAC.\n\n## Un \u00ab coup de pression \u00bb le mois dernier\n\nLa DGAC souligne en outre que l'activit\u00e9 de centres en route de la navigation a\u00e9rienne (les centres de contr\u00f4le r\u00e9gionaux), g\u00e9rant les appareils circulant dans le ciel fran\u00e7ais, serait \u00e9galement affect\u00e9e.\n\n## Habitu\u00e9 des coups de pression\n\nIl y a un mois d\u00e9j\u00e0, le syndicat national des contr\u00f4leurs du trafic a\u00e9rien, le SNCTA, avait d\u00e9pos\u00e9 un pr\u00e9avis de gr\u00e8ve. L'appel \u00e0 la mobilisation visait d\u00e9j\u00e0 \u00e0 \u00ab acter le rattrapage de l'inflation et la mise en place de n\u00e9gociations annuelles obligatoires \u00bb, selon le syndicat majoritaire au sein des contr\u00f4leurs a\u00e9riens.\n\nLe SNCTA est un habitu\u00e9 de ces coups de pression. Au printemps, les syndicats de contr\u00f4leurs a\u00e9riens \u00e9taient sortis gagnants des n\u00e9gociations sur le projet de loi sur les retraites avec le gouvernement en obtenant le maintien de l'\u00e2ge limite de d\u00e9part en retraite \u00e0 59 ans. Plusieurs journ\u00e9es de gr\u00e8ve des contr\u00f4leurs a\u00e9riens avaient conduit la DGAC \u00e0 annuler de fa\u00e7on pr\u00e9ventive une partie des vols des compagnies a\u00e9riennes."
+                            ],
+                            "image": "https:\/\/media.lesechos.com\/api\/v1\/images\/view\/6524243b5f444c0bd0679fac\/v2-1280x853-jpg\/0902663984215-web-tete.jpg"
+                        }
+                    ],
+                    "searchTime": 620.4,
+                    "costDollars": {
+                        "total": 0.007,
+                        "search": {
+                            "neural": 0.007
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "event": {
+                "id": 5,
+                "airport_code": "LGW",
+                "country": "United Kingdom",
+                "event_type": "airport_closure",
+                "event_start": "2018-12-19",
+                "event_end": "2018-12-21",
+                "description": "Gatwick Airport closed for three days following drone sightings over the airfield on 19 December 2018",
+                "source_url": "https:\/\/en.wikipedia.org\/wiki\/Gatwick_Airport_drone_incident",
+                "domain": "en.wikipedia.org",
+                "grade": "reputable_reporting"
+            },
+            "query": "LGW airport closure United Kingdom",
+            "dateRange": {
+                "start": "2018-12-12",
+                "end": "2019-01-20"
+            },
+            "result": {
+                "status": 200,
+                "latency_ms": 2099.58,
+                "data": {
+                    "requestId": "4e1fafc61e6f5e0549607d28823f2299",
+                    "resolvedSearchType": "",
+                    "results": [
+                        {
+                            "id": "https:\/\/www.reuters.com\/article\/world\/how-drones-caused-travel-chaos-at-britain-s-gatwick-airport-idUSKCN1OK12A\/",
+                            "title": "How drones caused travel chaos at Britain's Gatwick airport",
+                            "url": "https:\/\/www.reuters.com\/article\/world\/how-drones-caused-travel-chaos-at-britain-s-gatwick-airport-idUSKCN1OK12A\/",
+                            "publishedDate": "2018-12-21T10:34:20.000Z",
+                            "author": "Alistair Smout",
+                            "highlights": [
+                                "LONDON (Reuters) - London Gatwick Airport reopened on Friday after a rogue drone saboteur wrought travel chaos for hundreds of thousands of Christmas travellers. [nL3N1YQ2H1]\n\nThe perpetrator, or perpetrators, have not yet been caught. Here are some details of the incident.\n\nWHAT HAPPENED?\n\nFlights were halted at 2103 GMT on Wednesday after two drones were spotted near the airfield. The airstrip was reopened briefly on Thursday but had to be closed again after another sighting.\n\nBy midday on Thursday, Gatwick was describing the \"ongoing drone activity around the airfield\" as \"what appears to be a deliberate attempt\" to disrupt flights.\n\nIn the afternoon, the army was drafted in to Gatwick to deploy \"specialist equipment\", the Ministry of Defence said.\n\nOn Friday morning, Gatwick reopened for a limited number of flights, though warned there would be continued disruption.\n\nGatwick's chief operating officer said measures had been put in place to give him confidence to re-open the"
+                            ],
+                            "image": "https:\/\/www.reuters.com\/resizer\/v2\/https%3A%2F%2Farchive-images.prod.global.a201836.reutersmedia.net%2F2018%2F12%2F21%2FLYNXNPEEBK0QM.JPG?auth=cfdb751a91528093e3339f23f552a3f1ed1d5d342e7416e05d07a68559f86b7a&height=1005&width=1920&quality=80&smart=true"
+                        },
+                        {
+                            "id": "https:\/\/www.bbc.co.uk\/news\/uk-england-sussex-46623754",
+                            "title": "Gatwick Airport: Drones ground flights - BBC News",
+                            "url": "https:\/\/www.bbc.co.uk\/news\/uk-england-sussex-46623754",
+                            "publishedDate": "2018-12-19T22:37:10.000Z",
+                            "highlights": [
+                                "# Gatwick Airport: Drones ground flights\n\n20 December 2018\n\nTens of thousands of passengers have been disrupted by drones flying over one of the UK's busiest airports.\n\nGatwick's runway has been shut since Wednesday night, as devices have been repeatedly flying over the airfield.\n\nSussex Police said it was not terror-related but a \"deliberate act\" of disruption, using \"industrial specification\" drones.\n\nAbout 110,000 passengers on 760 flights were due to fly on Thursday. Disruption could last \"several days\".\n\nAn airline source told the BBC flights were currently cancelled until at least 19:00 GMT.\n\nThe airport advised that the runway would not open \"until it was safe to do so\".\n\nDefence Secretary Gavin Williamson has confirmed the Army has been called in to support Sussex Police.\n\nHe said: \"The armed forces have a range of unique capabilities and this isn't something we would usually deploy but we are there to assist and do everything we can so that they are in a position to open the airport at the earliest opportunity.\"\n\nThose due to travel have been told to check the status of their flight, external, while Easyjet told its passengers not to go to Gatwick if their flights have been cancelled.\n\n## What happened?\n\nThe shutdown started just after 21:00 on Wednesday, when two drones were spotted flying \"over the perimeter fence and into where the runway operates from\". \n\nThe runway briefly reopened at 03:01 on Thursday but was closed again about 45 minutes later amid \"a further sighting of drones\".\n\nThe airport said at about 12:00 a drone had been spotted \"in the last hour\".\n\nGatwick chief operating officer Chris Woodroofe said: \"The police are looking for the operator and that is the way to disable the drone.\"\n\nHe said police had not wanted to shoot the devices down because of the risk from stray bullets.\n\nHe said it remained unsafe to reopen the airport after the drone had been spotted too close to the runway. \n\nMr Woodroofe said: \"If we were to reopen today we will first repatriate passengers who are in the wrong place which could take several days.\"\n\n## The police operation\n\nImage source, Peter Macdiarmid\/LNP\n\nImage caption, Armed police were seen at the airfield\n\nMore than 20 police units from two forces are searching for the perpetrator, who could face up to five years in jail.\n\nSupt Justin Burtenshaw, head of armed policing for Sussex and Surrey, described attempts to catch whoever was controlling the drones as \"painstaking\" because it was \"a difficult and challenging thing to locate them\".\n\n\"Each time we believe we get close to the operator, the drone disappears; when we look to reopen the airfield, the drone reappears,\" he said.\n\n## How have passengers been affected?\n\nAbout 10,000 passengers were affected overnight on Wednesday and Gatwick said 110,000 people were due to either take off or land at the airport on Thursday.\n\nIncoming planes were diverted to other airports including London Heathrow, Luton, Birmingham, Manchester, Cardiff, Glasgow, Paris and Amsterdam.\n\nCrowds of travellers spent the morning waiting inside Gatwick's terminal for updates, while others reported being stuck on grounded planes for hours.\n\nA Gatwick spokeswoman said extra staff had been brought in and the airport was \"trying their best\" to provide food and water to those who needed it. \n\nAbout 11,000 people are stuck at the airport, Mr Woodroofe said. \n\nA number of flights bound for Gatwick were diverted to other airports overnight, including seven to Luton, 11 to Stansted and five to Manchester. Other flights have landed at Cardiff, Birmingham and Southend.\n\nThe Civil Aviation Authority said it considered this event to be an \"extraordinary circumstance\", and therefore airlines were not obligated to pay any financial compensation to passengers.\n\nAlex Neill, from consumer rights group Which?, said people \"may still be entitled to meals, refreshments, hotel accommodation or transfers\".\n\n...\n\n## Airports and drones: The law\n\nIt is illegal to fly a drone within 1km of an airport or airfield boundary and flying above 400ft (120m) - which increases the risk of a collision with a manned aircraft - is also banned.\n\nEndangering the safety of an aircraft is a criminal offence which can carry a prison sentence of five years."
+                            ],
+                            "image": "https:\/\/ichef.bbci.co.uk\/ace\/branded_news\/1200\/cpsprodpb\/2F4D\/production\/_104890121_drone_gatwick_getty-2.jpg"
+                        },
+                        {
+                            "id": "https:\/\/apnews.com\/general-news-152e7498655c466f96d61e43c6a95c7d",
+                            "title": "London's Gatwick Airport completely shut after drones seen | AP News",
+                            "url": "https:\/\/apnews.com\/general-news-152e7498655c466f96d61e43c6a95c7d",
+                            "publishedDate": "2018-12-20T01:36:27.000Z",
+                            "author": "Gregory Katz",
+                            "highlights": [
+                                "LONDON (AP) \u2014 London\u2019s Gatwick Airport shut down late Wednesday while officials urgently investigated reports that two drones were flying above the airfield.\n\nThe airport suspended all flights, causing severe disruptions just days before Christmas during one of the heaviest travel times of the year.\n\nPolice and aviation authorities were still investigating early Thursday as incoming flights were diverted to other locations"
+                            ],
+                            "image": "https:\/\/dims.apnews.com\/dims4\/default\/295c329\/2147483647\/strip\/true\/crop\/675x450+12+0\/resize\/980x653!\/quality\/90\/?url=https%3A%2F%2Fassets.apnews.com%2F90%2F29%2F4e3c1cc7446089a9101a7bdff4c8%2Fdefaultshareimage-copy.png"
+                        },
+                        {
+                            "id": "https:\/\/www.bbc.co.uk\/news\/uk-england-46654797",
+                            "title": "Gatwick drones: Airport reopens after latest suspension - BBC News",
+                            "url": "https:\/\/www.bbc.co.uk\/news\/uk-england-46654797",
+                            "publishedDate": "2018-12-21T17:27:05.000Z",
+                            "highlights": [
+                                "# Gatwick drones: Airport reopens after latest suspension\n\n21 December 2018\n\nImage source, Eddie Mitchell\n\nImage caption, The drone was spotted shortly after 17:00 GMT\n\nA further drone sighting has again disrupted the UK's second biggest airport, with flights grounded and passengers unable to fly.\n\nAircraft were left circling above the area during the latest alert, which came at about 17:10 GMT. Flights resumed less than 90 minutes later.\n\nA spokeswoman for the airport said the suspension was only as a precaution.\n\nShe said military measures had been put in place that meant it was safe to reopen.\n\nGatwick had reopened earlier on Friday, after drones flying over the airfield closed it for more than a day.\n\nThe airport was initially closed on Wednesday at about 21:30, following the first drone sighting.\n\nThe spokeswoman said the latest incident was a \"confirmed sighting of a drone\".\n\nEleven inbound flights were diverted to other airports during the latest suspension and, while outbound flights would experience a \"knock-on delay\", none had been cancelled, she said.\n\nHowever, the BBC has been contacted by people claiming their flights were cancelled.\n\nPolice believe more than one unmanned aircraft has been used and are investigating the possibility of multiple culprits.\n\nEarlier, officers said they had identified \"persons of interest\".\n\nIn a statement, police confirmed operations were suspended for safety reasons.\n\nThe force said: \"Sussex Police is supporting the airport and is proactively deploying significant resources to seek and locate the drone and its operator and to ensure the safety of the travelling public and all those in and around the airport.\"\n\n...\n\nDuring disruption on Thursday, 760 flights had been due to arrive or depart from the airport but all were grounded.\n\nOn Friday, 155 flights were cancelled.\n\nGatwick's chief operating officer Chris Woodroofe said on Friday morning, that 120,000 passengers due to arrive or fly had not travelled since Wednesday night."
+                            ],
+                            "image": "https:\/\/ichef.bbci.co.uk\/ace\/branded_news\/1200\/cpsprodpb\/DE95\/production\/_104918965_mediaitem104918964.jpg"
+                        },
+                        {
+                            "id": "https:\/\/news.sky.com\/story\/gatwick-airport-closure-thousands-suffer-travel-chaos-as-drones-are-spotted-near-airfield-11586783",
+                            "title": "Gatwick Airport closure: Thousands suffer travel chaos as drones are spotted near airfield",
+                            "url": "https:\/\/news.sky.com\/story\/gatwick-airport-closure-thousands-suffer-travel-chaos-as-drones-are-spotted-near-airfield-11586783",
+                            "publishedDate": "2018-12-20T10:20:00.000Z",
+                            "highlights": [
+                                "# Gatwick Airport closure: Thousands suffer travel chaos as drones are spotted near airfield\n\nFlights in and out of the UK's second busiest airport have been suspended after the devices were first seen on Wednesday night.\n\nThursday 20 December 2018 11:00, UK\n\nImage: Passengers have been forced to wait all night for their flights\n\nWhy you can trust Sky News\n\nThousands of passengers have suffered travel chaos after Gatwick Airport closed due to drones being flown nearby.\n\nFlights in and out of the UK's second busiest airport were suspended at around 9pm on Wednesday after two of the devices were seen near the West Sussex airfield.\n\nChris Woodroofe, Gatwick's chief operating officer, said the devices had been spotted again over the airport as late as 8am this morning.\n\nMore than 10,000 have been affected by the closure, including 2,000 passengers whose flights have been unable to take off.\n\nLIVE: Gatwick Airport flights halted by drone 'in deliberate act'\n\nImage: Queues of passengers have formed in the check-in area at Gatwick Airport\n\nGatwick announced the runway had reopened at about 3am, but 45 minutes later it was shut again after more drone sightings.\n\nMr Woodroofe told Sky News: \"The police advice is that it would be dangerous to seek to shoot the drone down because of what may happen to the stray bullets.\"\n\n...\n\nPassengers have faced severe disruption as flights were diverted to other airports in the UK and across Europe."
+                            ],
+                            "image": "https:\/\/e3.365dm.com\/18\/12\/1600x900\/skynews-gatwick-drone_4524859.jpg?20181220102822"
+                        },
+                        {
+                            "id": "https:\/\/www.cnn.com\/2018\/12\/20\/uk\/gatwick-airport-drones-gbr-intl",
+                            "title": "London\u2019s Gatwick Airport shut for over 17 hours in unprecedented drone attack | CNN",
+                            "url": "https:\/\/www.cnn.com\/2018\/12\/20\/uk\/gatwick-airport-drones-gbr-intl",
+                            "publishedDate": "2018-12-20T08:16:35.000Z",
+                            "author": "Sheena McKenzie, Gianluca Mezzofiore",
+                            "highlights": [
+                                "Updated Dec 20, 2018, 7:50 PM ET Published Dec 20, 2018, 3:16 AM ET\n\n...\n\nThe United Kingdom\u2019s second-biggest airport has been closed on one of the year\u2019s busiest days for travel after drone sightings, which police have described as a \u201cdeliberate act.\u201d \n\n London\u2019s Gatwick Airport has been closed since 9 p.m. Wednesday \u2013 bar a brief reprieve of 45 minutes early Thursday \u2013 after drones were spotted near the airfield. \n\n Passengers due to fly on Thursday evening or Friday were being told not to go to the airport without first checking the status of the flight with the appropriate airline. \n\n Police were still on the hunt for the drone operators who have brought the airport to a standstill, causing travel chaos for hundreds of thousands of passengers just days before Christmas. \n\n \u201cEach time we believe we get close to the operator, the drone disappears; when we look to reopen the airfield, the drone reappears,\u201d Sussex Police Superintendent Justin Burtenshaw told the UK\u2019s Press"
+                            ],
+                            "image": "https:\/\/media.cnn.com\/api\/v1\/images\/stellar\/prod\/181220085952-02-gatwick-drone-closure-1220.jpg?q=x_201,y_327,h_1510,w_2683,c_crop\/w_800"
+                        },
+                        {
+                            "id": "https:\/\/www.reuters.com\/article\/us-britain-drones-gatwick\/passengers-face-days-of-delays-as-drones-halt-london-gatwick-flights-idUSKCN1OI2TN\/?feedName=worldNews&feedType=RSS",
+                            "title": "Drones paralyze British airport, grounding Christmas travelers",
+                            "url": "https:\/\/www.reuters.com\/article\/us-britain-drones-gatwick\/passengers-face-days-of-delays-as-drones-halt-london-gatwick-flights-idUSKCN1OI2TN\/?feedName=worldNews&feedType=RSS",
+                            "publishedDate": "2018-12-20T23:22:35.000Z",
+                            "author": "Sarah Young",
+                            "highlights": [
+                                "LONDON (Reuters) - Britain sent troops to its second-biggest airport after an unprecedented attempt to cripple Christmas travel with large drones forced all flights to be canceled on Thursday.\n\nAs thousands of passengers waited at Gatwick Airport, south of London, police hunted unsuccessfully for the operators of the large drones which reappeared near the airfield every time the airport tried to reopen the runway.\n\nPolice said there was no indication of a terrorism motive behind the devices, which first appeared on Wednesday night.\n\n\"The assessment earlier on today was that we wouldn't be using firearms,\" Detective Chief Superintendent Jason Tingley said late on Thursday. \"This is continually reviewed so you will know and have seen that we have firearm officers deployed.\"\n\nEurope's air traffic control agency Eurocontrol said the airport would remain closed until 0600 GMT on Friday.\n\nThe armed forces were also deployed to help resolve the situation.\n\n\"We are there to assist and do"
+                            ],
+                            "image": "https:\/\/www.reuters.com\/pf\/resources\/images\/reuters\/reuters-default.webp?d=203"
+                        },
+                        {
+                            "id": "https:\/\/www.flightradar24.com\/blog\/flight-tracking-news\/major-incident\/unauthorized-drones-at-gatwick-airport-force-airport-closure\/",
+                            "title": "Unauthorized Drones at Gatwick Airport Force Airport Closure | Flightradar24 Blog",
+                            "url": "https:\/\/www.flightradar24.com\/blog\/flight-tracking-news\/major-incident\/unauthorized-drones-at-gatwick-airport-force-airport-closure\/",
+                            "publishedDate": "2018-12-20T19:04:01.000Z",
+                            "author": "Ian Petchenik",
+                            "highlights": [
+                                "# Unauthorized Drones at Gatwick Airport Force Airport Closure\n\n \n\n Ian Petchenik \n\n- Updated: November 19, 2025 \n\nUnauthorized drone activity at Gatwick Airport has forced the airport to halt operations for much of Thursday, 20 December and disruptions are expected to continue through Friday, 21 December. The drone flights have led to over 100 diverted flights since 2100 UTC 19 December and over 550 flights have been canceled at Gatwick during the busy pre-Christmas travel period.\n\n## Diversions and cancellations\n\nOver 100 flights have diverted away from Gatwick since late Wednesday evening, with Stansted taking in the most and aircraft diverting as far away as Amsterdam, Paris, and Shannon.\n\n> These statistics will be updated as flights continue to divert.\n\nDiversions from Gatwick through late afternoon 20 December.\n\nNearly 600 flights have already been canceled today and that number is expected to rise as the airport will remain closed until at least 06:00 UTC on 21 December."
+                            ],
+                            "image": "https:\/\/www.flightradar24.com\/blog\/wp-content\/uploads\/2018\/12\/Gatwick_Airport_Drones.jpg"
+                        },
+                        {
+                            "id": "https:\/\/www.theguardian.com\/uk-news\/live\/2018\/dec\/20\/gatwick-airport-drone-travel-chaos-disruption-live-updates?page=with%3Ablock-5c1c1862e4b0cebe76178db4",
+                            "title": "Thousands forced to spend night at airport as chaos continues  \u2013 as it happened | Gatwick airport | The Guardian",
+                            "url": "https:\/\/www.theguardian.com\/uk-news\/live\/2018\/dec\/20\/gatwick-airport-drone-travel-chaos-disruption-live-updates?page=with%3Ablock-5c1c1862e4b0cebe76178db4",
+                            "publishedDate": "2018-12-21T02:47:07.000Z",
+                            "author": "Matthew Weaver, Nadeem Badshah, Kate Lyons, Haroon Siddique, Helena Smith",
+                            "highlights": [
+                                "Updated 20 Dec 2018\n\nKate Lyons, Haroon Siddique, Matthew Weaver and Nadeem Badshah\n\nThu 20 Dec 2018 21.47 EST\n\n...\n\n## Drone spotted 'within the last hour'\n\nGatwick will remain closed for the rest of the night after drone activity was reported \u201cwithin the last hour\u201d, its chief operating officer Chris Woodroofe said.\n\n\u201cWe will review overnight whether there is any potential to open tomorrow,\u201d he added.\n\n> \u201cThe last 24 hours have been very difficult for the airport. 120,00 passengers were due to fly out between 9pm last night when we closed the airport and today and those passengers have not flown anywhere because we have drone activity. Within the last hour we have had drone activity.\n\n...\n\nThe number of cancelled flights today now stands at 657 out of 760 that were scheduled.\n\nFurther disruption is expected tomorrow sadly with Gatwick advising passengers not to come to the airport."
+                            ],
+                            "image": "https:\/\/i.guim.co.uk\/img\/media\/add1d076aedeced6e2fc34f05cd64dbdd00e1266\/0_396_6299_3779\/master\/6299.jpg?width=1200&height=630&quality=85&auto=format&fit=crop&precrop=40:21,offset-x50,offset-y0&overlay-align=bottom%2Cleft&overlay-width=100p&overlay-base64=L2ltZy9zdGF0aWMvb3ZlcmxheXMvdGctbGl2ZS5wbmc&enable=upscale&s=8cc11e3dceb465125fa2e0ff5327a48b"
+                        },
+                        {
+                            "id": "https:\/\/www.theguardian.com\/uk-news\/2018\/dec\/19\/gatwick-flights-halted-after-drone-sighting",
+                            "title": "Military called in to help with Gatwick drone crisis | Gatwick airport | The Guardian",
+                            "url": "https:\/\/www.theguardian.com\/uk-news\/2018\/dec\/19\/gatwick-flights-halted-after-drone-sighting",
+                            "publishedDate": "2018-12-20T17:02:22.000Z",
+                            "author": "Matthew Weaver",
+                            "highlights": [
+                                "Matthew Weaver, Damien Gayle , Patrick Greenfield and Frances Perraudin\n\nThu 20 Dec 2018 12.02 EST\n\nFirst published on Wed 19 Dec 2018 18.16 EST\n\nThe army has been called in to help with the ongoing crisis at Gatwick airport, where drones flying near the runway have kept planes grounded for more than 24 hours.\n\nThe airport has been closed since Wednesday night, when the devices were repeatedly flown over the airfield in what police and the airport described as a deliberate attempt to disrupt flights.\n\nTens of thousands of travellers have been affected, with 110,000 passengers on 760 flights due to fly on Thursday. People camped out overnight at Gatwick, waiting for news of whether the airport would reopen on Friday.\n\nAt around 9:30pm on Thursday Gatwick\u2019s chief operating officer Chris Woodroofe said the airport would be reviewing the situation overnight to see \u201cwhether there is any potential to open tomorrow\u201d but they are \u201cworking up contingency plans all the way through to no flights"
+                            ],
+                            "image": "https:\/\/i.guim.co.uk\/img\/media\/e1c7b8e1285707215f1e31279c858da60793ee5e\/0_658_2625_1575\/master\/2625.jpg?width=1200&height=630&quality=85&auto=format&fit=crop&precrop=40:21,offset-x50,offset-y0&overlay-align=bottom%2Cleft&overlay-width=100p&overlay-base64=L2ltZy9zdGF0aWMvb3ZlcmxheXMvdGctYWdlLTIwMTgucG5n&enable=upscale&s=8d3494d8ac072b4f28b89506017ed56a"
+                        }
+                    ],
+                    "searchTime": 520.1,
+                    "costDollars": {
+                        "total": 0.007,
+                        "search": {
+                            "neural": 0.007
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "event": {
+                "id": 6,
+                "airport_code": null,
+                "country": "Iceland",
+                "event_type": "volcanic_ash_airspace_closure",
+                "event_start": "2010-04-14",
+                "event_end": "2010-04-23",
+                "description": "Eyjafjallajokull eruption ash cloud led to closure of most European airspace from 14 April 2010",
+                "source_url": "https:\/\/www.eurocontrol.int\/sites\/default\/files\/article\/attachments\/201004-ash-impact-on-traffic.pdf",
+                "domain": "www.eurocontrol.int",
+                "grade": "official_record"
+            },
+            "query": "volcanic ash airspace closure Iceland",
+            "dateRange": {
+                "start": "2010-04-07",
+                "end": "2010-05-23"
+            },
+            "result": {
+                "status": 200,
+                "latency_ms": 1191.63,
+                "data": {
+                    "requestId": "9dddb77c39f913fbbb73359d5683bcc1",
+                    "resolvedSearchType": "",
+                    "results": [
+                        {
+                            "id": "https:\/\/www.france24.com\/en\/20100423-iceland-turn-forced-close-its-airport-due-ash",
+                            "title": "Volcano forces Iceland to join European airport closures - France 24",
+                            "url": "https:\/\/www.france24.com\/en\/20100423-iceland-turn-forced-close-its-airport-due-ash",
+                            "publishedDate": "2010-04-23T04:38:23.000Z",
+                            "author": "NEWS WIRES",
+                            "highlights": [
+                                "# Volcano forces Iceland to join European airport closures\n\n Iceland, which was able to keep its airports open while other European airlines were grounded due to ash from its volcanic eruption, is now closing its airspace because of a change in wind direction. \n\nIssued on: 23\/04\/2010 - 06:38 Modified: 23\/04\/2010 - 13:30\n\n By: \n\n NEWS WIRES\n\n...\n\nREUTERS - Iceland, able to keep its airports open while European airlines were grounded due to ash from its volcanic eruption, is now closing its airspace because of a change in wind direction, authorities said on Thursday.\n\nThe eruption of the volcano under the Eyjafjallajokull glacier, about 120 km (75 miles) southeast of the capital Reykjavik, caused six days of travel chaos for Europe as it spewed ash miles into the air.\n\nEuropean airlines have now started flying again, but Iceland is just about to close after the wind changed direction and started blowing ash east towards the capital and its airport.\n\n\"With a view to the ash distribution forecast for Friday April 23 it can be expected that the flight zone for Keflavik and Reykjavik Airports will be closed for a certain period of time,\" the aviation authority said in a statement.\n\n\"This is for the first time that the flight zone around the two Icelandic international airports has closed since the beginning of the eruption ...,\" it said, referring to a first eruption in March which presaged the current, larger eruption.\n\nIceland, despite being home to the volcano which caused so much trouble for European travellers, had not been affected by the ash from the volcano as the wind had been taking it away from the island, south to the rest of Europe.\n\nThe website of Keflavik airport, the main international airport serving Reykjavik, showed a series of flights being cancelled for Friday, as well as several flights being brought up to 0500 GMT, before the expected flight ban from 0600 GMT."
+                            ],
+                            "image": "https:\/\/s.france24.com\/media\/display\/e4523038-0aa7-11e9-a384-005056a964fe\/w:1280\/p:16x9\/volcan-islande-m.jpg"
+                        },
+                        {
+                            "id": "https:\/\/www.cbc.ca\/news\/world\/ash-forces-iceland-airport-closure-1.878391",
+                            "title": "Ash forces Iceland airport closure | CBC News",
+                            "url": "https:\/\/www.cbc.ca\/news\/world\/ash-forces-iceland-airport-closure-1.878391",
+                            "publishedDate": "2010-04-23T13:51:42.000Z",
+                            "author": "CBC News",
+                            "highlights": [
+                                "# Ash forces Iceland airport closure\n\nAirspace over Iceland's main international airport was shut as shifting winds blew ash from the Eyjafjallajokull volcano west toward the capital of Reykjavik.\n\nCBC News \u00b7 Posted: Apr 23, 2010 9:51 AM EDT | Last Updated: April 23, 2010\n\n## Social Sharing\n\nAirspace over Iceland's main international airport was shut Friday as shifting winds blew ash from the Eyjafjallajokull volcano west toward the capital of Reykjavik.\n\nThe closure marks the first time since the volcano's April 14 eruption that the airport has been shut. Flights on Icelandair that normally stop in Iceland were rerouted through Glasgow.\n\nIt was a different story in Europe, where Eurocontrol, the air traffic agency, said flight operations were expected to proceed normally. About 29,000 flights were scheduled Friday.\n\nEurope's airspace was almost ash-free on Friday, and all of Britain's airspace was open after four small airports in northwestern Scotland were cleared to resume operations.\n\nThousands of European flights had to be cancelled during the past week when winds blew the ash cloud over the continent. About 100,000 flights were halted, at an estimated loss to airlines of about $2 billion."
+                            ],
+                            "image": "https:\/\/i.cbc.ca\/ais\/1.470050,1779228420409\/full\/max\/0\/default.jpg?im=Crop%2Crect%3D%280%2C0%2C1280%2C720%29%3BResize%3D620"
+                        },
+                        {
+                            "id": "https:\/\/www.france24.com\/en\/20100415-iceland-volcanic-ash-cloud-grounds-european-air-traffic",
+                            "title": "Volcanic ash cloud grounds flights across Europe - France 24",
+                            "url": "https:\/\/www.france24.com\/en\/20100415-iceland-volcanic-ash-cloud-grounds-european-air-traffic",
+                            "publishedDate": "2010-04-15T18:27:05.000Z",
+                            "author": "NEWS WIRES",
+                            "highlights": [
+                                "Thousands of flights were cancelled Thursday after a cloud of volcanic ash from Iceland blanketed northern Europe, forcing airports to close. Europe's air traffic control agency said planes would be grounded for the next 48 hours. \n\nIssued on: 15\/04\/2010 - 20:27 Modified: 16\/04\/2010 - 04:00\n\n By: \n\n NEWS WIRES \n\nAFP - A huge cloud of ash from an Icelandic volcano covered northern Europe on Thursday, grounding thousands of flights as countries imposed the biggest airspace closure since the September 11 attacks.\n\nFallout from the Eyjafjallajokull volcano in southeast Iceland could take several days to clear, experts warned, after the eruption had already melted the 250 metre (820 feet) thick glacier around it, causing severe floods.\n\nWithout thousands stranded in airports around the world, Eurocontrol, the European air traffic control group, said planes would stay grounded for at least 48 hours.\n\nIt estimated between 4,000 and 5,000 flights were affected on Thursday as grey ash from the second major eruption in Iceland in less than a month blew across the Atlantic, closing major airports more than 1,000 miles (1,700 kilometres) away.\n\nBelgium, Britain, Denmark, the Netherlands, Norway and Sweden all shut down their airspace because the ash was a threat to jet engines and visibility. There was also major disruption in Finland, France, Germany and Spain.\n\nNorwegian Transport Minister Magnhild Meltveit Kleppa said the \"airspace will be closed tomorrow (Friday) too, and the outlook for the next two-three days is not good\".\n\n...\n\nThe ash drifted at an altitude of about 5.0-6.0 miles (8.0-10 kilometers) and could not been seen from the ground. But experts said it posed a major threat to air traffic.\n\nIn the past 20 years, there have been 80 recorded encounters between aircraft and volcanic clouds, causing the near-loss of two Boeing 747s with almost 500 people on board and damage to 20 other planes, experts said.\n\nThe prevailing winds meant that Icelandic airports remained open.\n\n\"Flights to and from Iceland are still OK. The wind is blowing the ash to the east,\" Hjordis Gudmundsdottir of the Icelandic Airport Authority told AFP."
+                            ],
+                            "image": "https:\/\/s.france24.com\/media\/display\/d7eec330-0aa5-11e9-b860-005056a964fe\/w:1280\/p:16x9\/grounded-flights_0.jpg"
+                        },
+                        {
+                            "id": "https:\/\/www.independent.co.uk\/travel\/news-and-advice\/european-countries-close-airspace-due-to-volcanic-ash-5535531.html",
+                            "title": "European countries close airspace due to volcanic ash | The Independent | The Independent",
+                            "url": "https:\/\/www.independent.co.uk\/travel\/news-and-advice\/european-countries-close-airspace-due-to-volcanic-ash-5535531.html",
+                            "publishedDate": "2010-04-17T23:00:00.000Z",
+                            "author": "Afp",
+                            "highlights": [
+                                "Afp \n\nSunday 18 April 2010 00:00 BST\n\nAir traffic remained seriously disrupted across Europe Sunday as a cloud of ash released from Iceland's volcanic eruption forced many countries to close their airspace.\n\nFollowing is a list of airspace disruptions across the continent.\n\n...\n\nICELAND: Airports remain open.\n\nIRELAND: Airspace closed until 1200 GMT Monday."
+                            ]
+                        },
+                        {
+                            "id": "https:\/\/www.icelandreview.com\/news\/icelandic-airports-close-because-volcanic-ash\/",
+                            "title": "Icelandic Airports Close Because of Volcanic Ash",
+                            "url": "https:\/\/www.icelandreview.com\/news\/icelandic-airports-close-because-volcanic-ash\/",
+                            "publishedDate": "2010-04-23T08:53:57.000Z",
+                            "author": "York Underwood",
+                            "highlights": [
+                                "# Icelandic Airports Close Because of Volcanic Ash\n\nBy Iceland Review April 23, 2010 No Comments 2 Mins Read\n\n Keflav\u00edk International Airport was closed this morning because of the ash cloud from the volcanic eruption in Eyjafjallaj\u00f6kull glacier. The wind direction has changed and the ash cloud is now blowing across southwest Iceland, although little or no ash fall is predicted in Iceland\u2019s capital. \n\n \n\n Keflav\u00edk International Airport. Copyright: Icelandic Photo Agency. \n\n The closure affects all international flights of the Icelandic airlines, Icelandair and Iceland Express. Reykjav\u00edk domestic airport was also closed earlier this morning but flights to domestic destinations have now resumed, ruv.is reports. \n\n The flight ban at Keflav\u00edk took effect at 5:30 am this morning. Some departure times were moved ahead because of it and arrivals will be redirected to other airports in Iceland. An Iceland Express plane with 137 passengers from Alicante landed in Akureyri last night. \n\n Four Icelandair passenger planes from the US were supposed to arrive in Keflav\u00edk this morning. They will now fly to Iceland with a stopover in Glasgow. A plane with 180 passengers from Glasgow will land in Akureyri around 7 pm tonight."
+                            ]
+                        },
+                        {
+                            "id": "https:\/\/www.sbs.com.au\/news\/article\/iceland-airports-close-again\/2vp3mqjvq",
+                            "title": "Iceland airports close again | SBS News",
+                            "url": "https:\/\/www.sbs.com.au\/news\/article\/iceland-airports-close-again\/2vp3mqjvq",
+                            "publishedDate": "2010-04-27T23:21:50.000Z",
+                            "highlights": [
+                                "# Iceland airports close again\n\n## Iceland's main airports have closed again, just a day after reopening to international traffic, as a cloud of volcanic ash continues to hover over the country.\n\n2 min read\n\nPublished 28 April 2010 9:21am\n\nUpdated 23 August 2013 2:09pm\n\nSource: AFP\n\n Iceland's main airports closed again on Tuesday, just a day after reopening to international traffic, as a cloud of volcanic ash continued to hover over the country, an aviation official said.\n\n \"It looks like all international airports will not be clear for take-off and landing tonight,\" Civil Aviation Administration spokeswoman Hjordis Gudmundsdottir told AFP.\n\n The main Keflavik airport had shut early morning due to high concentrations of ash, while the smaller Reykjavik airport closed shortly after that, she said.\n\n The Akureyri Airport in the north of the country, where all international flights were re-routed over the weekend, was still open, Gudmundsdottir said, adding however that \"it looks like that airport too will close tonight.\"\n\n The cloud of ash still spewing from the Eyjafjoell volcano that disrupted flights across Europe for days earlier this month was lying thick over the coastal areas, she said.\n\n \"Right now, all the (four) international airports are in the cloud,\" Gudmundsdottir said.\n\n The airport closures could be short-lived though, she added, pointing out that aviation officials hoped to reopen Keflavik early on Wednesday.\n\n The Eyjafjoell volcano, which began erupting on April 14, was still active on Tuesday but spewing only a small amount of ash."
+                            ],
+                            "image": "https:\/\/assets.sbs.com.au\/dims4\/default\/f4be107\/2147483647\/strip\/true\/crop\/450x253+0+42\/resize\/1280x720!\/quality\/90\/?url=https%3A%2F%2Fsbs-au-brightspot.s3.ap-southeast-2.amazonaws.com%2Fdrupal%2Fnews%2Fpublic%2Fimages%2Fs%2Fi%2Fsite_1_rand_1714636844_volcano_ash_100416_l_aap.jpg"
+                        },
+                        {
+                            "id": "https:\/\/www.icelandreview.com\/news\/volcanic-ash-closes-airports-iceland-again\/",
+                            "title": "Volcanic Ash Closes Airports in Iceland Again",
+                            "url": "https:\/\/www.icelandreview.com\/news\/volcanic-ash-closes-airports-iceland-again\/",
+                            "publishedDate": "2010-04-27T08:26:18.000Z",
+                            "author": "York Underwood",
+                            "highlights": [
+                                "By Iceland Review April 27, 2010 No Comments 2 Mins Read\n\n All flights with domestic airline Air Iceland have been postponed until the afternoon because of the ash from the volcanic eruption in Eyjafjallaj\u00f6kull. It looks as if the same will apply to flights to and from Keflav\u00edk International Airport. \n\n \n\n Both Icelandair and Iceland Express moved their morning flights forward. \n\n Both Icelandair and Iceland Express reacted to the ash distribution forecast last night by moving their morning flights forward. Four airplanes took off from Keflav\u00edk at 4 am and two at 6 am, visir.is reports. \n\n It is currently unclear whether airplanes scheduled to land at Keflav\u00edk later today will have to be redirected to Akureyri in north Iceland. \n\n Air Iceland will reassess the situation this afternoon. Domestic airline Eagle Air has also postponed its morning flights to Saud\u00e1rkr\u00f3kur, H\u00f6fn and B\u00edldudalur but, like Air Iceland, will reassess the situation in the afternoon. \n\n Ash distribution forecasts can be followed on www.vedur.is."
+                            ]
+                        },
+                        {
+                            "id": "https:\/\/www.bbc.co.uk\/worldservice\/news\/2010\/04\/100415_volcanic_ash_sl.shtml",
+                            "title": "BBC World Service - News - Volcanic ash from Iceland halts flights in Northern Europe",
+                            "url": "https:\/\/www.bbc.co.uk\/worldservice\/news\/2010\/04\/100415_volcanic_ash_sl.shtml",
+                            "publishedDate": "2010-04-15T10:14:00.000Z",
+                            "highlights": [
+                                "Ash from a volcanic eruption in Iceland has paralysed air transport across much of Northern Europe.\n\nIn an unprecedented move, Britain has closed its entire airspace to all but emergency services until at least Friday morning.\n\nSimilar restrictions have grounded planes in Ireland, Norway, Denmark, Sweden, Finland, Belgium and the Netherlands, with France also preparing to close many of its airports.\n\nThere are fears that the volcanic ash could damage aircraft engines."
+                            ]
+                        },
+                        {
+                            "id": "https:\/\/www.independent.co.uk\/travel\/news-and-advice\/volcanic-ash-hits-flights-worldwide-except-in-iceland-5534956.html",
+                            "title": "Volcanic ash hits flights worldwide - except in Iceland | The Independent | The Independent",
+                            "url": "https:\/\/www.independent.co.uk\/travel\/news-and-advice\/volcanic-ash-hits-flights-worldwide-except-in-iceland-5534956.html",
+                            "publishedDate": "2010-04-14T23:00:00.000Z",
+                            "author": "Afp",
+                            "highlights": [
+                                "Thursday 15 April 2010 00:00 BST\n\nHundreds of flights worldwide were cancelled Thursday as volcanic ash from Iceland swept across northern Europe, causing eight countries to close their airspace amid warnings of days of disruption.\n\nThousands of passengers from Hong Kong to Dublin were stranded as aviation chiefs decided it was too risky to send planes through the cloud of ash.\n\nThe volcanic eruption under the Eyjafjallajokull glacier Wednesday spewed out ash which blew towards Norway and Scotland, and by Thursday had drifted over Britain, Ireland, Scandanavia, Belgium, the Netherlands and France.\n\nAlthough not visible from the ground, volcanic ash can be highly dangerous for aircraft, clogging up the engines and reducing visibility, experts warn.\n\n...\n\nNorway was the first to ground its flights on Wednesday evening, and a wave of flight cancellations followed before air traffic controllers decided to close British and Irish airspace to all non-emergency flights from 1100 GMT.\n\n\"NATS advises that these restrictions will remain in place in UK-controlled airspace until 0700 tomorrow, Friday 16 April, at the earliest,\" said the National Air Traffic Services, which manages British airspace.\n\n...\n\nNorway, Sweden and Denmark also closed their airspace, Finland halted most air traffic - although Helsinki airport remained open - and Belgian, Dutch and French airspace was progressively shut down during the day.\n\n...\n\nIcelandic airports, however, reported no problems.\n\n\"The wind is blowing the ash to the east,\" Hjordis Gudmundsdottir of the Icelandic Airport Authority told AFP, adding: \"It's amazing really.\"\n\n...\n\n\"This is because if volcanic ash particles are ingested into a jet engine, they accumulate and clog the engines with molten glass,\" he said."
+                            ],
+                            "image": "https:\/\/static.independent.co.uk\/static-assets\/images\/newsletters\/AnnabelGrossman1_1.png"
+                        },
+                        {
+                            "id": "https:\/\/science.nasa.gov\/earth\/earth-observatory\/eruption-of-eyjafjallajokull-volcano-iceland-43684\/",
+                            "title": "Eruption of Eyjafjallaj\u00f6kull Volcano, Iceland - NASA Science",
+                            "url": "https:\/\/science.nasa.gov\/earth\/earth-observatory\/eruption-of-eyjafjallajokull-volcano-iceland-43684\/",
+                            "publishedDate": "2010-04-16T12:42:10.000Z",
+                            "author": "NASA Earth Observatory",
+                            "highlights": [
+                                "NASA Earth Observatory\n\nApr 16, 2010\n\nApril 16, 2010\n\nAsh from Iceland\u2019s erupting Eyjafjallaj\u00f6kull Volcano had drifted over northern Europe by April 16, 2010. The brown ash is mixed with clouds in this photo-like image taken by the Moderate Resolution Imaging Spectroradiometer (MODIS) on NASA\u2019s Terra satellite at 12:45 p.m. local time (GMT +2). The visible ash sweeps in an arc across the Netherlands, Germany, Poland, and Russia. It is likely that the clouds mask additional ash.\n\nThe airborne ash grounded flights across much of northern and western Europe starting on April 15. As the ash moved south, more countries began to close their airspace. Fine volcanic ash can clog jet engines, causing the engines to stall. Many airports anticipated remaining closed through Saturday, April 17, reported BBC News. Ash had been reported over Norway, Sweden, northwestern Russia, northern Poland, northern Germany, northern France, and the southern United Kingdom, said the Icelandic Met Office.\n\nEyjafjallaj\u00f6kull began its eruption on March 20, 2010, after 187 years of quiet. On April 14, the volcano began a more forceful eruption, emitting plumes of ash. As of April 16, the eruption was still ongoing, with ash reaching heights of four to five kilometers, said the Icelandic Met Office."
+                            ],
+                            "image": "https:\/\/assets.science.nasa.gov\/dynamicimage\/assets\/science\/esd\/eo\/images\/imagerecords\/43000\/43684\/Germany_TMO_2010106.jpg?w=720&h=360&fit=clip"
+                        }
+                    ],
+                    "searchTime": 486.4,
+                    "costDollars": {
+                        "total": 0.007,
+                        "search": {
+                            "neural": 0.007
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "summary": []
+}
