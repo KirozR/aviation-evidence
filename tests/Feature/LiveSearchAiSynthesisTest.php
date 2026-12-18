@@ -423,6 +423,7 @@ class LiveSearchAiSynthesisTest extends TestCase
         $approval = $this->actingAs($user)->post('/search/live/approve', [
             'report_token' => $token,
             'reviewed' => '1',
+            'dates_confirmed' => 'accepted',
             'source_url' => $source['url'],
             'event_type' => 'airline_strike',
             'description' => 'Human-reviewed event description',

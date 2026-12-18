@@ -184,6 +184,7 @@ class LiveSearchApprovalTest extends TestCase
         return array_merge([
             'report_token' => $result['report_token'] ?? '',
             'reviewed' => '1',
+            'dates_confirmed' => 'accepted',
             'source_url' => $source['url'] ?? '',
             'event_type' => 'airline_strike',
             'description' => 'Human-reviewed description',
@@ -229,6 +230,9 @@ class LiveSearchApprovalTest extends TestCase
         $response->assertOk();
         $response->assertSee('Review and add to EoC');
         $response->assertSee('I reviewed the linked sources.');
+        $response->assertSee('name="dates_confirmed"', false);
+        $response->assertSee('value="accepted"', false);
+        $response->assertSee('I confirm the event start/end dates above are the event dates I reviewed');
         $response->assertSee('Country scope warning');
         $response->assertSee('Suggested EoC scope');
         $response->assertSee('Advisory only');
@@ -296,6 +300,35 @@ class LiveSearchApprovalTest extends TestCase
         $this->assertDatabaseCount('audit_log', 0);
         // A rejected submission does not burn the token.
         $this->assertNotNull(app(ReportTokenStore::class)->get($result['report_token']));
+    }
+
+    public function test_approval_without_dates_confirmation_is_rejected(): void
+    {
+        $this->makeNetherlandsAirports();
+        Http::fake(['news.google.com/*' => Http::response($this->amsReutersRss(), 200)]);
+        $user = $this->makeUser();
+        $result = $this->fetchReport($user, 'Did AMS airport have a strike on 5 June 2026?');
+
+        $missing = $this->approvalPayload($result);
+        unset($missing['dates_confirmed']);
+        $this->actingAs($user)
+            ->post('/search/live/approve', $missing)
+            ->assertSessionHasErrors('dates_confirmed');
+
+        $this->actingAs($user)
+            ->post('/search/live/approve', $this->approvalPayload($result, ['dates_confirmed' => '1']))
+            ->assertSessionHasErrors('dates_confirmed');
+
+        $this->assertDatabaseCount('eoc_events', 0);
+        $this->assertDatabaseCount('audit_log', 0);
+        // A rejected submission does not burn the token.
+        $this->assertNotNull(app(ReportTokenStore::class)->get($result['report_token']));
+
+        $this->actingAs($user)
+            ->post('/search/live/approve', $this->approvalPayload($result))
+            ->assertRedirect(route('search.live'));
+        $this->assertDatabaseCount('eoc_events', 1);
+        $this->assertDatabaseCount('audit_log', 1);
     }
 
     public function test_approval_without_token_or_with_unknown_token_is_rejected(): void
@@ -705,6 +738,7 @@ class LiveSearchApprovalTest extends TestCase
         $old = session('_old_input');
         $this->assertSame('Edits preserved by restore', $old['description']);
         $this->assertSame('airport_closure', $old['event_type']);
+        $this->assertSame('accepted', $old['dates_confirmed']);
         $this->assertArrayNotHasKey('report_token', $old);
         $this->assertArrayNotHasKey('tier_label', $old);
         $this->assertArrayNotHasKey('grade', $old);

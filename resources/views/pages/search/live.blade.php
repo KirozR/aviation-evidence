@@ -462,6 +462,7 @@
                         }
                     }
                     $selectedSourceOld = old('source_url', $defaultPrimaryUrl);
+                    $datesFromSources = (bool) ($r['date_range']['dates_from_sources'] ?? false);
                     $approvalGroups = [];
                     foreach ($r['sources'] as $sourceRow) {
                         $gid = (string) ($sourceRow['group_id'] ?? '');
@@ -507,14 +508,26 @@
 
                         <div class="grid gap-4 sm:grid-cols-2">
                             <label class="block">
-                                <span class="block text-xs font-medium text-gray-500 mb-1">Start date *</span>
+                                <span class="block text-xs font-medium text-gray-500 mb-1">Event start date *</span>
                                 <input type="date" name="start_date" value="{{ old('start_date', $r['suggested_scope']['date_from'] ?? '') }}" required class="w-full px-3 py-2 border rounded">
+                                @if($datesFromSources)
+                                    <span class="block text-xs text-amber-700 mt-1">Prefilled from source publication dates — replace with the reviewed event date.</span>
+                                @endif
                             </label>
                             <label class="block">
-                                <span class="block text-xs font-medium text-gray-500 mb-1">End date</span>
+                                <span class="block text-xs font-medium text-gray-500 mb-1">Event end date</span>
                                 <input type="date" name="end_date" value="{{ old('end_date', $r['suggested_scope']['date_to'] ?? '') }}" class="w-full px-3 py-2 border rounded">
+                                @if($datesFromSources)
+                                    <span class="block text-xs text-amber-700 mt-1">Prefilled from source publication dates — replace with the reviewed event date.</span>
+                                @endif
                             </label>
                         </div>
+                        @if($datesFromSources)
+                            <div class="bg-amber-50 border border-amber-200 rounded-md p-3 text-xs text-amber-900">
+                                <p class="font-semibold mb-1">Check the dates before approving</p>
+                                <p>The prefilled dates above come from source publication dates, not confirmed event dates. Replace them with the event dates you verified in the linked sources, then confirm the date checkbox below.</p>
+                            </div>
+                        @endif
 
                         <fieldset>
                             <legend class="block text-xs font-medium text-gray-500 mb-1">Primary source *</legend>
@@ -590,6 +603,11 @@
                         </fieldset>
 
                         <label class="flex items-start gap-2 text-sm font-medium bg-gray-50 border border-gray-200 rounded-md p-3">
+                            <input type="checkbox" name="dates_confirmed" value="accepted" required @checked(old('dates_confirmed') === 'accepted') class="mt-0.5">
+                            <span>I confirm the event start/end dates above are the event dates I reviewed — not merely source publication dates.</span>
+                        </label>
+
+                        <label class="flex items-start gap-2 text-sm font-medium bg-gray-50 border border-gray-200 rounded-md p-3">
                             <input type="checkbox" name="reviewed" value="1" required @checked(old('reviewed')) class="mt-0.5">
                             <span>I reviewed the linked sources.</span>
                         </label>
@@ -649,7 +667,14 @@
             </details>
         @endif
     @elseif($result && empty($result['question']))
-        @php $a = $result['analysis']; @endphp
+        @php
+            $a = $result['analysis'];
+            $reviewDateLabel = !empty($result['date']) ? ' on '.\Carbon\Carbon::parse($result['date'])->format('j F Y') : '';
+            $reviewQuestion = ($result['countryMode'] ?? false)
+                ? 'Were there nationwide disruptions in '.($result['countryName'] ?? 'this country').$reviewDateLabel.'?'
+                : 'Did '.$result['airportCode'].' airport have a disruption'.$reviewDateLabel.'?';
+            $reviewUrl = route('search.live', ['q' => $reviewQuestion]).'#approve-eoc';
+        @endphp
 
         <section class="bg-white p-6 rounded shadow mb-6">
             <h3 class="font-bold text-lg mb-3">@if($result['countryMode'] ?? false)Analytical Report — country-wide search: {{ $result['countryName'] }}@else Analytical Report — {{ $result['airportCode'] }}@if($result['airportName'] !== $result['airportCode']) ({{ $result['airportName'] }}) @endif @if($result['countryName']) · {{ $result['countryName'] }} @endif @endif</h3>
@@ -747,25 +772,33 @@
                         <a href="{{ $item['url'] }}" target="_blank" rel="noopener" class="text-blue-700 hover:underline">{{ $item['title'] }}</a>
                     </p>
                     <p class="text-xs text-gray-500 mt-1">
-                        {{ $item['engine'] }} · {{ $item['source'] }}@if(!empty($item['tierLabel'])) · <span class="font-semibold">{{ $item['tierLabel'] }}</span> @endif @if($item['date']) · {{ \Carbon\Carbon::parse($item['date'])->format('d/m/Y') }} @endif
+                        {{ $item['engine'] }} · {{ $item['source'] }}@if(!empty($item['tierLabel'])) · <span class="font-semibold">{{ $item['tierLabel'] }}</span> @endif @if(!empty($item['date'])) · {{ \Carbon\Carbon::parse($item['date'])->format('d/m/Y') }} @else · <span class="text-amber-700 font-medium">Date not stated</span> @endif
                     </p>
                     @if($item['snippet'])
                         <p class="text-sm text-gray-700 mt-1">{{ $item['snippet'] }}</p>
                     @endif
-                    <form method="POST" action="{{ route('search.live.save') }}" class="mt-2">
-                        @csrf
-                        <input type="hidden" name="airport_code" value="{{ $result['airportCode'] }}">
-                        <input type="hidden" name="country_code" value="{{ $result['countryCode'] ?? '' }}">
-                        <input type="hidden" name="title" value="{{ $item['title'] }}">
-                        <input type="hidden" name="url" value="{{ $item['url'] }}">
-                        <input type="hidden" name="domain" value="{{ $item['domain'] ?? '' }}">
-                        <input type="hidden" name="source" value="{{ $item['source'] }}">
-                        <input type="hidden" name="tier_label" value="{{ $item['tierLabel'] ?? '' }}">
-                        <input type="hidden" name="date" value="{{ $item['date'] ?? $result['date'] }}">
-                        <input type="hidden" name="search_date" value="{{ $result['date'] ?? '' }}">
-                        <input type="hidden" name="snippet" value="{{ $item['snippet'] }}">
-                        <button type="submit" class="text-xs bg-emerald-600 text-white px-2 py-1 rounded hover:bg-emerald-700">Confirm &amp; Add to EoC Database</button>
-                    </form>
+                    @if(!empty($item['date']))
+                        <form method="POST" action="{{ route('search.live.save') }}" class="mt-2">
+                            @csrf
+                            <input type="hidden" name="airport_code" value="{{ $result['airportCode'] }}">
+                            <input type="hidden" name="country_code" value="{{ $result['countryCode'] ?? '' }}">
+                            <input type="hidden" name="title" value="{{ $item['title'] }}">
+                            <input type="hidden" name="url" value="{{ $item['url'] }}">
+                            <input type="hidden" name="domain" value="{{ $item['domain'] ?? '' }}">
+                            <input type="hidden" name="source" value="{{ $item['source'] }}">
+                            <input type="hidden" name="tier_label" value="{{ $item['tierLabel'] ?? '' }}">
+                            <input type="hidden" name="date" value="{{ $item['date'] }}">
+                            <input type="hidden" name="search_date" value="{{ $result['date'] ?? '' }}">
+                            <input type="hidden" name="snippet" value="{{ $item['snippet'] }}">
+                            <button type="submit" class="text-xs bg-emerald-600 text-white px-2 py-1 rounded hover:bg-emerald-700">Confirm &amp; Add to EoC Database</button>
+                        </form>
+                    @else
+                        <p class="mt-2 text-xs bg-amber-50 border border-amber-200 rounded p-2 text-amber-900">
+                            Publication date not stated — quick-save is disabled without a publication date.
+                            <a href="{{ $reviewUrl }}" class="font-medium underline">Review in Live Search</a>
+                            to confirm the event dates in the report approval form.
+                        </p>
+                    @endif
                 </article>
             @empty
                 <p class="text-gray-500 text-sm">No live results returned by the free engines for this search.</p>
@@ -782,22 +815,30 @@
                             <a href="{{ $item['url'] }}" target="_blank" rel="noopener" class="text-blue-700 hover:underline">{{ $item['title'] }}</a>
                         </p>
                         <p class="text-xs text-gray-500 mt-1">
-                            {{ $item['engine'] }} · {{ $item['source'] }} · <span class="font-semibold">Unverified</span>
+                            {{ $item['engine'] }} · {{ $item['source'] }} · <span class="font-semibold">Unverified</span> @if(!empty($item['date'])) · {{ \Carbon\Carbon::parse($item['date'])->format('d/m/Y') }} @else · <span class="text-amber-700 font-medium">Date not stated</span> @endif
                         </p>
-                        <form method="POST" action="{{ route('search.live.save') }}" class="mt-2">
-                            @csrf
-                            <input type="hidden" name="airport_code" value="{{ $result['airportCode'] }}">
-                            <input type="hidden" name="country_code" value="{{ $result['countryCode'] ?? '' }}">
-                            <input type="hidden" name="title" value="{{ $item['title'] }}">
-                            <input type="hidden" name="url" value="{{ $item['url'] }}">
-                        <input type="hidden" name="domain" value="{{ $item['domain'] ?? '' }}">
-                            <input type="hidden" name="source" value="{{ $item['source'] }}">
-                            <input type="hidden" name="tier_label" value="Unverified">
-                            <input type="hidden" name="date" value="{{ $item['date'] ?? $result['date'] }}">
-                            <input type="hidden" name="search_date" value="{{ $result['date'] ?? '' }}">
-                            <input type="hidden" name="snippet" value="{{ $item['snippet'] }}">
-                            <button type="submit" class="text-xs bg-amber-600 text-white px-2 py-1 rounded hover:bg-amber-700">Add as Unverified Lead</button>
-                        </form>
+                        @if(!empty($item['date']))
+                            <form method="POST" action="{{ route('search.live.save') }}" class="mt-2">
+                                @csrf
+                                <input type="hidden" name="airport_code" value="{{ $result['airportCode'] }}">
+                                <input type="hidden" name="country_code" value="{{ $result['countryCode'] ?? '' }}">
+                                <input type="hidden" name="title" value="{{ $item['title'] }}">
+                                <input type="hidden" name="url" value="{{ $item['url'] }}">
+                                <input type="hidden" name="domain" value="{{ $item['domain'] ?? '' }}">
+                                <input type="hidden" name="source" value="{{ $item['source'] }}">
+                                <input type="hidden" name="tier_label" value="Unverified">
+                                <input type="hidden" name="date" value="{{ $item['date'] }}">
+                                <input type="hidden" name="search_date" value="{{ $result['date'] ?? '' }}">
+                                <input type="hidden" name="snippet" value="{{ $item['snippet'] }}">
+                                <button type="submit" class="text-xs bg-amber-600 text-white px-2 py-1 rounded hover:bg-amber-700">Add as Unverified Lead</button>
+                            </form>
+                        @else
+                            <p class="mt-2 text-xs bg-amber-50 border border-amber-200 rounded p-2 text-amber-900">
+                                Publication date not stated — quick-save is disabled without a publication date.
+                                <a href="{{ $reviewUrl }}" class="font-medium underline">Review in Live Search</a>
+                                to confirm the event dates in the report approval form.
+                            </p>
+                        @endif
                     </article>
                 @endif
             @endforeach

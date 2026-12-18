@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Airport;
 use App\Models\Country;
+use App\Models\EocEvent;
 use App\Models\User;
 use App\Services\Search\ReportTokenStore;
 use Carbon\Carbon;
@@ -277,6 +278,10 @@ class LiveSearchMissingDateTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Research Report');
+        $response->assertSee('name="dates_confirmed"', false);
+        $response->assertSee('value="accepted"', false);
+        $response->assertSee('Check the dates before approving');
+        $response->assertSee('Prefilled from source publication dates');
 
         $report = $response->viewData('result')['report'];
 
@@ -354,5 +359,69 @@ class LiveSearchMissingDateTest extends TestCase
             'Suggested dates use source publication dates because no event dates were given — confirm before saving.',
             $report['gaps']
         );
+    }
+
+    public function test_approval_of_undated_source_uses_reviewed_event_dates_and_never_prefilled_source_dates(): void
+    {
+        $this->makeNetherlandsAirports();
+        $recent = now()->subDays(10)->toDateString();
+        $eventDate = now()->subDays(12)->toDateString();
+
+        $rss = $this->rss([
+            $this->item(
+                'Amsterdam Schiphol Airport strike disrupts flights',
+                'https://news.google.com/rss/articles/md-approval-dated-reuters',
+                $recent,
+                'Reuters',
+                'https://www.reuters.com',
+                'Flights at AMS Amsterdam Airport Schiphol were cancelled amid a strike.'
+            ),
+            $this->item(
+                'Amsterdam airport strike hits travelers',
+                'https://news.google.com/rss/articles/md-approval-undated-reuters',
+                null,
+                'Reuters',
+                'https://www.reuters.com',
+                'Flights at AMS Amsterdam Airport Schiphol disrupted by strike action.'
+            ),
+        ]);
+        Http::fake(['news.google.com/*' => Http::response($rss, 200)]);
+        $user = $this->makeUser();
+
+        $response = $this->actingAs($user)->get($this->askUrl('Did AMS airport have a strike?'));
+        $response->assertOk();
+        $response->assertSee('Check the dates before approving');
+        $response->assertSee('Prefilled from source publication dates');
+
+        $result = $response->viewData('result');
+        $report = $result['report'];
+        $this->assertTrue($report['date_range']['dates_from_sources']);
+        $this->assertSame($recent, $report['suggested_scope']['date_from']);
+        $undated = collect($report['sources'])->firstWhere('url', 'https://news.google.com/rss/articles/md-approval-undated-reuters');
+        $this->assertNotNull($undated);
+        $this->assertTrue($undated['dateMissing']);
+        $this->assertNull($undated['date']);
+
+        $this->actingAs($user)
+            ->post('/search/live/approve', [
+                'report_token' => $result['report_token'],
+                'reviewed' => '1',
+                'dates_confirmed' => 'accepted',
+                'source_url' => $undated['url'],
+                'event_type' => 'airline_strike',
+                'description' => 'Reviewer-confirmed event dates for undated source.',
+                'start_date' => $eventDate,
+                'end_date' => $eventDate,
+                'scope' => 'airport',
+                'airports' => ['AMS'],
+            ])
+            ->assertRedirect(route('search.live'));
+
+        $event = EocEvent::firstOrFail();
+        $this->assertSame($eventDate, $event->start_date->format('Y-m-d'));
+        $this->assertSame($eventDate, $event->end_date->format('Y-m-d'));
+        $this->assertNotSame($recent, $event->start_date->format('Y-m-d'));
+        $this->assertSame('reputable_reporting', $event->grade);
+        $this->assertTrue($event->is_verified);
     }
 }

@@ -135,9 +135,12 @@ class LiveSearchController extends Controller
             'source' => 'nullable|string|max:255',
             'tier_label' => 'nullable|in:Official,Reputable,Local news,Unverified',
             'domain' => 'nullable|string|max:255',
-            'date' => 'nullable|date',
+            'date' => 'required|date',
             'search_date' => 'nullable|date',
             'snippet' => 'nullable|string|max:1000',
+        ], [
+            'date.required' => 'A publication date is required to add a result to the EoC database. Undated results cannot be quick-saved; review them in a Live Search report instead.',
+            'date.date' => 'Enter a valid publication date for this result.',
         ]);
 
         $code = strtoupper((string) ($validated['airport_code'] ?? ''));
@@ -173,14 +176,18 @@ class LiveSearchController extends Controller
         };
         $isVerified = $grade !== 'unverified_lead';
 
-        // Span the article date and the searched date: news reports are
-        // warnings/follow-ups published days around the disruption, and
-        // the claim checker only matches events covering the flight date.
-        $articleDate = ! empty($validated['date']) ? Carbon::parse($validated['date'])->toDateString() : null;
+        // Span the article's own publication date and the searched date:
+        // news reports are warnings/follow-ups published days around the
+        // disruption, and the claim checker only matches events covering
+        // the flight date. A missing publication date is rejected by
+        // validation above and is never replaced by today or the searched
+        // date. The searched date only extends the span when both dates
+        // are real; otherwise the record is anchored to the article date.
+        $articleDate = Carbon::parse($validated['date'])->toDateString();
         $searchDate = ! empty($validated['search_date']) ? Carbon::parse($validated['search_date'])->toDateString() : null;
-        $startDate = $articleDate ?? now()->toDateString();
+        $startDate = $articleDate;
         $endDate = $articleDate;
-        if ($articleDate && $searchDate) {
+        if ($searchDate !== null) {
             $startDate = min($articleDate, $searchDate);
             $endDate = max($articleDate, $searchDate);
         }
@@ -240,6 +247,7 @@ class LiveSearchController extends Controller
         $validated = $request->validate([
             'report_token' => 'required|string|max:128',
             'reviewed' => 'accepted',
+            'dates_confirmed' => 'required|in:accepted',
             'source_url' => 'required|string|max:1000',
             'event_type' => 'required|string|max:100',
             'description' => 'required|string|max:5000',
@@ -250,6 +258,8 @@ class LiveSearchController extends Controller
             'airports.*' => 'string|size:3|alpha',
         ], [
             'reviewed.accepted' => 'Confirm that you reviewed the linked sources before adding this event to the EoC database.',
+            'dates_confirmed.required' => 'Confirm that the start and end dates above are the event dates you reviewed (not merely source publication dates) before adding this event to the EoC database.',
+            'dates_confirmed.in' => 'Confirm that the start and end dates above are the event dates you reviewed (not merely source publication dates) before adding this event to the EoC database.',
         ]);
 
         $token = (string) $validated['report_token'];
@@ -335,6 +345,9 @@ class LiveSearchController extends Controller
             }
         }
 
+        // Event dates come only from the reviewer's posted values; the
+        // report's suggested_scope dates and source publication dates are
+        // advisory prefill only and are never substituted server-side.
         $startDate = Carbon::parse($validated['start_date'])->toDateString();
         $endDate = ! empty($validated['end_date']) ? Carbon::parse($validated['end_date'])->toDateString() : null;
         if ($endDate !== null && $endDate < $startDate) {
@@ -449,6 +462,7 @@ class LiveSearchController extends Controller
     {
         $limits = [
             'reviewed' => 1,
+            'dates_confirmed' => 20,
             'source_url' => 1000,
             'event_type' => 100,
             'description' => 5000,
