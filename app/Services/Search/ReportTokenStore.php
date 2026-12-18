@@ -226,16 +226,21 @@ class ReportTokenStore
      * data are offered.
      *
      * @param  list<string>  $suggestedAirports
-     * @return list<array{iata: string, name: string}>
+     * @return list<array{iata: string, name: string, is_primary_supported: bool, is_probe_only: bool}>
      */
     private function candidateAirports(SearchIntent $intent, array $report, array $suggestedAirports): array
     {
         $names = [];
+        $airportFlags = [];
 
         foreach (($report['affected_airports'] ?? []) as $affected) {
             $iata = strtoupper(trim((string) ($affected['iata'] ?? '')));
             if ($iata !== '') {
                 $names[$iata] = (string) ($affected['name'] ?? '');
+                $airportFlags[$iata] = [
+                    'is_primary_supported' => $affected['is_primary_supported'] ?? false,
+                    'is_probe_only' => $affected['is_probe_only'] ?? false,
+                ];
             }
         }
 
@@ -272,10 +277,20 @@ class ReportTokenStore
                 continue;
             }
             $name = trim((string) ($names[$iata] ?? ''));
-            $candidates[] = [
+            $candidate = [
                 'iata' => $iata,
                 'name' => $name !== '' ? $name : (string) $dbAirports[$iata]->name,
             ];
+            // Preserve primary support and probe-only flags from affected_airports
+            if (isset($airportFlags[$iata])) {
+                $candidate['is_primary_supported'] = $airportFlags[$iata]['is_primary_supported'];
+                $candidate['is_probe_only'] = $airportFlags[$iata]['is_probe_only'];
+            } else {
+                // Default to false for airports not in affected_airports
+                $candidate['is_primary_supported'] = false;
+                $candidate['is_probe_only'] = false;
+            }
+            $candidates[] = $candidate;
         }
 
         return $candidates;

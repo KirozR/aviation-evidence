@@ -752,10 +752,20 @@ class ResearchReportBuilder
             // departure from what a human might expect (more than 7 days off).
             // This helps catch cases where sources mention a different event.
             if ($sourceDates['earliest'] !== null) {
-                $daysDiff = abs(Carbon::parse($sourceDates['earliest'])->diffInDays(Carbon::now()));
-                if ($daysDiff > 7) {
+                $daysDiffFromCurrent = abs(Carbon::parse($sourceDates['earliest'])->diffInDays(Carbon::now()));
+                if ($daysDiffFromCurrent > 7) {
                     $dateMismatchWarning = "Source publication dates ({$sourceDates['earliest']}) differ significantly from the current date. Verify these represent the event date, not a follow-up report.";
                 }
+            }
+        }
+
+        // Check if source dates mismatch with the query date (when user provided one)
+        if ($intent->dateFrom !== null && $sourceDates['earliest'] !== null) {
+            $sourceEarliest = Carbon::parse($sourceDates['earliest']);
+            $queryDate = Carbon::parse($intent->dateFrom);
+            $daysDiffFromQuery = abs($sourceEarliest->diffInDays($queryDate));
+            if ($daysDiffFromQuery > 0) {
+                $dateMismatchWarning = "Source publication dates ({$sourceDates['earliest']}) differ from the queried date. Verify these in the linked sources before approving.";
             }
         }
 

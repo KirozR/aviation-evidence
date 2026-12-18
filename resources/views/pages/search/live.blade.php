@@ -4,10 +4,8 @@
 <div class="max-w-4xl mx-auto">
     <h2 class="text-2xl font-bold mb-2">Live Event Search</h2>
     <p class="text-sm text-gray-600 mb-6">
-        Search live news via Google News, Tavily (if configured), SearXNG (if configured),
-        and Brave Search (if configured). Sources are judged by their real publisher.
-        Results from Google News, Tavily and SearXNG can be saved to the EoC database;
-        Brave Search provides additional coverage but is display-only and cannot be saved yet.
+        Search live news via Google News (primary), Tavily (if configured, saveable), and
+        Brave Search (if configured, display-only). Sources are judged by their real publisher.
         Plus our local EoC database and court decisions. Search by airport code, or choose
         a country for country-wide disruption news — the date is optional. Live searches
         can take a few seconds and are cached for 30 minutes.
@@ -305,7 +303,9 @@
                         <th class="py-1 pr-3 align-top text-gray-500 font-medium">Affected airports</th>
                         <td class="py-1">
                             @forelse($r['affected_airports'] as $airport)
-                                {{ $airport['iata'] }} ({{ $airport['name'] }}) — primary sources: {{ $airport['source_count'] }}@if(isset($airport['source_row_count']) && $airport['source_row_count'] !== $airport['source_count']) ({{ $airport['source_row_count'] }} source row(s))@endif @if($airport['probe_source_count']), probe context: {{ $airport['probe_source_count'] }}@endif @if(!$airport['same_country'])<span class="text-xs text-gray-500">(outside target country)</span>@endif @if(!$loop->last)<br>@endif
+                                {{ $airport['iata'] }} ({{ $airport['name'] }}){{-- 
+                                --}}@if($airport['is_probe_only']) — probe context only ({{ $airport['probe_source_count'] }} probe source)@else — primary sources: {{ $airport['source_count'] }}@if(isset($airport['source_row_count']) && $airport['source_row_count'] !== $airport['source_count']) ({{ $airport['source_row_count'] }} source row(s))@endif @if($airport['probe_source_count'] && $airport['source_count'] > 0), probe context: {{ $airport['probe_source_count'] }}@endif @endif{{-- 
+                                --}} @if(!$airport['same_country'])<span class="text-xs text-gray-500">(outside target country)</span>@endif @if(!$loop->last), @endif
                             @empty
                                 None identified in the sources found.
                             @endforelse
@@ -609,7 +609,14 @@
                                         @foreach($candidateAirports as $airportOption)
                                             <label class="flex items-center gap-2 text-sm">
                                                 <input type="checkbox" name="airports[]" value="{{ $airportOption['iata'] }}" @checked(in_array($airportOption['iata'], $selectedAirportsOld, true))>
-                                                <span>{{ $airportOption['iata'] }} — {{ $airportOption['name'] }}</span>
+                                                <span>
+                                                    {{ $airportOption['iata'] }} — {{ $airportOption['name'] }}
+                                                    @if(!empty($airportOption['is_probe_only']))
+                                                        <span class="text-xs text-amber-600">(probe context only)</span>
+                                                    @elseif(!empty($airportOption['is_primary_supported']))
+                                                        <span class="text-xs text-green-600">(primary sources)</span>
+                                                    @endif
+                                                </span>
                                             </label>
                                         @endforeach
                                     </div>
@@ -855,7 +862,7 @@
                     @endif
                 </article>
             @empty
-                <p class="text-gray-500 text-sm">No live results from Google News or SearXNG for this search.</p>
+                <p class="text-gray-500 text-sm">No live results from Google News for this search.</p>
             @endforelse
         </section>
 

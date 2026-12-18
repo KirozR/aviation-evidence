@@ -860,4 +860,107 @@ class LiveSearchStoryGroupingTest extends TestCase
         $this->assertCount(2, $result['report']['sources']);
         $this->assertDatabaseCount('eoc_events', 0);
     }
+
+    public function test_affected_airports_distinguishes_probe_only_from_primary_supported(): void
+    {
+        $this->makeNetherlandsAirports();
+
+        // Create probe-only source for RTM (no primary support)
+        $probeRss = $this->rss([
+            $this->item(
+                'Netherlands airports affected by strike',
+                'https://news.google.com/rss/articles/probe-rtm-strike',
+                '2026-06-05',
+                'News Agency',
+                'https://news.example',
+                'Rotterdam The Hague Airport RTM was affected by a strike.'
+            ),
+        ]);
+
+        // Create primary source for AMS
+        $primaryRss = $this->rss([
+            $this->reutersStrikeItem(),
+        ]);
+
+        Http::fake(function (Request $request) use ($primaryRss, $probeRss) {
+            parse_str((string) parse_url($request->url(), PHP_URL_QUERY), $query);
+            $q = (string) ($query['q'] ?? '');
+
+            return Http::response(str_contains($q, 'Netherlands airports') ? $probeRss : $primaryRss, 200);
+        });
+
+        $user = $this->makeUser();
+        $response = $this->actingAs($user)
+            ->get($this->askUrl('Did AMS airport have a strike on 5 June 2026, and did it affect any other airport?'));
+
+        $response->assertOk();
+
+        // Check that probe-only airports show "(probe context only)"
+        $response->assertSee('(probe context only)');
+
+        // Check that primary-supported airports show "(primary sources)"
+        $response->assertSee('(primary sources)');
+
+        $report = $response->viewData('result')['report'];
+
+        // Verify the affected_airports data has the right flags
+        $affected = collect($report['affected_airports'])->keyBy('iata');
+
+        // AMS should be primary supported
+        $this->assertTrue($affected['AMS']['is_primary_supported'] ?? false);
+        $this->assertFalse($affected['AMS']['is_probe_only'] ?? true);
+
+        // RTM should be probe only
+        $this->assertFalse($affected['RTM']['is_primary_supported'] ?? true);
+        $this->assertTrue($affected['RTM']['is_probe_only'] ?? false);
+    }
+
+    public function test_date_mismatch_warning_shows_when_source_date_differs_from_query(): void
+    {
+        $this->makeNetherlandsAirports();
+
+        // Source dated 5 June, but user queries about 3 June
+        $rss = $this->rss([
+            $this->item(
+                'AMS airport strike',
+                self::ReutersUrl,
+                '2026-06-05',  // Different from query date
+                'Reuters',
+                'https://www.reuters.com',
+                'Flights at AMS Amsterdam Airport Schiphol were cancelled amid a strike on 5 June 2026.'
+            ),
+        ]);
+
+        Http::fake(['news.google.com/*' => Http::response($rss, 200)]);
+
+        $user = $this->makeUser();
+        // Query asks about 3 June, but source says 5 June
+        $response = $this->actingAs($user)
+            ->get($this->askUrl('Did AMS airport have a strike on 3 June 2026?'));
+
+        $response->assertOk();
+
+        // Should show a date mismatch warning
+        $response->assertSee('differ from the queried date');
+    }
+
+    public function test_intro_help_copy_shows_google_news_tavily_brave_only(): void
+    {
+        $this->makeNetherlandsAirports();
+
+        $rss = $this->duplicateRss();
+        Http::fake(['news.google.com/*' => Http::response($rss, 200)]);
+
+        $user = $this->makeUser();
+        $response = $this->actingAs($user)
+            ->get($this->askUrl('Did AMS airport have a strike on 5 June 2026?'));
+
+        $response->assertOk();
+
+        // Should mention Google News as primary source
+        $response->assertSee('Google News');
+
+        // Should NOT mention SearXNG specifically
+        $response->assertDontSee('SearXNG');
+    }
 }
