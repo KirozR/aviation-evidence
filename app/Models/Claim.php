@@ -11,6 +11,8 @@ class Claim extends Model
     protected $fillable = [
         'internal_id',
         'booking_ref',
+        'passenger_name',
+        'e_ticket_number',
         'assigned_to',
         'status',
         'refusal_reason',
@@ -23,11 +25,19 @@ class Claim extends Model
         'eoc_recommendation',
         'assessed_at',
         'assessed_by',
+        'ai_triage',
+        'ai_triaged_at',
+        'ai_research',
+        'ai_researched_at',
     ];
 
     protected $casts = [
         'assessed_at' => 'datetime',
         'compensation_amount' => 'integer',
+        'ai_triage' => 'array',
+        'ai_triaged_at' => 'datetime',
+        'ai_research' => 'array',
+        'ai_researched_at' => 'datetime',
     ];
 
     public function legs(): HasMany

@@ -4,45 +4,68 @@ namespace App\Services\Search;
 
 use App\Models\Airport;
 use App\Models\Country;
-use App\Models\CourtDecision;
 use App\Models\EocEvent;
-use App\Models\TrustedDomain;
-use Carbon\Carbon;
+use App\Services\Research\PerplexityDecider;
+use App\Services\Search\Engines\BraveSearchEngine;
+use App\Services\Search\Engines\GoogleNewsRssEngine;
+use App\Services\Search\Engines\GoogleProgrammableSearchEngine;
+use App\Services\Search\Engines\SearchEngineInterface;
+use App\Services\Search\Engines\SearXngEngine;
+use App\Services\Search\Engines\TavilySearchEngine;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 
 /**
  * Live, key-less web search for disruption evidence at an airport
  * (airport mode) or country-wide (country mode: no airport, a country
  * is searched instead).
  *
- * Model (retrieve -> verify -> rank), mirroring how answer engines work:
- *  1. Retrieve candidates from engines that work server-side:
- *     Google News RSS with widened plain-word queries (quoted/OR syntax
- *     breaks its date operators) always runs. Optional key-gated engines
- *     widen retrieval when configured: self-hosted SearXNG (SEARXNG_URL,
- *     free/open-source metasearch), official Google Programmable Search
- *     (GOOGLE_SEARCH_API_KEY + GOOGLE_SEARCH_CX, free 100 queries/day),
- *     and Brave Search API (BRAVE_SEARCH_API_KEY, free 2,000/month).
- *     Wikipedia was removed by product decision (encyclopedia entries are
- *     not disruption evidence). Bing News RSS / GDELT / DuckDuckGo were
- *     tested and rejected: redirect-only links and rail-strike junk
- *     (Bing), HTTP 429 rate limits (GDELT), bot-walls (DuckDuckGo).
- *  2. Verify each candidate: source must be Official / Reputable / Local
- *     news (including domains learned into trusted_domains from verified
- *     imports and human-confirmed saves), English, about the searched
- *     airport or country, with an event category present (strike,
- *     closure/ground stop, disruption, weather, ATC, security, political,
- *     technical). Wikipedia domains are always excluded.
- *  3. Rank by relevance score, source tier, and date proximity.
- *
- * Results are merged with the local EoC database and court decisions and
- * summarised by a transparent rule-based analysis. Engine failures are
- * reported, not hidden. Payloads contain plain arrays only (cache-safe).
+ * This module is the deep seam: retrieve via SearchEngineInterface adapters
+ * (Google News RSS always; SearXNG, Brave Search, Tavily and the deprecated
+ * Google Programmable Search when configured), verify/rank via ResultFilterer +
+ * SourceTierEvaluator, summarize via AnalysisGenerator, and merge with the
+ * local EoC database. Engine failures and deadline skips are reported, not
+ * hidden. Payloads contain plain arrays only (cache-safe). Wikipedia was
+ * removed by product decision; Bing News RSS / GDELT / DuckDuckGo were
+ * tested and rejected (see git history).
  */
 class LiveSearchService
 {
-    private const CACHE_MINUTES = 30;
+    private const CacheMinutes = 30;
+
+    /**
+     * Hard wall-clock budget (seconds) for retrieving results across all
+     * engines in one request. Each engine's HTTP timeout is clamped to the
+     * remaining budget; engines that cannot start with at least
+     * MinimumEngineSeconds left are skipped and reported honestly.
+     */
+    private const SearchBudgetSeconds = 15;
+
+    private const MinimumEngineSeconds = 2;
+
+    /**
+     * @param  iterable<SearchEngineInterface>|null  $engines
+     */
+    public function __construct(
+        protected ?PerplexityDecider $decider = null,
+        protected ?iterable $engines = null,
+        protected ?SourceTierEvaluator $tierEvaluator = null,
+        protected ?ResultFilterer $filterer = null,
+        protected ?AnalysisGenerator $analyzer = null,
+        protected ?MetroClusterResolver $metroClusters = null,
+        protected ?ResearchReportBuilder $reportBuilder = null,
+        protected ?ReportTokenStore $reportTokens = null,
+        protected ?AiReportSynthesizer $aiSynthesizer = null,
+    ) {
+        $this->decider ??= app(PerplexityDecider::class);
+        $this->tierEvaluator ??= new SourceTierEvaluator;
+        $this->metroClusters ??= new MetroClusterResolver;
+        $this->filterer ??= new ResultFilterer($this->tierEvaluator);
+        $this->analyzer ??= new AnalysisGenerator($this->decider);
+        $this->engines ??= $this->defaultEngines();
+        $this->reportBuilder ??= new ResearchReportBuilder;
+        $this->reportTokens ??= app(ReportTokenStore::class);
+        $this->aiSynthesizer ??= app(AiReportSynthesizer::class);
+    }
 
     /**
      * @return array<string, mixed>
@@ -51,12 +74,535 @@ class LiveSearchService
     {
         $code = strtoupper(trim($airportCode));
         $countryMode = $code === '';
-        $cacheKey = 'live-search:v4:'.sha1($code.'|'.strtoupper(trim((string) $countryCode)).'|'.($date ?? 'all'));
+        $cacheKey = $this->structuredCacheKey($code, $date, $countryCode);
 
         if (! $refresh && Cache::has($cacheKey)) {
             return Cache::get($cacheKey);
         }
 
+        $context = $this->resolveContext($code, $countryMode, $countryCode);
+        $airport = $context['airport'];
+        $country = $context['country'];
+        $countryName = $context['countryName'];
+        $airportName = $context['airportName'];
+        $corePhrase = $context['corePhrase'];
+        $countryAirportCodes = $context['countryAirportCodes'];
+        $metroAirportCodes = $context['metroAirportCodes'];
+
+        $localEvents = $this->localEvents($code, $date, $airport, $country, $metroAirportCodes);
+
+        $results = [];
+        $perEngine = [];
+        $displayOnlyPerEngine = [];
+        foreach ($this->engines as $engine) {
+            $perEngine[$engine->getName()] = 0;
+            $displayOnlyPerEngine[$engine->getName()] = 0;
+        }
+
+        $engineRun = $this->runEngines(function (SearchEngineInterface $engine, int $timeout) use ($corePhrase, $code, $date, $countryName, $countryMode): array {
+            return $engine->search($corePhrase, $code, $date, $countryName, $countryMode, null, $timeout);
+        });
+        $errors = $engineRun['errors'];
+
+        // Brave/display-only rows are shown in the live response only: they
+        // are filtered/ranked separately and never cached, counted as evidence
+        // or stored in reports. Same-story duplicates from Google News stay
+        // the saveable copy; the Brave copy is marked display-only.
+        [$saveableRaw, $displayOnlyRaw] = $this->splitDisplayOnly($engineRun['results']);
+        $hasDisplayOnlyRaw = $displayOnlyRaw !== [];
+
+        $criteria = new FilterCriteria(
+            code: $code,
+            airportName: $airportName,
+            city: $airport?->city,
+            countryName: $countryName,
+            date: $date,
+            countryMode: $countryMode,
+            countryAirportCodes: $countryAirportCodes,
+            metroAirportCodes: $metroAirportCodes,
+            regionAliases: $context['regionAliases'],
+        );
+        $saveableDeduped = $this->filterer->dedupe($saveableRaw);
+        $displayOnlyDeduped = $this->filterer->dedupe($displayOnlyRaw);
+        $filtered = $this->filterer->filter($saveableDeduped, $criteria);
+        $displayOnlyFiltered = $this->finalizeDisplayOnly(
+            $this->filterer->filter($displayOnlyDeduped, $criteria)
+        );
+        $filteredOut = (count($saveableDeduped) - count($filtered))
+            + (count($displayOnlyDeduped) - count($displayOnlyFiltered));
+        $results = $filtered;
+
+        foreach ($results as $result) {
+            $perEngine[$result['engine']] = ($perEngine[$result['engine']] ?? 0) + 1;
+        }
+        foreach ($displayOnlyFiltered as $result) {
+            $displayOnlyPerEngine[$result['engine']] = ($displayOnlyPerEngine[$result['engine']] ?? 0) + 1;
+        }
+
+        $payload = new LiveSearchPayload(
+            airportCode: $code,
+            airportName: $airportName,
+            countryCode: $country?->code,
+            countryName: $countryName,
+            countryMode: $countryMode,
+            date: $date,
+            results: $results,
+            totalFound: count($results),
+            perEngine: $perEngine,
+            engineErrors: $errors,
+            filteredOutCount: $filteredOut,
+            localEvents: $localEvents,
+            analysis: $this->analyzer->generate($results, $localEvents, $code, $date, $filteredOut, $countryName, $countryMode),
+            searchedAt: now()->toDateTimeString(),
+            displayOnlyResults: $displayOnlyFiltered,
+            displayOnlyPerEngine: $displayOnlyPerEngine,
+        );
+
+        $payloadArray = $payload->toArray();
+        $payloadLive = $payload->toLiveArray();
+
+        if (! $hasDisplayOnlyRaw) {
+            Cache::put($cacheKey, $payloadArray, now()->addMinutes(self::CacheMinutes));
+        }
+
+        // Return full live response including display-only rows (never cached).
+        // The view needs display-only fields for Brave results.
+        return $payloadLive;
+    }
+
+    /**
+     * Cache key for a structured airport/country search: query parameters
+     * plus the enabled-engine configuration signature.
+     */
+    public function structuredCacheKey(string $airportCode = '', ?string $date = null, ?string $countryCode = null): string
+    {
+        return 'live-search:v10:'.sha1(strtoupper(trim($airportCode)).'|'.strtoupper(trim((string) $countryCode)).'|'.($date ?? 'all').'|'.$this->engineSignature());
+    }
+
+    /**
+     * Natural-language question search: deterministic intent → planned live
+     * retrieval → verification → source-bound report. The report is cached
+     * by canonical intent (same target/dates/events/scope share a cache
+     * entry regardless of wording). Nothing is saved to EoC here.
+     *
+     * @return array<string, mixed>
+     */
+    public function searchQuestion(SearchIntent $intent, bool $refresh = false, ?int $userId = null): array
+    {
+        if (! $intent->canSearch()) {
+            return $this->clarificationPayload($intent);
+        }
+
+        $cacheKey = $this->questionCacheKey($intent);
+        if (! $refresh && Cache::has($cacheKey)) {
+            $cached = Cache::get($cacheKey);
+            if (is_array($cached)) {
+                // Wording may differ while the canonical intent is shared.
+                $cached['question'] = $intent->question;
+                $cached['intent'] = $intent->toArray();
+
+                return $this->attachReportToken($cached, $intent, $userId);
+            }
+        }
+
+        $primaryAirport = $intent->primaryAirport();
+        $code = strtoupper((string) ($primaryAirport['iata'] ?? ''));
+        $countryMode = $code === '';
+        $countryCode = $intent->countryCode;
+        $dateFrom = $intent->dateFrom;
+        $dateTo = $intent->dateTo;
+
+        $context = $this->resolveContext($code, $countryMode, $countryCode);
+        $airport = $context['airport'];
+        $country = $context['country'];
+        $countryName = $context['countryName'];
+        $airportName = $context['airportName'];
+
+        $plan = SearchQueryPlan::fromIntent($intent);
+        $localEvents = $this->localEvents($code, $dateFrom, $airport, $country, $context['metroAirportCodes'], $dateTo);
+
+        $rawPrimary = [];
+        $rawProbe = [];
+        $rawPrimaryDisplayOnly = [];
+        $rawProbeDisplayOnly = [];
+        $perEngine = [];
+        $displayOnlyPerEngine = [];
+        foreach ($this->engines as $engine) {
+            $perEngine[$engine->getName()] = 0;
+            $displayOnlyPerEngine[$engine->getName()] = 0;
+        }
+
+        $engineRun = $this->runEngines(function (SearchEngineInterface $engine, int $timeout) use ($context, $code, $dateFrom, $countryName, $countryMode, $plan): array {
+            return $engine->search($context['corePhrase'], $code, $dateFrom, $countryName, $countryMode, $plan, $timeout);
+        });
+        $errors = $engineRun['errors'];
+
+        foreach ($engineRun['results'] as $result) {
+            $isProbe = ! empty($result['scopeProbe']);
+            $isDisplayOnly = DisplayOnlySources::isDisplayOnlyRow($result);
+            if ($isProbe) {
+                if ($isDisplayOnly) {
+                    $rawProbeDisplayOnly[] = $result;
+                } else {
+                    $rawProbe[] = $result;
+                }
+            } elseif ($isDisplayOnly) {
+                $rawPrimaryDisplayOnly[] = $result;
+            } else {
+                $rawPrimary[] = $result;
+            }
+        }
+        $hasDisplayOnlyRaw = $rawPrimaryDisplayOnly !== [] || $rawProbeDisplayOnly !== [];
+
+        $criteria = new FilterCriteria(
+            code: $code,
+            airportName: $airportName,
+            city: $airport?->city,
+            countryName: $countryName,
+            date: $dateFrom,
+            countryMode: $countryMode,
+            countryAirportCodes: $context['countryAirportCodes'],
+            metroAirportCodes: $context['metroAirportCodes'],
+            regionAliases: $context['regionAliases'],
+            dateTo: $dateTo,
+            eventTypes: $intent->eventTypes,
+        );
+        $primaryDeduped = $this->filterer->dedupe($rawPrimary);
+        $filtered = $this->filterer->filter($primaryDeduped, $criteria);
+        $filteredOut = count($primaryDeduped) - count($filtered);
+
+        // Display-only rows (Brave Search) are filtered by the same criteria
+        // for the live response, but never enter report counts, confidence,
+        // AI synthesis, report tokens or the cache.
+        $displayOnlyDeduped = $this->filterer->dedupe($rawPrimaryDisplayOnly);
+        $displayOnlyFiltered = $this->finalizeDisplayOnly(
+            $this->filterer->filter($displayOnlyDeduped, $criteria)
+        );
+
+        foreach ($filtered as $result) {
+            $perEngine[$result['engine']] = ($perEngine[$result['engine']] ?? 0) + 1;
+        }
+        foreach ($displayOnlyFiltered as $result) {
+            $displayOnlyPerEngine[$result['engine']] = ($displayOnlyPerEngine[$result['engine']] ?? 0) + 1;
+        }
+
+        // Country-scope probe: context only, deduped against primary URLs and
+        // never treated as primary evidence.
+        $probeFiltered = [];
+        $probeFilteredDisplayOnly = [];
+        if ($plan->hasProbe()) {
+            $primaryUrls = [];
+            foreach ($rawPrimary as $result) {
+                $key = rtrim(trim((string) ($result['url'] ?? '')), '/');
+                if ($key !== '') {
+                    $primaryUrls[$key] = true;
+                }
+            }
+            $probeCandidates = array_values(array_filter($rawProbe, function ($result) use ($primaryUrls) {
+                $key = rtrim(trim((string) ($result['url'] ?? '')), '/');
+
+                return $key !== '' && ! isset($primaryUrls[$key]);
+            }));
+            $probeDeduped = $this->filterer->dedupe($probeCandidates);
+            $probeAirportCodes = $country
+                ? Airport::where('country_id', $country->id)->pluck('iata_code')->all()
+                : [];
+            $probeCriteria = new FilterCriteria(
+                code: '',
+                airportName: (string) $countryName,
+                city: null,
+                countryName: $countryName,
+                date: $dateFrom,
+                countryMode: true,
+                countryAirportCodes: $probeAirportCodes,
+                dateTo: $dateTo,
+                eventTypes: $intent->eventTypes,
+            );
+            $probeFiltered = $this->filterer->filter($probeDeduped, $probeCriteria);
+            foreach ($probeFiltered as &$probeResult) {
+                $probeResult['scopeProbe'] = true;
+                $probeResult['isPrimaryEvidence'] = false;
+            }
+            unset($probeResult);
+
+            $probeDisplayOnlyDeduped = $this->filterer->dedupe($rawProbeDisplayOnly);
+            $probeFilteredDisplayOnly = $this->finalizeDisplayOnly(
+                $this->filterer->filter($probeDisplayOnlyDeduped, $probeCriteria),
+                true
+            );
+            foreach ($probeFilteredDisplayOnly as $probeResult) {
+                $displayOnlyPerEngine[$probeResult['engine']] = ($displayOnlyPerEngine[$probeResult['engine']] ?? 0) + 1;
+            }
+        }
+
+        $report = $this->reportBuilder->build(
+            intent: $intent,
+            results: $filtered,
+            localEvents: $localEvents,
+            probeResults: $probeFiltered,
+            engineErrors: $errors,
+            probeSearched: $plan->hasProbe(),
+            filteredOut: $filteredOut,
+            displayOnlyResults: array_merge($displayOnlyFiltered, $probeFilteredDisplayOnly),
+        );
+        $report['ai_synthesis'] = $this->aiSynthesizer->synthesize($intent, $report);
+
+        $payload = new LiveSearchPayload(
+            airportCode: $code,
+            airportName: $airportName,
+            countryCode: $country?->code,
+            countryName: $countryName,
+            countryMode: $countryMode,
+            date: $dateFrom,
+            results: $filtered,
+            totalFound: count($filtered),
+            perEngine: $perEngine,
+            engineErrors: $errors,
+            filteredOutCount: $filteredOut,
+            localEvents: $localEvents,
+            analysis: [],
+            searchedAt: now()->toDateTimeString(),
+            intent: $intent->toArray(),
+            report: $report,
+            scopeProbe: $probeFiltered,
+            question: $intent->question,
+            displayOnlyResults: $displayOnlyFiltered,
+            displayOnlyProbeResults: $probeFilteredDisplayOnly,
+            displayOnlyPerEngine: $displayOnlyPerEngine,
+        );
+
+        $payloadArray = $payload->toArray();
+        if (! $hasDisplayOnlyRaw) {
+            Cache::put($cacheKey, $payloadArray, now()->addMinutes(self::CacheMinutes));
+        }
+
+        // Return full live response including display-only rows (never cached).
+        // attachReportToken expects the cache-safe array for token building.
+        return $this->attachReportToken($payload, $intent, $userId);
+    }
+
+    /**
+     * Cache key for a natural-language question report: canonical intent
+     * plus the enabled-engine configuration signature.
+     */
+    public function questionCacheKey(SearchIntent $intent): string
+    {
+        return 'live-search:v12:question:'.sha1((string) json_encode($intent->canonical()).'|'.$this->engineSignature());
+    }
+
+    /**
+     * @param  array<int, mixed>  $rows
+     * @return array{0: list<array<string, mixed>>, 1: list<array<string, mixed>>}
+     */
+    private function splitDisplayOnly(array $rows): array
+    {
+        $saveable = [];
+        $displayOnly = [];
+        foreach ($rows as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+            if (DisplayOnlySources::isDisplayOnlyRow($row)) {
+                $displayOnly[] = $row;
+            } else {
+                $saveable[] = $row;
+            }
+        }
+
+        return [$saveable, $displayOnly];
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $rows
+     * @return list<array<string, mixed>>
+     */
+    private function finalizeDisplayOnly(array $rows, bool $probe = false): array
+    {
+        $rows = array_values($rows);
+        foreach ($rows as &$row) {
+            $row['displayOnly'] = true;
+            $row['saveable'] = false;
+            $row['displayOnlyNotice'] = DisplayOnlySources::BraveNotice;
+            $row['isPrimaryEvidence'] = false;
+            if ($probe) {
+                $row['scopeProbe'] = true;
+            }
+        }
+        unset($row);
+
+        return $rows;
+    }
+
+    /**
+     * Run all configured engines sequentially under one hard wall-clock
+     * budget. The remaining budget is passed to each adapter as a timeout
+     * cap; an engine that cannot start with at least MinimumEngineSeconds
+     * left is skipped and reported as an engine error instead of running
+     * past the deadline. Exceptions are recorded per engine, never hidden.
+     *
+     * @param  callable(SearchEngineInterface, int): array<int, array<string, mixed>>  $search
+     * @return array{results: list<array<string, mixed>>, errors: array<string, string>}
+     */
+    private function runEngines(callable $search): array
+    {
+        $budget = max(1, (int) config('services.live_search.search_budget_seconds', self::SearchBudgetSeconds));
+        $startedAt = microtime(true);
+        $results = [];
+        $errors = [];
+
+        foreach ($this->engines as $engine) {
+            $engineName = $engine->getName();
+            $displayOnlyEngine = DisplayOnlySources::isDisplayOnlyEngine($engine);
+            $remaining = $budget - (microtime(true) - $startedAt);
+
+            if ($remaining < self::MinimumEngineSeconds) {
+                $errors[$engineName] = "Skipped: {$budget}s live-search deadline reached before this engine started.";
+
+                continue;
+            }
+
+            try {
+                $engineResults = $search($engine, max(1, (int) floor($remaining)));
+                foreach ($engineResults as $row) {
+                    if (! is_array($row)) {
+                        continue;
+                    }
+                    $rowEngine = trim((string) ($row['engine'] ?? '')) ?: $engineName;
+                    $displayOnly = $displayOnlyEngine || DisplayOnlySources::isDisplayOnlyEngineName($rowEngine);
+                    if ($displayOnlyEngine) {
+                        $rowEngine = $engineName;
+                    }
+                    $results[] = DisplayOnlySources::tagRow($row, $rowEngine, $displayOnly);
+                }
+            } catch (\Throwable $e) {
+                $errors[$engineName] = $e->getMessage();
+            }
+        }
+
+        return ['results' => $results, 'errors' => $errors];
+    }
+
+    /**
+     * Short, cache-safe fingerprint of the enabled engine set and endpoint
+     * configuration. Cache keys include it so enabling/disabling an optional
+     * engine never serves results fetched by a different engine set. Secrets
+     * (API keys) are represented only by presence, never by value.
+     */
+    private function engineSignature(): string
+    {
+        $names = [];
+        foreach ($this->engines as $engine) {
+            $names[] = $engine->getName();
+        }
+        sort($names);
+
+        $config = implode('|', [
+            'searxng' => rtrim((string) config('services.searxng.url', ''), '/'),
+            'google_cx' => (string) config('services.google_search.cx', ''),
+            'google_key_set' => trim((string) config('services.google_search.key', '')) !== '' ? '1' : '0',
+            'brave_key_set' => trim((string) config('services.brave_search.key', '')) !== '' ? '1' : '0',
+            'tavily_key_set' => trim((string) config('services.tavily.key', '')) !== '' ? '1' : '0',
+        ]);
+
+        return substr(sha1(implode(',', $names).'|'.$config), 0, 16);
+    }
+
+    /**
+     * Mint a fresh user-bound approval token for a generated report and
+     * attach it (never cached) to the returned payload.
+     *
+     * @param  array<string, mixed>|LiveSearchPayload  $payload
+     * @return array<string, mixed> Full payload for view (includes display-only)
+     */
+    private function attachReportToken(array|LiveSearchPayload $payload, SearchIntent $intent, ?int $userId): array
+    {
+        // Handle both array and LiveSearchPayload inputs.
+        // For tokens, always use the cache-safe array (excludes display-only).
+        // But return the full payload for the view (with display-only).
+        $payloadArray = $payload instanceof LiveSearchPayload ? $payload->toArray() : $payload;
+        $fullPayload = $payload instanceof LiveSearchPayload ? $payload->toLiveArray() : $payloadArray;
+
+        $report = $payloadArray['report'] ?? null;
+        if (! is_array($report)) {
+            $fullPayload['report_token'] = null;
+            $fullPayload['approval'] = null;
+
+            return $fullPayload;
+        }
+
+        // Only a report with at least one primary source row can be approved;
+        // probe sources are never part of the report's approval sources.
+        $usableSources = array_filter(
+            (array) ($report['sources'] ?? []),
+            fn ($row) => is_array($row) && trim((string) ($row['url'] ?? '')) !== ''
+        );
+        if ($usableSources === []) {
+            if (array_key_exists('report_token', $fullPayload)) {
+                unset($fullPayload['report_token']);
+            }
+            if (array_key_exists('approval', $fullPayload)) {
+                unset($fullPayload['approval']);
+            }
+
+            return $fullPayload;
+        }
+
+        $userId ??= auth()->id();
+        $token = $this->reportTokens->issue(
+            $intent,
+            $report,
+            $userId !== null ? (int) $userId : null,
+            $payloadArray
+        );
+        $tokenData = $this->reportTokens->get($token);
+
+        $fullPayload['report_token'] = $token;
+        $fullPayload['approval'] = [
+            'candidate_airports' => $tokenData['candidate_airports'] ?? [],
+            'suggested_airports' => $tokenData['suggested_airports'] ?? [],
+            'country_code' => $tokenData['country_code'] ?? null,
+            'country_name' => $tokenData['country_name'] ?? null,
+            'ttl_minutes' => $this->reportTokens->ttlMinutes(),
+        ];
+
+        return $fullPayload;
+    }
+
+    /**
+     * Payload shape for a question that needs clarification: no engines are
+     * called, no report is generated.
+     *
+     * @return array<string, mixed>
+     */
+    public function clarificationPayload(SearchIntent $intent): array
+    {
+        return (new LiveSearchPayload(
+            airportCode: (string) ($intent->airports[0]['iata'] ?? ''),
+            airportName: (string) ($intent->airports[0]['name'] ?? ''),
+            countryCode: $intent->countryCode,
+            countryName: $intent->countryName,
+            countryMode: $intent->airports === [],
+            date: $intent->dateFrom,
+            results: [],
+            totalFound: 0,
+            perEngine: [],
+            engineErrors: [],
+            filteredOutCount: 0,
+            localEvents: [],
+            analysis: [],
+            searchedAt: now()->toDateTimeString(),
+            intent: $intent->toArray(),
+            report: null,
+            scopeProbe: null,
+            question: $intent->question,
+        ))->toArray();
+    }
+
+    /**
+     * @return array{airport: Airport|null, country: Country|null, countryName: string|null, airportName: string, corePhrase: string, countryAirportCodes: list<string>, metroAirportCodes: list<string>, regionAliases: list<string>}
+     */
+    private function resolveContext(string $code, bool $countryMode, ?string $countryCode): array
+    {
         $airport = $code !== '' ? Airport::where('iata_code', $code)->with('country')->first() : null;
 
         $country = $countryCode
@@ -68,82 +614,76 @@ class LiveSearchService
         $countryAirportCodes = ($countryMode && $country)
             ? Airport::where('country_id', $country->id)->pluck('iata_code')->all()
             : [];
+        $metroAirportCodes = $countryMode ? [] : $this->metroClusters->getOtherCodes($code);
+        $regionAliases = $countryMode ? [] : $this->metroClusters->getRegionAliases($code);
 
-        $localEvents = $this->localEvents($code, $date, $airport, $country);
-
-        $results = [];
-        $errors = [];
-
-        $engines = [
-            'Google News' => fn () => $this->googleNews($corePhrase, $code, $date, $countryName, $countryMode),
+        return [
+            'airport' => $airport,
+            'country' => $country,
+            'countryName' => $countryName,
+            'airportName' => $airportName,
+            'corePhrase' => $corePhrase,
+            'countryAirportCodes' => $countryAirportCodes,
+            'metroAirportCodes' => $metroAirportCodes,
+            'regionAliases' => $regionAliases,
         ];
+    }
+
+    /**
+     * @return list<SearchEngineInterface>
+     */
+    private function defaultEngines(): array
+    {
+        $engines = [new GoogleNewsRssEngine];
 
         $searxngUrl = rtrim((string) config('services.searxng.url', ''), '/');
         if ($searxngUrl !== '') {
-            $engines['SearXNG'] = fn () => $this->searxng($searxngUrl, $corePhrase, $countryMode);
+            $engines[] = new SearXngEngine($searxngUrl);
         }
 
         $googleSearchKey = trim((string) config('services.google_search.key', ''));
         $googleSearchCx = trim((string) config('services.google_search.cx', ''));
         if ($googleSearchKey !== '' && $googleSearchCx !== '') {
-            $engines['Google Search'] = fn () => $this->googleSearch($googleSearchKey, $googleSearchCx, $corePhrase, $countryName, $countryMode);
+            $engines[] = new GoogleProgrammableSearchEngine($googleSearchKey, $googleSearchCx);
         }
 
         $braveSearchKey = trim((string) config('services.brave_search.key', ''));
         if ($braveSearchKey !== '') {
-            $engines['Brave Search'] = fn () => $this->braveSearch($braveSearchKey, $corePhrase, $countryName, $countryMode);
+            $engines[] = new BraveSearchEngine($braveSearchKey);
         }
 
-        foreach ($engines as $engine => $run) {
-            try {
-                $results = array_merge($results, $run());
-            } catch (\Throwable $e) {
-                $errors[$engine] = $e->getMessage();
-            }
+        $tavilyKey = trim((string) config('services.tavily.key', ''));
+        if ($tavilyKey !== '') {
+            $engines[] = new TavilySearchEngine($tavilyKey);
         }
 
-        $results = $this->dedupe($results);
-        $filtered = $this->filterAndScore($results, $code, $airportName, $airport?->city, $countryName, $date, $countryMode, $countryAirportCodes);
-        $filteredOut = count($results) - count($filtered);
-        $results = $filtered;
-
-        $perEngine = array_fill_keys(array_keys($engines), 0);
-        foreach ($results as $result) {
-            $perEngine[$result['engine']] = ($perEngine[$result['engine']] ?? 0) + 1;
-        }
-
-        $payload = [
-            'airportCode' => $code,
-            'airportName' => $airportName,
-            'countryCode' => $country?->code,
-            'countryName' => $countryName,
-            'countryMode' => $countryMode,
-            'date' => $date,
-            'results' => $results,
-            'totalFound' => count($results),
-            'perEngine' => $perEngine,
-            'engineErrors' => $errors,
-            'filteredOutCount' => $filteredOut,
-            'localEvents' => $localEvents,
-            'analysis' => $this->analyse($results, $localEvents, $code, $date, $filteredOut),
-            'searchedAt' => now()->toDateTimeString(),
-        ];
-
-        Cache::put($cacheKey, $payload, now()->addMinutes(self::CACHE_MINUTES));
-
-        return $payload;
+        return $engines;
     }
 
-    private function localEvents(string $code, ?string $date, ?Airport $airport, ?Country $country = null): array
+    /**
+     * @param  list<string>  $metroAirportCodes
+     * @return array<int, array<string, mixed>>
+     */
+    private function localEvents(string $code, ?string $date, ?Airport $airport, ?Country $country = null, array $metroAirportCodes = [], ?string $dateTo = null): array
     {
+        $metroAirportIds = $metroAirportCodes !== []
+            ? Airport::whereIn('iata_code', $metroAirportCodes)->pluck('id')->all()
+            : [];
+
         $query = EocEvent::with(['airport', 'airline', 'country'])
-            ->where(function ($q) use ($airport, $code, $country) {
+            ->where(function ($q) use ($airport, $code, $country, $metroAirportIds, $metroAirportCodes) {
                 if ($airport) {
                     $q->orWhere('airport_id', $airport->id);
+                    if ($metroAirportIds !== []) {
+                        $q->orWhereIn('airport_id', $metroAirportIds);
+                    }
                     if ($airport->country_id) {
                         $q->orWhere('country_id', $airport->country_id);
                     }
-                    $q->orWhere('affected_airports', 'like', '%"'.$code.'"%');
+                    $q->orWhere('affected_airports', 'like', "%\"{$code}\"%");
+                    foreach ($metroAirportCodes as $metroCode) {
+                        $q->orWhere('affected_airports', 'like', "%\"{$metroCode}\"%");
+                    }
                 } elseif ($country) {
                     $q->orWhere('country_id', $country->id);
                 }
@@ -152,7 +692,11 @@ class LiveSearchService
             ->orderByDesc('start_date');
 
         if ($date) {
-            $query->whereRaw('DATE(start_date) <= ?', [$date])
+            $rangeEnd = $dateTo ?: $date;
+            if ($rangeEnd < $date) {
+                [$date, $rangeEnd] = [$rangeEnd, $date];
+            }
+            $query->whereRaw('DATE(start_date) <= ?', [$rangeEnd])
                 ->where(function ($q) use ($date) {
                     $q->whereNull('end_date')->orWhereRaw('DATE(end_date) >= ?', [$date]);
                 });
@@ -169,6 +713,8 @@ class LiveSearchService
             'scope' => $e->scope,
             'source_url' => $e->source_url,
             'source_name' => $e->source_name,
+            'grade' => $e->grade,
+            'is_verified' => (bool) $e->is_verified,
         ])->all();
     }
 
@@ -176,651 +722,21 @@ class LiveSearchService
      * Short phrase news articles actually use for this airport, e.g.
      * "London Heathrow Airport", "Frankfurt Airport", "Washington Dulles Airport".
      * Full database names like "Frankfurt Main Airport" match nothing in news.
+     * Turkish names (İstanbul) are normalized to plain ASCII first.
      */
     private function corePhrase(string $airportName, string $code): string
     {
+        $normalized = AirportNameNormalizer::normalize($airportName);
         $generic = ['airport', 'international', 'the', 'de', 'da', 'do', 'del', 'la', 'le', 'von', 'am', 'an', 'and', 'of', 'main'];
         $tokens = array_values(array_filter(
-            preg_split('/[^A-Za-z]+/', $airportName) ?: [],
+            preg_split('/[^A-Za-z]+/', $normalized) ?: [],
             fn ($t) => $t !== '' && ! in_array(strtolower($t), $generic, true)
         ));
 
         if ($tokens === []) {
-            return $code.' Airport';
+            return "{$code} Airport";
         }
 
         return implode(' ', array_slice($tokens, 0, 2)).' Airport';
-    }
-
-    private function googleNews(string $corePhrase, string $code, ?string $date, ?string $countryName = null, bool $countryMode = false): array
-    {
-        // Plain words only: Google News RSS ignores/misparses quoted
-        // phrases and OR groups together with after:/before: operators.
-        $suffix = $date
-            ? ' after:'.$date.' before:'.Carbon::parse($date)->addDays(2)->toDateString()
-            : '';
-
-        if ($countryMode) {
-            $queries = [
-                $countryName.' airports strike'.$suffix,
-                $countryName.' air traffic control strike'.$suffix,
-                $countryName.' flights cancelled disruption'.$suffix,
-                $countryName.' airport closed storm'.$suffix,
-            ];
-        } else {
-            $queries = [
-                $corePhrase.' ground stop'.$suffix,
-                $corePhrase.' strike'.$suffix,
-                $code.' ground stop storm'.$suffix,
-                $corePhrase.' disruption cancelled flights'.$suffix,
-                $corePhrase.' weather closure'.$suffix,
-            ];
-        }
-
-        $results = [];
-        $lastError = null;
-        foreach ($queries as $query) {
-            try {
-                $response = Http::timeout(15)
-                    ->withHeaders(['User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36', 'Accept-Language' => 'en-GB,en;q=0.9'])
-                    ->get('https://news.google.com/rss/search', [
-                        'q' => $query,
-                        'hl' => 'en-GB',
-                        'gl' => 'GB',
-                        'ceid' => 'GB:en',
-                    ]);
-                $response->throw();
-                $results = array_merge($results, $this->parseGoogleRss($response->body()));
-                $lastError = null;
-            } catch (\Throwable $e) {
-                $lastError = $e;
-            }
-        }
-
-        if ($results === [] && $lastError !== null) {
-            throw $lastError;
-        }
-
-        return $results;
-    }
-
-    private function parseGoogleRss(string $body): array
-    {
-        $previous = libxml_use_internal_errors(true);
-        $xml = simplexml_load_string($body);
-        libxml_use_internal_errors($previous);
-
-        if ($xml === false) {
-            throw new \RuntimeException('Unexpected Google News response');
-        }
-
-        if (! isset($xml->channel->item)) {
-            return [];
-        }
-
-        $results = [];
-        foreach ($xml->channel->item as $item) {
-            $sourceUrl = isset($item->source) ? trim((string) ($item->source['url'] ?? '')) : '';
-            $results[] = [
-                'title' => trim((string) $item->title),
-                'url' => trim((string) $item->link),
-                'source' => isset($item->source) ? trim((string) $item->source) : 'Google News',
-                'domain' => $sourceUrl !== '' ? (parse_url($sourceUrl, PHP_URL_HOST) ?: '') : '',
-                'snippet' => trim(strip_tags((string) ($item->description ?? ''))),
-                'date' => isset($item->pubDate) ? Carbon::parse((string) $item->pubDate)->toDateString() : null,
-                'engine' => 'Google News',
-            ];
-        }
-
-        return $results;
-    }
-
-    /**
-     * Optional self-hosted SearXNG metasearch (only when SEARXNG_URL is
-     * configured). Widens retrieval across the instance's engines; every
-     * candidate still passes the same tier/English/relevance verification,
-     * with learned trusted domains kept at their learned tier.
-     */
-    private function searxng(string $baseUrl, string $corePhrase, bool $countryMode): array
-    {
-        $query = $countryMode
-            ? $corePhrase.' airports strike disruption closure'
-            : $corePhrase.' strike closure disruption weather';
-
-        $response = Http::timeout(20)
-            ->withHeaders(['User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36', 'Accept-Language' => 'en-GB,en;q=0.9'])
-            ->get($baseUrl.'/search', [
-                'q' => $query,
-                'format' => 'json',
-                'language' => 'en',
-            ]);
-
-        $response->throw();
-        $hits = $response->json('results', []);
-        if (! is_array($hits)) {
-            throw new \RuntimeException('Unexpected SearXNG response');
-        }
-
-        $results = [];
-        foreach (array_slice($hits, 0, 25) as $hit) {
-            $url = trim((string) ($hit['url'] ?? ''));
-            if ($url === '') {
-                continue;
-            }
-            $host = parse_url($url, PHP_URL_HOST) ?: '';
-            $published = $hit['publishedDate'] ?? null;
-            $results[] = [
-                'title' => trim((string) ($hit['title'] ?? '')),
-                'url' => $url,
-                'source' => $host !== '' ? $host : 'SearXNG',
-                'domain' => $host,
-                'snippet' => trim(strip_tags((string) ($hit['content'] ?? ''))),
-                'date' => $published ? Carbon::parse((string) $published)->toDateString() : null,
-                'engine' => 'SearXNG',
-            ];
-        }
-
-        return $results;
-    }
-
-    /**
-     * Optional Google Programmable Search (official Google web results,
-     * only when GOOGLE_SEARCH_API_KEY + GOOGLE_SEARCH_CX are configured).
-     * Free tier: 100 queries/day. Every candidate still passes the same
-     * trusted-source verification as the other engines.
-     */
-    private function googleSearch(string $key, string $cx, string $corePhrase, ?string $countryName, bool $countryMode): array
-    {
-        $query = $countryMode
-            ? $countryName.' airports strike disruption closure news'
-            : $corePhrase.' strike disruption closure weather news';
-
-        $response = Http::timeout(15)
-            ->withHeaders(['Accept-Language' => 'en-GB,en;q=0.9'])
-            ->get('https://www.googleapis.com/customsearch/v1', [
-                'key' => $key,
-                'cx' => $cx,
-                'q' => $query,
-                'num' => 10,
-                'hl' => 'en',
-                'safe' => 'off',
-            ]);
-
-        $response->throw();
-        $items = $response->json('items', []);
-        if (! is_array($items)) {
-            throw new \RuntimeException('Unexpected Google Search response');
-        }
-
-        $results = [];
-        foreach ($items as $item) {
-            $url = trim((string) ($item['link'] ?? ''));
-            if ($url === '') {
-                continue;
-            }
-            $host = parse_url($url, PHP_URL_HOST) ?: '';
-            $published = $item['pagemap']['metatags'][0]['article:published_time']
-                ?? $item['pagemap']['metatags'][0]['date']
-                ?? null;
-            $results[] = [
-                'title' => trim((string) ($item['title'] ?? '')),
-                'url' => $url,
-                'source' => $host !== '' ? $host : 'Google Search',
-                'domain' => $host,
-                'snippet' => trim(strip_tags((string) ($item['snippet'] ?? ''))),
-                'date' => $published ? Carbon::parse((string) $published)->toDateString() : null,
-                'engine' => 'Google Search',
-            ];
-        }
-
-        return $results;
-    }
-
-    /**
-     * Optional Brave Search API (independent index, only when
-     * BRAVE_SEARCH_API_KEY is configured). Free tier: 2,000 queries/month.
-     * Every candidate still passes the same trusted-source verification.
-     */
-    private function braveSearch(string $key, string $corePhrase, ?string $countryName, bool $countryMode): array
-    {
-        $query = $countryMode
-            ? $countryName.' airports strike disruption closure news'
-            : $corePhrase.' strike disruption closure weather news';
-
-        $response = Http::timeout(15)
-            ->withHeaders([
-                'Accept' => 'application/json',
-                'Accept-Encoding' => 'gzip',
-                'X-Subscription-Token' => $key,
-            ])
-            ->get('https://api.search.brave.com/res/v1/web/search', [
-                'q' => $query,
-                'count' => 20,
-                'search_lang' => 'en',
-                'country' => 'GB',
-            ]);
-
-        $response->throw();
-        $items = $response->json('web.results', []);
-        if (! is_array($items)) {
-            throw new \RuntimeException('Unexpected Brave Search response');
-        }
-
-        $results = [];
-        foreach (array_slice($items, 0, 20) as $item) {
-            $url = trim((string) ($item['url'] ?? ''));
-            if ($url === '') {
-                continue;
-            }
-            $host = parse_url($url, PHP_URL_HOST) ?: '';
-            $pageAge = $item['page_age'] ?? null;
-            $results[] = [
-                'title' => trim((string) ($item['title'] ?? '')),
-                'url' => $url,
-                'source' => $host !== '' ? $host : 'Brave Search',
-                'domain' => $host,
-                'snippet' => trim(strip_tags((string) ($item['description'] ?? ''))),
-                'date' => $pageAge ? Carbon::parse((string) $pageAge)->toDateString() : null,
-                'engine' => 'Brave Search',
-            ];
-        }
-
-        return $results;
-    }
-
-    private function dedupe(array $results): array
-    {
-        $seen = [];
-        $unique = [];
-        foreach ($results as $result) {
-            $key = rtrim(trim($result['url'] ?? ''), '/');
-            if ($key === '' || isset($seen[$key])) {
-                continue;
-            }
-            $seen[$key] = true;
-            $unique[] = $result;
-        }
-
-        return $unique;
-    }
-
-    /**
-     * Verify and rank candidates: trusted source tier, English, at least
-     * one event category, airport/airspace relevance, and (for dated
-     * searches) a publication window around the searched date.
-     */
-    private function filterAndScore(array $results, string $code, string $airportName, ?string $city, ?string $countryName, ?string $date, bool $countryMode = false, array $countryAirportCodes = []): array
-    {
-        $generic = ['airport', 'international', 'the', 'de', 'da', 'do', 'del', 'la', 'le', 'von', 'am', 'an', 'and', 'of', 'main'];
-        $cityTokens = $city ? array_map('strtolower', preg_split('/[^A-Za-z]+/', $city) ?: []) : [];
-        $distinctive = array_values(array_filter(
-            array_map('strtolower', preg_split('/[^A-Za-z]+/', $airportName) ?: []),
-            fn ($t) => strlen($t) >= 4 && ! in_array($t, $generic, true) && ! in_array($t, $cityTokens, true)
-        ));
-
-        $tierBonus = [1 => 40, 2 => 25, 3 => 15];
-        $kept = [];
-
-        foreach ($results as $result) {
-            $tier = $this->sourceTier($result['domain'] ?? '', $distinctive);
-            if ($tier === null) {
-                continue;
-            }
-
-            $text = trim(($result['title'] ?? '').' '.($result['snippet'] ?? ''));
-            if ($this->isNonEnglishScript($text)) {
-                continue;
-            }
-
-            $categories = $this->eventCategories($text);
-            if ($categories === []) {
-                continue;
-            }
-
-            $daysFromSearch = null;
-            if ($date && ! empty($result['date'])) {
-                $daysFromSearch = (int) Carbon::parse($result['date'])->diffInDays(Carbon::parse($date), false);
-                // News may precede the event (warnings) by days or follow
-                // it (reporting/follow-ups) for weeks.
-                if ($daysFromSearch < -7 || $daysFromSearch > 30) {
-                    continue;
-                }
-            }
-
-            if ($countryMode) {
-                // Country-wide search: the result must actually be about
-                // this country — a named airport in it, or the country
-                // itself in an aviation context. Generic coverage of
-                // other countries does not count here.
-                $mentionScore = $this->countryMentionScore($text, $countryName, $countryAirportCodes);
-                if ($mentionScore === 0) {
-                    continue;
-                }
-            } else {
-                $mention = $this->airportMention($text, $code, $distinctive, $cityTokens, $countryName);
-                // Generic airport-event coverage (e.g. a regional ground-stop
-                // headline that does not name this airport in the snippet)
-                // counts, but less than an explicit airport mention.
-                $genericScore = preg_match('/\b(airports?|flights?|airspace|air traffic|ground stop|faa)\b/i', $text) ? 30 : 0;
-                $mentionScore = max($mention['score'], $genericScore);
-                if ($mentionScore === 0) {
-                    continue;
-                }
-            }
-
-            $score = $mentionScore
-                + min(30, 10 * count($categories))
-                + ($tierBonus[$tier[0]] ?? 0)
-                + ($date && $daysFromSearch !== null && abs($daysFromSearch) <= 2 ? 15 : 0);
-
-            if ($score < 40) {
-                continue;
-            }
-
-            $result['tier'] = $tier[0];
-            $result['tierLabel'] = $tier[1];
-            $result['score'] = $score;
-            $kept[] = $result;
-        }
-
-        usort($kept, function ($a, $b) {
-            if ($a['score'] !== $b['score']) {
-                return $b['score'] <=> $a['score'];
-            }
-            if ($a['tier'] !== $b['tier']) {
-                return $a['tier'] <=> $b['tier'];
-            }
-            if ($a['date'] && $b['date']) {
-                return strcmp($b['date'], $a['date']);
-            }
-
-            return $a['date'] ? -1 : 1;
-        });
-
-        return $kept;
-    }
-
-    /**
-     * Relevance for country-wide searches: a named airport of the country
-     * scores highest; the country name in an aviation context next.
-     */
-    private function countryMentionScore(string $text, ?string $countryName, array $countryAirportCodes): int
-    {
-        foreach ($countryAirportCodes as $airportCode) {
-            if ($airportCode !== '' && preg_match('/\b'.preg_quote($airportCode, '/').'\b/', $text)) {
-                return 50;
-            }
-        }
-
-        if ($countryName && stripos($text, $countryName) !== false
-            && preg_match('/\b(airport\w*|airspace|air traffic|atc|flight\w*|airline\w*|strike\w*|closure\w*|disrupt\w*|cancel\w*|ground stop|nationwide)\b/i', $text)) {
-            return 40;
-        }
-
-        return 0;
-    }
-
-    /**
-     * @return array{any: bool, score: int}
-     */
-    private function airportMention(string $text, string $code, array $distinctive, array $cityTokens, ?string $countryName): array
-    {
-        $score = 0;
-
-        if (preg_match('/\b'.preg_quote($code, '/').'\b/', $text)) {
-            $score = max($score, 50);
-        }
-        foreach ($distinctive as $token) {
-            if (stripos($text, $token) !== false) {
-                $score = max($score, 40);
-                break;
-            }
-        }
-
-        $cityMentioned = false;
-        foreach ($cityTokens as $token) {
-            if (strlen($token) >= 4 && stripos($text, $token) !== false) {
-                $cityMentioned = true;
-                break;
-            }
-        }
-        if ($cityMentioned && preg_match('/\b(airport|airspace|flight|airline|air traffic|atc)\b/i', $text)) {
-            $score = max($score, 25);
-        }
-
-        if ($countryName && stripos($text, $countryName) !== false
-            && preg_match('/\b(airspace|air traffic|atc|nationwide|country-wide|strike\w*|closure\w*|disrupt\w*|cancel\w*|ground stop)\b/i', $text)) {
-            $score = max($score, 25);
-        }
-
-        return ['any' => $score > 0, 'score' => $score];
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function eventCategories(string $text): array
-    {
-        $patterns = [
-            'strike' => '/\b(strike\w*|walkout\w*|industrial action)\b/i',
-            'closure' => '/\b(closure\w*|closed|ground stop\w*|halted|paused)\b/i',
-            'disruption' => '/\b(disrupt\w*|cancel\w*|delay\w*)\b/i',
-            'weather' => '/\b(storm\w*|weather|snow|fog|flood\w*|hurricane|thunderstorm)\b/i',
-            'atc' => '/\b(air traffic|atc)\b/i',
-            'security' => '/\b(drone|security|evacuat\w*)\b/i',
-            'political' => '/\b(political instability|unrest|protest\w*|demonstration\w*)\b/i',
-            'technical' => '/\b(technical|bird strike|medical\w*)\b/i',
-        ];
-
-        $found = [];
-        foreach ($patterns as $name => $regex) {
-            if (preg_match($regex, $text)) {
-                $found[] = $name;
-            }
-        }
-
-        return $found;
-    }
-
-    /**
-     * @return array{0: int, 1: string}|null [tier, label]
-     */
-    private function sourceTier(string $domain, array $distinctive = []): ?array
-    {
-        $d = strtolower(preg_replace('/^www\./', '', trim($domain)) ?? '');
-        if ($d === '' || $d === 'wikipedia.org' || str_ends_with($d, '.wikipedia.org')) {
-            // Wikipedia was removed as a search engine by product decision;
-            // never keep Wikipedia results, even via learned domains.
-            return null;
-        }
-
-        $officialExact = [
-            'civilaviationauthority.co.uk', 'caa.co.uk', 'eurocontrol.int',
-            'easa.europa.eu', 'eur-lex.europa.eu', 'ec.europa.eu',
-            'transport.ec.europa.eu', 'judiciary.uk', 'supremecourt.uk',
-            'heathrow.com', 'fraport.com', 'aena.es', 'paris-aeroport.fr',
-            'parisaeroports.fr', 'adp.fr', 'schiphol.nl', 'flydulles.com',
-        ];
-        $airlineOfficial = [
-            'ryanair.com', 'airfrance.com', 'klm.com', 'easyjet.com',
-            'britishairways.com', 'iberia.com', 'vueling.com', 'finnair.com',
-            'flysas.com', 'sasgroup.net', 'swiss.com', 'austrian.com',
-            'brusselsairlines.com', 'flytap.com', 'tapportugal.com',
-            'aegeanair.com', 'lot.com', 'wizzair.com', 'jet2.com',
-            'virginatlantic.com', 'emirates.com', 'qatarairways.com',
-            'etihad.com', 'turkishairlines.com',
-        ];
-        $airportDomain = str_contains($d, 'airport')
-            || str_contains($d, 'heathrow')
-            || str_starts_with($d, 'fly'.$this->domainToken($distinctive));
-        foreach ($distinctive as $token) {
-            if (strlen($token) >= 4 && (str_contains($d, $token.'-airport') || $d === $token.'.com')) {
-                $airportDomain = true;
-                break;
-            }
-        }
-        if (str_ends_with($d, '.gov') || str_ends_with($d, '.gov.uk') || str_ends_with($d, '.gouv.fr')
-            || str_ends_with($d, '.europa.eu')
-            || in_array($d, $officialExact, true)
-            || $airportDomain
-            || str_contains($d, 'lufthansa')
-            || in_array($d, $airlineOfficial, true)) {
-            return [1, 'Official'];
-        }
-
-        // Domains learned from verified imports / human-confirmed saves.
-        $learned = Cache::remember('trusted-domains-map', 600, fn () => TrustedDomain::pluck('tier', 'domain')->all());
-        if (isset($learned[$d])) {
-            $ranks = ['Official' => 1, 'Reputable' => 2, 'Local news' => 3];
-            if (isset($ranks[$learned[$d]])) {
-                return [$ranks[$learned[$d]], $learned[$d]];
-            }
-        }
-
-        $reputable = [
-            'reuters.com', 'apnews.com', 'bbc.com', 'bbc.co.uk', 'dw.com',
-            'theguardian.com', 'france24.com', 'euronews.com',
-            'independent.co.uk', 'ft.com', 'bloomberg.com', 'skynews.com',
-            'itv.com', 'lemonde.fr', 'elpais.com', 'faz.net', 'ansa.it',
-            'politico.eu', 'flightglobal.com', 'aerotime.aero',
-            'aljazeera.com', 'theweek.com',
-            'standard.co.uk', 'irishtimes.com', 'rte.ie', 'welt.de',
-            'zeit.de', 'sueddeutsche.de', 'handelsblatt.com', 'spiegel.de',
-            'tagesschau.de', 'franceinfo.fr', 'francetvinfo.fr',
-            'lefigaro.fr', 'liberation.fr', 'elmundo.es', 'abc.es',
-            'repubblica.it', 'corriere.it', 'nos.nl', 'volkskrant.nl',
-            'svt.se', 'dn.se', 'yle.fi', 'dr.dk', 'nrk.no',
-            'aftenposten.no', 'hs.fi', 'ekathimerini.com',
-            'luxtimes.lu', 'rtl.lu', 'today.rtl.lu',
-            'nytimes.com', 'wsj.com', 'washingtonpost.com',
-            'thetimes.co.uk', 'telegraph.co.uk', 'economist.com', 'pbs.org',
-        ];
-        if (in_array($d, $reputable, true)) {
-            return [2, 'Reputable'];
-        }
-
-        $local = [
-            'wjla.com', 'fox5dc.com', 'wtop.com', 'nbcwashington.com',
-            'baltimoresun.com', 'nj.com', 'latimes.com', 'sfchronicle.com',
-            'seattletimes.com', 'dallasnews.com', 'chron.com', 'ajc.com',
-            'miamiherald.com', 'startribune.com', 'denverpost.com',
-            'azcentral.com', 'bostonglobe.com',
-            'manchestereveningnews.co.uk', 'liverpoolecho.co.uk',
-            'birminghammail.co.uk', 'chroniclelive.co.uk',
-            'dailyrecord.co.uk', 'scotsman.com', 'heraldscotland.com',
-            'walesonline.co.uk', 'belfasttelegraph.co.uk',
-        ];
-        if (in_array($d, $local, true)) {
-            return [3, 'Local news'];
-        }
-
-        return null;
-    }
-
-    private function domainToken(array $distinctive): string
-    {
-        foreach ($distinctive as $token) {
-            if (strlen($token) >= 4) {
-                return $token;
-            }
-        }
-
-        return '';
-    }
-
-    private function isNonEnglishScript(string $text): bool
-    {
-        $letters = preg_match_all('/\p{L}/u', $text);
-        if (! $letters) {
-            return false;
-        }
-        $nonLatin = preg_match_all('/[\x{0400}-\x{04FF}\x{0590}-\x{05FF}\x{0600}-\x{06FF}\x{0370}-\x{03FF}\x{3040}-\x{30FF}\x{4E00}-\x{9FFF}\x{AC00}-\x{D7AF}]/u', $text);
-
-        return ($nonLatin / $letters) > 0.2;
-    }
-
-    /**
-     * Deterministic analysis of the kept sources: dates, affected
-     * airports/countries, scope signals, matching court decisions and a
-     * suggested next step. Wording is evidence-bound ("sources mention...")
-     * rather than asserting facts the snippets do not support.
-     */
-    private function analyse(array $results, $localEvents, string $code, ?string $date, int $filteredOut = 0): array
-    {
-        $combined = implode(' ', array_map(fn ($r) => ($r['title'] ?? '').' '.($r['snippet'] ?? ''), $results));
-
-        $dated = array_values(array_filter($results, fn ($r) => ! empty($r['date'])));
-        $dates = array_column($dated, 'date');
-        sort($dates);
-
-        // Other airports mentioned in the kept sources. Only tokens that
-        // were uppercase in the source text count (IATA codes are written
-        // in capitals; ordinary words like "the"/"can"/"for" must not match).
-        $airportNames = Airport::pluck('name', 'iata_code');
-        $stopWords = array_flip(['THE', 'CAN', 'FOR', 'AND', 'ARE', 'WAS', 'WERE', 'HAS', 'HAVE', 'ONE', 'TWO', 'NEW', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN', 'GMT', 'UTC', 'ALL', 'OUT', 'OFF', 'NOW', 'GET', 'GOT', 'SAID', 'SAYS']);
-        preg_match_all('/\b[A-Z]{3}\b/', $combined, $matches);
-        $otherAirports = [];
-        foreach (array_unique($matches[0] ?? []) as $token) {
-            if ($token !== $code && ! isset($stopWords[$token]) && $airportNames->has($token)) {
-                $otherAirports[$token] = $airportNames[$token];
-            }
-        }
-
-        // Country mentions.
-        $countryMentions = [];
-        foreach (Country::pluck('name') as $name) {
-            if ($name && stripos($combined, $name) !== false) {
-                $countryMentions[] = $name;
-            }
-        }
-
-        // Scope signals in the source text.
-        $scopeSignals = [];
-        foreach (['nationwide', 'country-wide', 'countrywide', 'across the country', 'airspace', 'all airports', 'multiple airports', 'several airports'] as $phrase) {
-            if (stripos($combined, $phrase) !== false) {
-                $scopeSignals[] = $phrase;
-            }
-        }
-
-        // Relevant court decisions (keyword overlap with kept sources).
-        $terms = array_values(array_filter(['strike', 'technical', 'delay', 'cancellation', 'court', 'judgment', 'judgement'], fn ($t) => stripos($combined, $t) !== false));
-        $courtMatches = [];
-        if ($terms !== []) {
-            $courtMatches = CourtDecision::query()
-                ->where(function ($q) use ($terms) {
-                    foreach ($terms as $term) {
-                        $q->orWhere('principle', 'like', "%{$term}%")
-                            ->orWhere('summary', 'like', "%{$term}%")
-                            ->orWhere('case_name', 'like', "%{$term}%");
-                    }
-                })
-                ->orderByDesc('decision_date')
-                ->limit(4)
-                ->get()
-                ->map(fn ($d) => [
-                    'case_name' => $d->case_name,
-                    'citation' => $d->citation,
-                ])
-                ->all();
-        }
-
-        if (! empty($localEvents)) {
-            $recommendation = 'A matching EoC event is already recorded in the local database (see below). A human assessor should decide the claim outcome; the system only recommends.';
-        } elseif ($results !== []) {
-            $recommendation = 'Live reports were found but no matching local EoC record exists. Verify the event from the sources below, then record it in the database (or assess manually) before relying on it.';
-        } else {
-            $recommendation = 'No live reports were found through the free engines searched. Treat this as a coverage gap, not as proof that nothing happened.';
-        }
-
-        return [
-            'filteredOut' => $filteredOut,
-            'earliestDate' => $dates[0] ?? null,
-            'latestDate' => $dates[count($dates) - 1] ?? null,
-            'otherAirports' => $otherAirports,
-            'countryMentions' => array_values(array_unique($countryMentions)),
-            'scopeSignals' => $scopeSignals,
-            'courtMatches' => $courtMatches,
-            'recommendation' => $recommendation,
-        ];
     }
 }

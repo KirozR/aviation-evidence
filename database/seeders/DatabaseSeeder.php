@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             AirlineSubmissionProfilesSeeder::class,
             EocEventsSeeder::class,
             CourtDecisionsSeeder::class,
+            CourtSourcesSeeder::class,
         ]);
     }
 }

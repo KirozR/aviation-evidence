@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Search\PlatformDomainGuard;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 
@@ -27,7 +28,7 @@ class TrustedDomain extends Model
     public static function register(string $domain, string $tier, ?string $note = null): void
     {
         $domain = strtolower(preg_replace('/^www\./', '', trim($domain)) ?? '');
-        if ($domain === '' || ! isset(self::TIER_RANK[$tier])) {
+        if ($domain === '' || ! isset(self::TIER_RANK[$tier]) || PlatformDomainGuard::blocks($domain)) {
             return;
         }
 

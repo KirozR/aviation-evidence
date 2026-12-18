@@ -16,21 +16,24 @@ class EoCEngine
         $depAirport = $leg['dep_airport'] ?? '';
         $arrAirport = $leg['arr_airport'] ?? '';
 
-        // AC4 = departure airport reject flag (fixed from AC5)
-        if (($helpers['ac4'] ?? '') === 'reject') {
-            return [
-                'status'  => 'eoc_confirmed',
-                'message' => "Reject Because {$depAirport} airport had an EoC: " . ($helpers['ab4'] ?? ''),
-                'affected_leg' => 'departure',
-            ];
+        $depReject = ($helpers['ac4'] ?? '') === 'reject';
+        $arrReject = ($helpers['ac6'] ?? '') === 'reject';
+
+        // Report both airports when both have an EoC event; a single
+        // airline/country-wide event matching both sides is reported once.
+        $parts = [];
+        if ($depReject) {
+            $parts[] = "Reject Because {$depAirport} airport had an EoC: " . ($helpers['ab4'] ?? '');
+        }
+        if ($arrReject && ! ($depReject && ($helpers['ab6'] ?? '') === ($helpers['ab4'] ?? ''))) {
+            $parts[] = "Reject Because {$arrAirport} airport had an EoC: " . ($helpers['ab6'] ?? '');
         }
 
-        // AC6 = arrival airport reject flag
-        if (($helpers['ac6'] ?? '') === 'reject') {
+        if ($parts !== []) {
             return [
                 'status'  => 'eoc_confirmed',
-                'message' => "Reject Because {$arrAirport} airport had an EoC: " . ($helpers['ab6'] ?? ''),
-                'affected_leg' => 'arrival',
+                'message' => implode('; ', $parts),
+                'affected_leg' => $depReject && $arrReject ? 'both' : ($depReject ? 'departure' : 'arrival'),
             ];
         }
 

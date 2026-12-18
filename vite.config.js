@@ -17,6 +17,16 @@ export default defineConfig({
         tailwindcss(),
     ],
     server: {
+        // Bind explicitly to 127.0.0.1. Binding to 0.0.0.0 makes the Laravel
+        // Vite plugin emit asset URLs like http://0.0.0.0:5173/... which
+        // browsers refuse to load, leaving every page completely unstyled.
+        host: '127.0.0.1',
+        port: 5173,
+        strictPort: true,
+        hmr: {
+            host: '127.0.0.1',
+            port: 5173,
+        },
         watch: {
             ignored: ['**/storage/framework/views/**'],
         },

@@ -65,6 +65,12 @@
         <p class="w-full text-xs text-gray-500">Export downloads the filtered events as CSV — set From/To to choose a period, or export with no filters for the whole database. The file mirrors the EoC DB sheet (DATEAirport key, EVENT, DECISION) and re-imports cleanly.</p>
     </form>
 
+    @if(session('success'))
+        <div class="bg-green-50 border border-green-200 rounded-md p-4 mb-6">
+            <p class="text-green-700 text-sm">{{ session('success') }}</p>
+        </div>
+    @endif
+
     @if(!empty($dateError) || session('error'))
         <div class="bg-red-50 border border-red-200 rounded-md p-4 mb-6">
             <p class="text-red-700 text-sm">{{ $dateError ?: session('error') }}</p>
@@ -88,6 +94,14 @@
                         · <a href="{{ $event->source_url }}" target="_blank" rel="noopener" class="text-blue-600 hover:underline">{{ $event->source_name ?? 'Source' }}</a>
                     @endif
                 </p>
+                <div class="mt-3 flex items-center gap-4 text-sm">
+                    <a href="{{ route('eoc.edit', $event) }}" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded">Edit</a>
+                    <form method="POST" action="{{ route('eoc.destroy', $event) }}" onsubmit="return confirm('Delete this EoC event permanently? This cannot be undone.');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded">Delete</button>
+                    </form>
+                </div>
             </article>
         @empty
             <p class="text-gray-500 text-sm bg-white p-6 rounded shadow">No EoC events match these filters. Try widening the dates or clearing filters.</p>

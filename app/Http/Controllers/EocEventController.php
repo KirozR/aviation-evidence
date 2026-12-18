@@ -6,6 +6,7 @@ use App\Models\Country;
 use App\Models\EocEvent;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class EocEventController extends Controller
 {
@@ -64,6 +65,101 @@ class EocEventController extends Controller
             'countries' => Country::orderBy('name')->get(['id', 'code', 'name']),
             'totalEvents' => EocEvent::count(),
         ]);
+    }
+
+    /**
+     * Edit form for a single EoC event.
+     */
+    public function edit(EocEvent $eocEvent)
+    {
+        return view('pages.eoc.edit', [
+            'event' => $eocEvent,
+            'countries' => Country::orderBy('name')->get(['id', 'code', 'name']),
+            'airports' => \App\Models\Airport::orderBy('iata_code')->get(['id', 'iata_code', 'name']),
+            'airlines' => \App\Models\Airline::orderBy('iata_code')->get(['id', 'iata_code', 'name']),
+            'types' => EocEvent::query()->distinct()->orderBy('event_type')->pluck('event_type'),
+            'scopes' => $this->knownScopes(),
+        ]);
+    }
+
+    /**
+     * Update an EoC event.
+     */
+    public function update(Request $request, EocEvent $eocEvent)
+    {
+        $validated = $request->validate([
+            'event_type' => 'required|string|max:100',
+            'description' => 'required|string',
+            'start_date' => 'required|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
+            'country_id' => 'nullable|exists:countries,id',
+            'airport_id' => 'nullable|exists:airports,id',
+            'airline_id' => 'nullable|exists:airlines,id',
+            'scope' => ['required', Rule::in($this->knownScopes())],
+            'source_url' => 'nullable|url|max:1000',
+            'source_name' => 'nullable|string|max:255',
+            'grade' => 'required|in:official_record,reputable_reporting,unverified_lead',
+            'affected_airports' => 'nullable|string|max:500',
+        ]);
+
+        // Comma/space-separated IATA codes -> normalized unique list.
+        $codes = collect(preg_split('/[\s,;]+/', strtoupper((string) ($validated['affected_airports'] ?? ''))) ?: [])
+            ->map(fn ($c) => trim($c))
+            ->filter(fn ($c) => preg_match('/^[A-Z]{3}$/', $c) === 1)
+            ->unique()
+            ->values();
+
+        $eocEvent->update([
+            'event_type' => $validated['event_type'],
+            'description' => $validated['description'],
+            'start_date' => $validated['start_date'],
+            'end_date' => $validated['end_date'] ?? null,
+            'country_id' => $validated['country_id'] ?? null,
+            'airport_id' => $validated['airport_id'] ?? null,
+            'airline_id' => $validated['airline_id'] ?? null,
+            'scope' => $validated['scope'],
+            'source_url' => $validated['source_url'] ?? null,
+            'source_name' => $validated['source_name'] ?? null,
+            'grade' => $validated['grade'],
+            'affected_airports' => $codes->isNotEmpty() ? $codes->all() : null,
+            'is_verified' => $request->boolean('is_verified'),
+        ]);
+
+        \App\Models\AuditLog::record('update_eoc_event', 'EocEvent', $eocEvent->id, [
+            'event_type' => $eocEvent->event_type,
+            'is_verified' => $eocEvent->is_verified,
+        ]);
+
+        return redirect()->route('eoc.index')->with('success', 'EoC event updated.');
+    }
+
+    /**
+     * Delete an EoC event.
+     */
+    public function destroy(EocEvent $eocEvent)
+    {
+        $description = $eocEvent->description;
+        $id = $eocEvent->id;
+        $eocEvent->delete();
+
+        \App\Models\AuditLog::record('delete_eoc_event', 'EocEvent', $id, [
+            'description' => $description,
+        ]);
+
+        return redirect()->route('eoc.index')->with('success', 'EoC event deleted.');
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function knownScopes(): array
+    {
+        return collect(['airport', 'country', 'global', 'airline'])
+            ->merge(EocEvent::query()->distinct()->pluck('scope'))
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
     }
 
     private function parseFlexDate(string $value): ?string
