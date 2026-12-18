@@ -585,13 +585,15 @@ class ResearchReportBuilder
     /**
      * @param  array<string, array{iata: string, name: string, source_count: int, source_row_count: int, probe_source_count: int, probe_source_row_count: int}>  $support
      * @param  array<string, array{name: string, city: ?string, countryCode: ?string}>  $catalogue
-     * @return list<array{iata: string, name: string, source_count: int, source_row_count: int, probe_source_count: int, probe_source_row_count: int, same_country: bool}>
+     * @return list<array{iata: string, name: string, source_count: int, source_row_count: int, probe_source_count: int, probe_source_row_count: int, same_country: bool, is_primary_supported: bool, is_probe_only: bool}>
      */
     private function formatAffectedAirports(array $support, ?string $targetCountryCode, array $catalogue): array
     {
         $out = [];
         foreach ($support as $code => $item) {
             $countryCode = $catalogue[$code]['countryCode'] ?? null;
+            $isPrimarySupported = $item['source_count'] > 0;
+            $isProbeOnly = $item['source_count'] === 0 && $item['probe_source_count'] > 0;
             $out[] = [
                 'iata' => $item['iata'],
                 'name' => $item['name'],
@@ -600,6 +602,8 @@ class ResearchReportBuilder
                 'probe_source_count' => $item['probe_source_count'],
                 'probe_source_row_count' => $item['probe_source_row_count'],
                 'same_country' => $targetCountryCode === null ? false : $countryCode === $targetCountryCode,
+                'is_primary_supported' => $isPrimarySupported,
+                'is_probe_only' => $isProbeOnly,
             ];
         }
 
@@ -738,10 +742,21 @@ class ResearchReportBuilder
         $dateFrom = $intent->dateFrom;
         $dateTo = $intent->dateTo;
         $datesFromSources = false;
+        $dateMismatchWarning = null;
+
         if ($dateFrom === null && $sourceDates['earliest'] !== null) {
             $dateFrom = $sourceDates['earliest'];
             $dateTo = $sourceDates['latest'];
             $datesFromSources = true;
+            // Emit a warning if the source publication dates are a significant
+            // departure from what a human might expect (more than 7 days off).
+            // This helps catch cases where sources mention a different event.
+            if ($sourceDates['earliest'] !== null) {
+                $daysDiff = abs(Carbon::parse($sourceDates['earliest'])->diffInDays(Carbon::now()));
+                if ($daysDiff > 7) {
+                    $dateMismatchWarning = "Source publication dates ({$sourceDates['earliest']}) differ significantly from the current date. Verify these represent the event date, not a follow-up report.";
+                }
+            }
         }
 
         return [
@@ -755,6 +770,7 @@ class ResearchReportBuilder
             'date_from' => $dateFrom,
             'date_to' => $dateTo,
             'dates_from_sources' => $datesFromSources,
+            'date_mismatch_warning' => $dateMismatchWarning,
             'rationale' => $rationale,
             'advisory' => true,
             'requires_human_approval' => true,

@@ -4,12 +4,13 @@
 <div class="max-w-4xl mx-auto">
     <h2 class="text-2xl font-bold mb-2">Live Event Search</h2>
     <p class="text-sm text-gray-600 mb-6">
-        Search live news (Google News, plus your self-hosted SearXNG if configured — only
-        official, reputable and local-news sources, including domains learned from verified
-        links, about this airport or country are kept) plus our local EoC database and court
-        decisions. Search by airport code, or choose a country for country-wide disruption
-        news — the date is optional. Live searches can take a few seconds and are cached for
-        30 minutes.
+        Search live news via Google News, Tavily (if configured), SearXNG (if configured),
+        and Brave Search (if configured). Sources are judged by their real publisher.
+        Results from Google News, Tavily and SearXNG can be saved to the EoC database;
+        Brave Search provides additional coverage but is display-only and cannot be saved yet.
+        Plus our local EoC database and court decisions. Search by airport code, or choose
+        a country for country-wide disruption news — the date is optional. Live searches
+        can take a few seconds and are cached for 30 minutes.
     </p>
 
     <form method="GET" action="{{ route('search.live') }}" class="bg-white p-6 rounded shadow mb-4">
@@ -257,8 +258,27 @@
         <section class="bg-white p-6 rounded shadow mb-6">
             <h3 class="font-bold text-lg mb-1">Research Report — {{ $r['target_label'] }}@if($r['date_label']){{ $r['date_label'] }}@endif</h3>
             <p class="text-xs text-gray-500 mb-3">
-                Deterministic, source-only report from {{ $result['totalFound'] }} kept source(s)@if(isset($r['counts']['total_groups'])) across {{ $r['counts']['total_groups'] }} story group(s)@endif and {{ $result['filteredOutCount'] }} filtered-out candidate(s).
+                Deterministic, source-only report from {{ $result['totalFound'] }} kept source(s)@if(isset($r['counts']['total_groups'])) across {{ $r['counts']['total_groups'] }} story group(s)@endif.
                 @if(($aiS['status'] ?? '') === 'ok') AI-assisted synthesis is shown separately above and is advisory only; this report is deterministic. @else No AI opinion is used; nothing is saved to EoC automatically. @endif
+                @if(!empty($result['filteredOutReasons']))
+                    <br>Filtered: {{ $result['filteredOutCount'] }} candidate(s) removed:
+                    @php
+                        $reasonLabels = [
+                            'wrong_location' => 'wrong location or unrelated airport',
+                            'date_out_of_range' => 'date out of range',
+                            'no_event_category' => 'no aviation event category',
+                            'no_location_match' => 'no location match',
+                            'event_type_mismatch' => 'event type mismatch',
+                            'low_relevance' => 'low relevance score',
+                            'too_old' => 'too old for dated search',
+                        ];
+                        $reasonSummary = collect($result['filteredOutReasons'])->map(function($count, $reason) use ($reasonLabels) {
+                            $label = $reasonLabels[$reason] ?? $reason;
+                            return $count > 1 ? $label . " (×{$count})" : $label;
+                        })->implode(', ');
+                    @endphp
+                    {{ $reasonSummary }}
+                @endif
             </p>
             <p class="text-sm text-gray-800 mb-4">{{ $r['summary'] }}</p>
 
@@ -528,6 +548,12 @@
                                 <p>The prefilled dates above come from source publication dates, not confirmed event dates. Replace them with the event dates you verified in the linked sources, then confirm the date checkbox below.</p>
                             </div>
                         @endif
+                        @if(!empty($r['suggested_scope']['date_mismatch_warning']))
+                            <div class="bg-amber-50 border border-amber-200 rounded-md p-3 text-xs text-amber-900 mb-2">
+                                <p class="font-semibold mb-1">Date mismatch warning</p>
+                                <p>{{ $r['suggested_scope']['date_mismatch_warning'] }}</p>
+                            </div>
+                        @endif
 
                         <fieldset>
                             <legend class="block text-xs font-medium text-gray-500 mb-1">Primary source *</legend>
@@ -691,7 +717,27 @@
                 @if($result['filteredOutCount'] ?? 0)
                     <li>
                         <span class="font-semibold">Filtered out:</span>
-                        {{ $result['filteredOutCount'] }} unrelated, non-English or unverified-source result(s) were removed — only official/reliable sources about this search (airport or country) are shown.
+                        {{ $result['filteredOutCount'] }} candidate(s) removed.
+                        @if(!empty($result['filteredOutReasons']))
+                            @php
+                                $reasonText = collect($result['filteredOutReasons'])->map(function($count, $reason) {
+                                    $labels = [
+                                        'wrong_location' => 'wrong location or unrelated airport',
+                                        'date_out_of_range' => 'date out of range',
+                                        'no_event_category' => 'no aviation event category',
+                                        'no_location_match' => 'no location match',
+                                        'event_type_mismatch' => 'event type mismatch',
+                                        'low_relevance' => 'low relevance score',
+                                        'too_old' => 'too old for dated search',
+                                    ];
+                                    $label = $labels[$reason] ?? $reason;
+                                    return $count > 1 ? $label . " (×{$count})" : $label;
+                                })->implode(', ');
+                            @endphp
+                            : {{ $reasonText }}
+                        @else
+                            not accepted (non-English script, missing publisher info, or other relevance criteria).
+                        @endif
                     </li>
                 @endif
                 <li>

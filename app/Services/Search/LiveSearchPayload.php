@@ -20,6 +20,7 @@ class LiveSearchPayload
      * @param  list<array<string, mixed>>  $displayOnlyResults  Brave/display-only rows; never cached or stored
      * @param  list<array<string, mixed>>  $displayOnlyProbeResults
      * @param  array<string, int>  $displayOnlyPerEngine
+     * @param  array<string, int>  $filteredOutReasons  Reason counts for filtered candidates
      */
     public function __construct(
         public string $airportCode,
@@ -33,6 +34,7 @@ class LiveSearchPayload
         public array $perEngine,
         public array $engineErrors,
         public int $filteredOutCount,
+        public array $filteredOutReasons,
         public array $localEvents,
         public array $analysis,
         public string $searchedAt,
@@ -64,6 +66,7 @@ class LiveSearchPayload
             'perEngine' => $this->perEngine,
             'engineErrors' => $this->engineErrors,
             'filteredOutCount' => $this->filteredOutCount,
+            'filteredOutReasons' => $this->filteredOutReasons,
             'localEvents' => $this->localEvents,
             'analysis' => $this->analysis,
             'searchedAt' => $this->searchedAt,

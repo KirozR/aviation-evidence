@@ -124,12 +124,15 @@ class LiveSearchService
         );
         $saveableDeduped = $this->filterer->dedupe($saveableRaw);
         $displayOnlyDeduped = $this->filterer->dedupe($displayOnlyRaw);
-        $filtered = $this->filterer->filter($saveableDeduped, $criteria);
-        $displayOnlyFiltered = $this->finalizeDisplayOnly(
-            $this->filterer->filter($displayOnlyDeduped, $criteria)
-        );
+        [$filtered, $saveableReasons] = $this->filterer->filterWithReasons($saveableDeduped, $criteria);
+        [$displayOnlyFiltered, $displayOnlyReasons] = $this->filterer->filterWithReasons($displayOnlyDeduped, $criteria);
+        $displayOnlyFiltered = $this->finalizeDisplayOnly($displayOnlyFiltered);
         $filteredOut = (count($saveableDeduped) - count($filtered))
             + (count($displayOnlyDeduped) - count($displayOnlyFiltered));
+
+        // Aggregate filtering reasons (simple summary, not exposing weak sources)
+        $aggregatedReasons = $this->aggregateReasons($saveableReasons, $displayOnlyReasons);
+
         $results = $filtered;
 
         foreach ($results as $result) {
@@ -151,6 +154,7 @@ class LiveSearchService
             perEngine: $perEngine,
             engineErrors: $errors,
             filteredOutCount: $filteredOut,
+            filteredOutReasons: $aggregatedReasons,
             localEvents: $localEvents,
             analysis: $this->analyzer->generate($results, $localEvents, $code, $date, $filteredOut, $countryName, $countryMode),
             searchedAt: now()->toDateTimeString(),
@@ -268,16 +272,18 @@ class LiveSearchService
             eventTypes: $intent->eventTypes,
         );
         $primaryDeduped = $this->filterer->dedupe($rawPrimary);
-        $filtered = $this->filterer->filter($primaryDeduped, $criteria);
+        [$filtered, $primaryReasons] = $this->filterer->filterWithReasons($primaryDeduped, $criteria);
         $filteredOut = count($primaryDeduped) - count($filtered);
 
         // Display-only rows (Brave Search) are filtered by the same criteria
         // for the live response, but never enter report counts, confidence,
         // AI synthesis, report tokens or the cache.
         $displayOnlyDeduped = $this->filterer->dedupe($rawPrimaryDisplayOnly);
-        $displayOnlyFiltered = $this->finalizeDisplayOnly(
-            $this->filterer->filter($displayOnlyDeduped, $criteria)
-        );
+        [$displayOnlyFiltered, $displayOnlyReasons] = $this->filterer->filterWithReasons($displayOnlyDeduped, $criteria);
+        $displayOnlyFiltered = $this->finalizeDisplayOnly($displayOnlyFiltered);
+
+        // Aggregate filtering reasons (simple summary, not exposing weak sources)
+        $aggregatedReasons = $this->aggregateReasons($primaryReasons, $displayOnlyReasons);
 
         foreach ($filtered as $result) {
             $perEngine[$result['engine']] = ($perEngine[$result['engine']] ?? 0) + 1;
@@ -359,6 +365,7 @@ class LiveSearchService
             perEngine: $perEngine,
             engineErrors: $errors,
             filteredOutCount: $filteredOut,
+            filteredOutReasons: $aggregatedReasons,
             localEvents: $localEvents,
             analysis: [],
             searchedAt: now()->toDateTimeString(),
@@ -588,6 +595,7 @@ class LiveSearchService
             perEngine: [],
             engineErrors: [],
             filteredOutCount: 0,
+            filteredOutReasons: [],
             localEvents: [],
             analysis: [],
             searchedAt: now()->toDateTimeString(),
@@ -738,5 +746,20 @@ class LiveSearchService
         }
 
         return implode(' ', array_slice($tokens, 0, 2)).' Airport';
+    }
+
+    /**
+     * Aggregate filtering reasons from saveable and display-only results.
+     * Returns a simple summary of counts by reason category.
+     *
+     * @param  array<string, int>  $saveableReasons
+     * @param  array<string, int>  $displayOnlyReasons
+     * @return array<string, int>
+     */
+    private function aggregateReasons(array $saveableReasons, array $displayOnlyReasons): array
+    {
+        $allReasons = array_merge($saveableReasons, $displayOnlyReasons);
+
+        return array_map('intval', $allReasons);
     }
 }

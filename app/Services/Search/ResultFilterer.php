@@ -41,6 +41,19 @@ class ResultFilterer
      */
     public function filter(array $results, FilterCriteria $criteria): array
     {
+        [$kept, $reasons] = $this->filterWithReasons($results, $criteria);
+
+        return $kept;
+    }
+
+    /**
+     * Filter results and track reasons for filtering.
+     *
+     * @param  array<int, array<string, mixed>>  $results
+     * @return array{0: array<int, array<string, mixed>>, 1: array<string, int>} [kept results, reason counts]
+     */
+    public function filterWithReasons(array $results, FilterCriteria $criteria): array
+    {
         $generic = ['airport', 'international', 'the', 'de', 'da', 'do', 'del', 'la', 'le', 'von', 'am', 'an', 'and', 'of', 'main'];
         $normalizedCity = $criteria->city ? AirportNameNormalizer::normalize($criteria->city) : null;
         $normalizedName = AirportNameNormalizer::normalize($criteria->airportName);
@@ -52,6 +65,7 @@ class ResultFilterer
 
         $tierBonus = [1 => 40, 2 => 25, 3 => 15, 4 => 5];
         $kept = [];
+        $reasons = [];
 
         // Publication window: dateFrom - 7 days through dateTo + 30 days
         // (single-date searches use dateFrom = dateTo = date). Undated
@@ -61,8 +75,11 @@ class ResultFilterer
         $recencyCutoff = $criteria->date ? null : now()->subDays(180)->toDateString();
 
         foreach ($results as $result) {
+            // Track reason for filtering
+            $filterReason = null;
+
             if ($recencyCutoff && ! empty($result['date']) && $result['date'] < $recencyCutoff) {
-                continue;
+                $filterReason = 'too_old';
             }
 
             $rawDate = $result['date'] ?? null;
@@ -84,25 +101,49 @@ class ResultFilterer
                 $hasDate = ! $hasPubDate || $this->withinPublicationWindow($pubDate, $bounds);
                 $hasCircumstances = self::eventCategories($text) !== [];
                 if (! ($hasLocation && $hasDate && $hasCircumstances)) {
-                    continue;
+                    if ($filterReason === null) {
+                        // Determine primary reason
+                        if (! $hasLocation) {
+                            $filterReason = 'no_location_match';
+                        } elseif (! $hasDate) {
+                            $filterReason = 'date_out_of_range';
+                        } else {
+                            $filterReason = 'no_event_category';
+                        }
+                    }
+                } else {
+                    $tier = [4, 'Unverified'];
                 }
-                $tier = [4, 'Unverified'];
+            }
+
+            if ($filterReason) {
+                $reasons[$filterReason] = ($reasons[$filterReason] ?? 0) + 1;
+
+                continue;
             }
 
             $text = trim(($result['title'] ?? '').' '.($result['snippet'] ?? ''));
             if ($this->isNonEnglishScript($text)) {
+                $reasons['non_english'] = ($reasons['non_english'] ?? 0) + 1;
+
                 continue;
             }
 
             $categories = self::eventCategories($text);
             if ($categories === []) {
+                $reasons['no_event_category'] = ($reasons['no_event_category'] ?? 0) + 1;
+
                 continue;
             }
             if ($criteria->eventTypes !== [] && array_intersect($categories, $criteria->eventTypes) === []) {
+                $reasons['event_type_mismatch'] = ($reasons['event_type_mismatch'] ?? 0) + 1;
+
                 continue;
             }
 
             if ($bounds !== null && $hasPubDate && ! $this->withinPublicationWindow($pubDate, $bounds)) {
+                $reasons['date_out_of_range'] = ($reasons['date_out_of_range'] ?? 0) + 1;
+
                 continue;
             }
             $daysFromRange = $this->daysFromPublicationWindow($pubDate, $criteria);
@@ -114,6 +155,8 @@ class ResultFilterer
                 // other countries does not count here.
                 $mentionScore = $this->countryMentionScore($text, $criteria->countryName, $criteria->countryAirportCodes);
                 if ($mentionScore === 0) {
+                    $reasons['wrong_location'] = ($reasons['wrong_location'] ?? 0) + 1;
+
                     continue;
                 }
             } else {
@@ -125,6 +168,8 @@ class ResultFilterer
                 $mention = $this->airportMention($text, $criteria->code, $distinctive, $cityTokens, $criteria->countryName, $criteria->metroAirportCodes, $criteria->regionAliases);
                 $mentionScore = $mention['score'];
                 if ($mentionScore === 0) {
+                    $reasons['wrong_location'] = ($reasons['wrong_location'] ?? 0) + 1;
+
                     continue;
                 }
             }
@@ -135,6 +180,8 @@ class ResultFilterer
                 + ($daysFromRange !== null && abs($daysFromRange) <= 2 ? 15 : 0);
 
             if ($score < 40) {
+                $reasons['low_relevance'] = ($reasons['low_relevance'] ?? 0) + 1;
+
                 continue;
             }
             if (! $hasPubDate) {
@@ -171,7 +218,7 @@ class ResultFilterer
             return $a['date'] ? -1 : 1;
         });
 
-        return $kept;
+        return [$kept, $reasons];
     }
 
     /**
