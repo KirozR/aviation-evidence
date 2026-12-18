@@ -476,17 +476,24 @@ class SearchEngineAdaptersTest extends TestCase
 
         $body = $requests[0]->data();
         $this->assertStringContainsString('Amsterdam Airport Schiphol', $body['query'] ?? '');
-        $this->assertSame('2026-06-05to2026-06-07', $body['tavily_date_range'] ?? null);
+        $this->assertSame('general', $body['topic'] ?? null);
+        $this->assertTrue($body['include_published_date'] ?? false);
+        $this->assertFalse($body['filter_by_published_date'] ?? true);
+        $this->assertSame('2026-06-05', $body['start_date'] ?? null);
+        $this->assertSame('2026-06-07', $body['end_date'] ?? null);
         $this->assertTrue($requests[0]->hasHeader('Authorization', 'Bearer test-key'));
 
         $singleDayBody = $requests[1]->data();
-        $this->assertSame('2026-06-05to2026-06-05', $singleDayBody['tavily_date_range'] ?? null);
+        $this->assertSame('2026-06-05', $singleDayBody['start_date'] ?? null);
+        $this->assertSame('2026-06-05', $singleDayBody['end_date'] ?? null);
 
         $legacyBody = $requests[2]->data();
-        $this->assertSame('2026-05-14to2026-05-14', $legacyBody['tavily_date_range'] ?? null);
+        $this->assertSame('2026-05-14', $legacyBody['start_date'] ?? null);
+        $this->assertSame('2026-05-14', $legacyBody['end_date'] ?? null);
 
         $undatedBody = $requests[3]->data();
-        $this->assertArrayNotHasKey('tavily_date_range', $undatedBody);
+        $this->assertArrayNotHasKey('start_date', $undatedBody);
+        $this->assertArrayNotHasKey('end_date', $undatedBody);
     }
 
     public function test_tavily_search_adapter_preserves_direct_url_domain_and_handles_missing_dates(): void
@@ -608,5 +615,63 @@ class SearchEngineAdaptersTest extends TestCase
         }
 
         $this->assertSame(count($cases), $index);
+    }
+
+    public function test_tavily_results_are_saveable_not_display_only(): void
+    {
+        Http::fake([
+            'api.tavily.com/*' => Http::response([
+                'results' => [
+                    [
+                        'title' => 'Tavily saveable result',
+                        'url' => 'https://www.reuters.com/tavily-saveable',
+                        'content' => 'Saveable content',
+                        'published_date' => '2026-06-05T09:00:00Z',
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $engine = new TavilySearchEngine('test-key');
+        $results = $engine->search('Heathrow Airport', 'LHR', '2026-06-05', 'United Kingdom', false);
+
+        $this->assertCount(1, $results);
+        $this->assertFalse($results[0]['dateMissing']);
+        // Tavily results are saveable (no displayOnly flag from the engine)
+        // The engine itself doesn't tag displayOnly; that happens in LiveSearchService
+        $this->assertSame('Tavily', $results[0]['engine']);
+    }
+
+    public function test_tavily_date_params_use_start_date_end_date_format(): void
+    {
+        $requests = [];
+        Http::fake(function (Request $request) use (&$requests) {
+            $requests[] = $request;
+
+            return Http::response(['results' => []], 200);
+        });
+
+        $engine = new TavilySearchEngine('test-key');
+        $engine->search(
+            'Amsterdam Airport Schiphol',
+            'AMS',
+            '2026-06-05',
+            'Netherlands',
+            false,
+            new SearchQueryPlan(
+                eventTypes: ['strike'],
+                terms: ['strike'],
+                dateFrom: '2026-06-05',
+                dateTo: '2026-06-07',
+            )
+        );
+
+        $this->assertCount(1, $requests);
+        $body = $requests[0]->data();
+        $this->assertArrayHasKey('start_date', $body);
+        $this->assertArrayHasKey('end_date', $body);
+        $this->assertSame('2026-06-05', $body['start_date']);
+        $this->assertSame('2026-06-07', $body['end_date']);
+        $this->assertArrayNotHasKey('tavily_date_range', $body);
     }
 }

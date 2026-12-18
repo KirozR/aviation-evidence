@@ -21,6 +21,10 @@ use Illuminate\Support\Facades\Http;
  *
  * Query format: event phrase with date range for freshness filtering.
  * Results tagged saveable=true (potential EoC evidence).
+ *
+ * API params (verified 2026-12-18): topic=general, start_date/end_date
+ * (YYYY-MM-DD), include_published_date=true, filter_by_published_date=false.
+ * Missing dates remain dateMissing=true (never fabricated).
  */
 class TavilySearchEngine implements SearchEngineInterface
 {
@@ -60,17 +64,15 @@ class TavilySearchEngine implements SearchEngineInterface
 
         $params = [
             'query' => $query,
-            'sources' => 'public',
-            'include_images' => false,
-            'include_raw_content' => false,
-            'include_domains' => '',
-            'exclude_domains' => '',
-            'topic' => 'news',
+            'topic' => 'general',
+            'include_published_date' => true,
+            'filter_by_published_date' => false,
         ];
 
-        $freshness = $this->freshness($plan, $date);
-        if ($freshness !== null) {
-            $params['tavily_date_range'] = $freshness;
+        $dates = $this->dateRange($plan, $date);
+        if ($dates !== null) {
+            $params['start_date'] = $dates['start'];
+            $params['end_date'] = $dates['end'];
         }
 
         $timeout = $this->boundedHttpTimeout($timeoutSeconds, 10);
@@ -132,10 +134,10 @@ class TavilySearchEngine implements SearchEngineInterface
     }
 
     /**
-     * Tavily freshness operator for the planned date range (inclusive), or
-     * the legacy single-date search. Null when the search has no date.
+     * Returns ['start' => 'YYYY-MM-DD', 'end' => 'YYYY-MM-DD'] for Tavily
+     * start_date/end_date params, or null when the search has no date.
      */
-    private function freshness(?SearchQueryPlan $plan, ?string $date): ?string
+    private function dateRange(?SearchQueryPlan $plan, ?string $date): ?array
     {
         $from = $plan !== null ? $plan->dateFrom : $date;
         $to = $plan !== null ? ($plan->dateTo ?: $plan->dateFrom) : $date;
@@ -154,7 +156,7 @@ class TavilySearchEngine implements SearchEngineInterface
             [$start, $end] = [$end, $start];
         }
 
-        return $start->toDateString().'to'.$end->toDateString();
+        return ['start' => $start->toDateString(), 'end' => $end->toDateString()];
     }
 
     private function parseDate(array $item): ?string
